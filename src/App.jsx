@@ -5,6 +5,9 @@ import {
   ShieldCheck, ShoppingBag, Spade, Trophy, Users, X, LogIn, LoaderCircle
 } from 'lucide-react';
 
+const API_URL = 'https://irhaiqclqemogghhylrf.supabase.co/functions/v1/telegram-api';
+let telegramInitData = '';
+
 const navItems = [
   { id: 'games', label: 'Игры', icon: Gamepad2 },
   { id: 'cases', label: 'Кейсы', icon: ShoppingBag },
@@ -90,13 +93,14 @@ export default function App(){
   const authenticate=async()=>{setAuthStatus('loading');setAuthError('');try{
     const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
     const initData=tg?.initData;
+    telegramInitData = initData || '';
     if(!initData){setAuthStatus('guest');setAuthError('Не получили подписанные данные Telegram. Открой Mini App кнопкой в боте @Fartumastiibot.');return;}
-    const response=await fetch('/api/auth/telegram',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({initData})});
+    const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'auth',initData})});
     const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось подтвердить Telegram-аккаунт.');
     setUser(data.user);setBalance(data.user.balanceRub??null);setAuthStatus('ready');
   }catch(error){setAuthStatus('guest');setAuthError(error.message||'Ошибка подключения. Попробуй ещё раз.');}};
   useEffect(()=>{authenticate();},[]);
-  const saveNickname=async nickname=>{setSaving(true);try{const r=await fetch('/api/profile/nickname',{method:'PUT',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({nickname})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось сохранить ник');setUser(d.user);notify('Игровой ник сохранён');return true;}catch(e){notify(e.message);return false;}finally{setSaving(false);}};
+  const saveNickname=async nickname=>{setSaving(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'nickname',initData:telegramInitData,nickname})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось сохранить ник');setUser(d.user);notify('Игровой ник сохранён');return true;}catch(e){notify(e.message);return false;}finally{setSaving(false);}};
   const changeTab=id=>{setActive(id);window.scrollTo({top:0,behavior:'smooth'});};
   const createTable=async settings=>{setModal(false);notify('Создание стола подключим к игровому серверу.');};
   const findOpponent=async(mode,deck)=>{notify('Поиск соперника подключим к игровому серверу.');};
