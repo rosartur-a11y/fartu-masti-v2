@@ -99,6 +99,7 @@ function publicPlayer(row) {
 
 app.post('/api/auth/telegram', async (req,res,next) => {
   try {
+    if (!BOT_TOKEN) return res.status(503).json({error:'На сервере не настроен токен Telegram-бота.'});
     if (!pool) return res.status(503).json({error:'Серверная база данных ещё не подключена.'});
     const tg = verifyTelegramInitData(req.body?.initData);
     const saved = await pool.query(`
@@ -116,7 +117,7 @@ app.post('/api/auth/telegram', async (req,res,next) => {
     await pool.query('INSERT INTO player_sessions(token_hash,telegram_id,expires_at) VALUES($1,$2,NOW()+INTERVAL \'30 days\')',[hashToken(token),String(tg.id)]);
     setSessionCookie(res,token);
     res.json({user:publicPlayer(saved.rows[0])});
-  } catch(error) { console.error('Telegram auth failed:', error.message); res.status(error.message?.includes('Telegram') || error.message?.includes('подпись') || error.message?.includes('Данные') ? 401 : 500).json({error:error.message||'Ошибка авторизации Telegram.'}); }
+  } catch(error) { console.error('Telegram auth failed:', error.message); res.status(error.message?.includes('Telegram') || error.message?.includes('подпись') || error.message?.includes('Данные') || error.message?.includes('профиль') ? 401 : 500).json({error:error.message||'Ошибка авторизации Telegram.'}); }
 });
 
 app.get('/api/me', requireSession, (req,res)=>res.json({user:publicPlayer(req.player)}));
