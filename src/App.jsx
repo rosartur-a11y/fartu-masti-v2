@@ -48,7 +48,16 @@ function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,tables,loading,demo=fal
   const [showAll,setShowAll]=useState(false);
   const visibleTables=showAll?tables:tables.slice(0,3);
   return <div className="page games-page">
-    <section className="free-case-banner"><div><span className="eyebrow">КАЖДЫЕ 24 ЧАСА</span><h2>Бесплатный кейс</h2><p>Новая награда ждёт тебя каждый день</p></div><span className="soon-tag">СКОРО</span></section>
+    <section className="free-case-banner">
+      <div className="free-case-copy">
+        <span className="eyebrow"><i className="case-live-mark"/> КАЖДЫЕ 24 ЧАСА</span>
+        <h2>Бесплатный кейс</h2>
+        <p>Забирай ежедневную награду и пополняй коллекцию</p>
+        <span className="case-banner-note">ЕЖЕДНЕВНАЯ КОЛЛЕКЦИЯ</span>
+      </div>
+      <div className="free-case-art" aria-hidden="true"><img src="/assets/free-case-art.svg" alt=""/></div>
+      <span className="soon-tag">СКОРО</span>
+    </section>
     <div className="game-actions">
       <button className="primary-button" disabled={demo} onClick={()=>onCreate(mode,deck)}><Plus size={18}/> Создать стол</button>
       <button className="secondary-button" disabled={demo} onClick={()=>onFind(mode,deck)}><Users size={18}/> Быстрый поиск</button>
