@@ -11,8 +11,12 @@ const navItems = [
   { id: 'profile', label: 'Профиль', icon: UserRound },
 ];
 
+const BRAND_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/84d0fd24-f4cb-4807-bff0-74575a62e193.jpg';
+const BANK_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/d7de464f-98ee-4d61-b9ad-c4eb7f2b3bc6.jpg';
+const TABLE_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/e84ec635-0db3-43a4-9a36-e4f85e8a4b4b.jpg';
+
 function Brand() {
-  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.webp" alt="FARTU MASTI"/></div>;
+  return <div className="brand" aria-label="FARTU MASTI"><img src={BRAND_IMAGE} alt="FARTU MASTI"/></div>;
 }
 
 function Header({ user, balance, online, section, onProfile, onTopUp }) {
@@ -231,8 +235,12 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
 }
 
 function StorePage() {
-  const items=[{title:'Бесплатный кейс',price:'Бесплатно',desc:'Каждые 24 часа',kind:'gift'},{title:'Банковские карты',price:'399 ₽',desc:'Коллекция оформления карт',kind:'cards'},{title:'Оформление стола',price:'270 ₽',desc:'Новые игровые поверхности',kind:'table'}];
-  return <div className="page"><PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин" icon={ShoppingBag}/><div className="store-grid">{items.map(item=><article className="store-card" key={item.kind}><div className={`store-art ${item.kind}`}>{item.kind==='gift'?<Gift/>:item.kind==='cards'?<span className="card-fan"><i/><i/><i/></span>:<div className="table-preview"/>}</div><div className="store-copy"><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b><span>СКОРО</span></div></div></article>)}</div><p className="muted-note">Кейсы и покупка предметов пока отключены.</p></div>;
+  const items=[
+    {title:'Бесплатный кейс',price:'Бесплатно',desc:'Каждые 24 часа',kind:'gift'},
+    {title:'Банковские карты',price:'399 ₽',desc:'Коллекция оформления карт',kind:'cards',image:BANK_CASE_IMAGE},
+    {title:'Оформление стола',price:'270 ₽',desc:'Новые игровые поверхности',kind:'table',image:TABLE_CASE_IMAGE}
+  ];
+  return <div className="page"><PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин" icon={ShoppingBag}/><div className="store-grid">{items.map(item=><article className={`store-card ${item.kind}-case-card`} key={item.kind}><div className={`store-art ${item.kind}`}>{item.image?<img src={item.image} alt={item.title}/>:<div className="free-case-art"><Gift size={34}/><span>FARTU MASTI</span></div>}</div><div className="store-copy"><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b><span>СКОРО</span></div></div></article>)}</div><p className="muted-note">Открытие кейсов и покупка предметов скоро появятся.</p></div>;
 }
 
 function StatsPage() {
