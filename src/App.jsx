@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Activity, ArrowDown, ArrowRight, BarChart3, ChevronRight, CircleHelp, Coins, Gift, Gamepad2, History, LockKeyhole, Plus, Settings, ShieldCheck, ShoppingBag, Spade, Trophy, Users, X, LogIn, LoaderCircle, Wallet, UserRound, Copy, Headphones } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Activity, ArrowDown, ArrowRight, BarChart3, ChevronRight, CircleHelp, Coins, Gift, Gamepad2, History, LockKeyhole, Plus, Settings, ShieldCheck, ShoppingBag, Spade, Trophy, Users, X, LogIn, LoaderCircle, Wallet, UserRound, Copy, Headphones, Mic, MicOff } from 'lucide-react';
 
 const API_URL = 'https://irhaiqclqemogghhylrf.supabase.co/functions/v1/telegram-api';
 let telegramInitData = '';
@@ -105,6 +105,68 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   const [chatMessages,setChatMessages]=useState([]);
   const [chatText,setChatText]=useState('');
   const [chatSending,setChatSending]=useState(false);
+  const [voiceOn,setVoiceOn]=useState(false);
+  const [voiceBusy,setVoiceBusy]=useState(false);
+  const [voiceStatus,setVoiceStatus]=useState('Микрофон выключен');
+  const localStreamRef=useRef(null);
+  const peersRef=useRef(new Map());
+  const remoteAudioRef=useRef(new Map());
+  const voiceSessionsRef=useRef(new Map());
+  const lastVoiceSignalRef=useRef(0);
+  const sendVoiceSignal=async(toTelegramId,signalType,payload)=>{try{await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'voice_send',initData:telegramInitData,tableId:table.id,toTelegramId,signalType,payload})});}catch(e){console.error('Voice signaling:',e);}};
+  const toggleVoice=async()=>{if(voiceOn){setVoiceOn(false);setVoiceStatus('Микрофон выключен');return;}if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){setVoiceStatus('Голосовая связь не поддерживается этим браузером');return;}setVoiceBusy(true);try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});localStreamRef.current=stream;lastVoiceSignalRef.current=0;setVoiceOn(true);setVoiceStatus('Подключаем голосовую связь…');}catch(e){setVoiceStatus(e?.name==='NotAllowedError'?'Разреши доступ к микрофону в настройках браузера':'Не удалось включить микрофон');}finally{setVoiceBusy(false);}};
+  useEffect(()=>{
+    if(!voiceOn)return;
+    let active=true;
+    const makePeer=(peerId,sessionId)=>{
+      const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+      localStreamRef.current?.getTracks().forEach(track=>pc.addTrack(track,localStreamRef.current));
+      voiceSessionsRef.current.set(peerId,sessionId);
+      pc.onicecandidate=e=>{if(e.candidate)sendVoiceSignal(peerId,'candidate',{candidate:e.candidate,sessionId});};
+      pc.ontrack=e=>{let audio=remoteAudioRef.current.get(peerId);if(!audio){audio=new Audio();audio.autoplay=true;audio.playsInline=true;remoteAudioRef.current.set(peerId,audio);}audio.srcObject=e.streams[0];audio.play().catch(()=>setVoiceStatus('Нажми ещё раз на микрофон, чтобы разрешить звук'));};
+      pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected')setVoiceStatus('Голосовая связь подключена');else if(pc.connectionState==='failed')setVoiceStatus('Не удалось соединиться с одним из игроков');};
+      peersRef.current.set(peerId,pc);return pc;
+    };
+    const startOffers=async()=>{
+      for(const player of game.players){
+        const peerId=String(player.telegramId);
+        if(peerId===me||peersRef.current.has(peerId))continue;
+        if(BigInt(me)<BigInt(peerId)){
+          const sessionId=`${me}-${peerId}-${Date.now()}`;
+          const pc=makePeer(peerId,sessionId);
+          try{const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendVoiceSignal(peerId,'offer',{description:pc.localDescription,sessionId});}catch(e){console.error('Voice offer:',e);}
+        }
+      }
+    };
+    const pollSignals=async()=>{
+      try{
+        const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'voice_poll',initData:telegramInitData,tableId:table.id,since:lastVoiceSignalRef.current})});
+        const d=await r.json();if(!r.ok)throw new Error(d.error||'Voice signaling unavailable');
+        for(const signal of d.signals||[]){
+          if(!active)break;
+          lastVoiceSignalRef.current=Math.max(lastVoiceSignalRef.current,Number(signal.id)||0);
+          const peerId=String(signal.fromTelegramId),payload=signal.payload||{},sessionId=String(payload.sessionId||'');
+          let pc=peersRef.current.get(peerId);
+          if(signal.type==='offer'){
+            if(pc&&voiceSessionsRef.current.get(peerId)!==sessionId){pc.close();peersRef.current.delete(peerId);pc=null;}
+            if(!pc)pc=makePeer(peerId,sessionId);
+            await pc.setRemoteDescription(new RTCSessionDescription(payload.description));
+            const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+            await sendVoiceSignal(peerId,'answer',{description:pc.localDescription,sessionId});
+          }else if(signal.type==='answer'){
+            if(pc&&voiceSessionsRef.current.get(peerId)===sessionId&&pc.signalingState==='have-local-offer')await pc.setRemoteDescription(new RTCSessionDescription(payload.description));
+          }else if(signal.type==='candidate'){
+            if(pc&&voiceSessionsRef.current.get(peerId)===sessionId&&payload.candidate)try{await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));}catch(e){console.warn('ICE candidate:',e);}
+          }
+        }
+      }catch(e){console.warn('Voice poll:',e);}
+    };
+    startOffers();
+    const timer=window.setInterval(pollSignals,900);
+    pollSignals();
+    return()=>{active=false;window.clearInterval(timer);for(const pc of peersRef.current.values())pc.close();peersRef.current.clear();voiceSessionsRef.current.clear();for(const audio of remoteAudioRef.current.values()){audio.pause();audio.srcObject=null;}remoteAudioRef.current.clear();localStreamRef.current?.getTracks().forEach(track=>track.stop());localStreamRef.current=null;};
+  },[voiceOn,table.id,me]);
+
   const loadChat=async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat_history',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(r.ok)setChatMessages(d.messages||[]);}catch(e){console.error('Chat refresh:',e);}};
   useEffect(()=>{loadChat();const timer=window.setInterval(loadChat,2500);return()=>window.clearInterval(timer);},[table.id]);
   const sendChat=async e=>{e.preventDefault();const message=chatText.trim();if(!message||chatSending)return;setChatSending(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat_send',initData:telegramInitData,tableId:table.id,message})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось отправить сообщение');setChatMessages(prev=>[...prev,d.message].slice(-50));setChatText('');}catch(e){notify(e.message||'Ошибка отправки сообщения');}finally{setChatSending(false);}};
@@ -145,7 +207,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   };
   const suitName={hearts:'черви',diamonds:'бубны',clubs:'трефы',spades:'пики'}[game.trumpSuit]||'козыри';
   return <div className="page match-page">
-    <div className="match-heading"><div><span className="eyebrow">ПАРТИЯ В ПРОЦЕССЕ</span><h1>Стол #{String(table.id).slice(0,6).toUpperCase()}</h1></div><div className="match-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div></div>
+    <div className="match-heading"><div><span className="eyebrow">ПАРТИЯ В ПРОЦЕССЕ</span><h1>Стол #{String(table.id).slice(0,6).toUpperCase()}</h1></div><div className="match-heading-tools"><div className="match-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div><button className={voiceOn?'voice-toggle on':'voice-toggle'} disabled={voiceBusy} onClick={toggleVoice}>{voiceOn?<Mic size={15}/>:<MicOff size={15}/>}<span>{voiceBusy?'…':voiceOn?'Микрофон включён':'Включить микрофон'}</span></button></div></div>
     <div className="match-opponents">{game.players.filter(p=>String(p.telegramId)!==me).map(p=><div className={`match-player ${String(p.telegramId)===String(game.attackerId)?'is-attacker':''} ${String(p.telegramId)===String(game.defenderId)?'is-defender':''}`} key={p.telegramId}><span className="match-seat">{p.photoUrl?<img src={p.photoUrl} alt=""/>:p.seat}</span><b>{p.nickname|| (String(p.telegramId)===String(table.hostTelegramId)?'Создатель':`Игрок ${p.seat}`)}</b><small>{p.handCount} карт</small>{String(p.telegramId)===String(game.attackerId)&&<em>Атакует</em>}{String(p.telegramId)===String(game.defenderId)&&<em>Защищается</em>}</div>)}</div>
     <section className="game-board">
       <div className="board-topline"><span>РАУНД {game.round}</span><span>{game.drawCount} карт в колоде</span></div>
@@ -163,7 +225,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
       {isAttacker&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<button className="primary-button" onClick={()=>onAction('finish_attack')}>Завершить раунд</button>}
       {selectedCard&&!canAttack&&!canDefend&&!canTransfer&&<span className="muted-note">Выбери карту для допустимого хода</span>}
     </div>}
-    <section className="game-chat"><div className="game-chat-head"><div><span className="eyebrow">ОБЩЕНИЕ</span><h2>Чат стола</h2></div><span>{chatMessages.length} сообщений</span></div><div className="game-chat-list">{chatMessages.length===0?<p className="chat-empty">Сообщений пока нет. Начни общение за столом.</p>:chatMessages.map(message=><div className={String(message.telegram_id)===me?'chat-message own':'chat-message'} key={message.id}><b>{String(message.telegram_id)===me?'Ты':message.nickname||'Игрок'}</b><span>{message.message}</span><small>{new Date(message.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div><form className="game-chat-form" onSubmit={sendChat}><input value={chatText} onChange={e=>setChatText(e.target.value.slice(0,500))} maxLength={500} placeholder="Написать сообщение…"/><button className="primary-button" disabled={!chatText.trim()||chatSending}>{chatSending?'…':'Отправить'}</button></form></section>
+    <div className="voice-status-line">{voiceStatus}</div><section className="game-chat"><div className="game-chat-head"><div><span className="eyebrow">ОБЩЕНИЕ</span><h2>Чат стола</h2></div><span>{chatMessages.length} сообщений</span></div><div className="game-chat-list">{chatMessages.length===0?<p className="chat-empty">Сообщений пока нет. Начни общение за столом.</p>:chatMessages.map(message=><div className={String(message.telegram_id)===me?'chat-message own':'chat-message'} key={message.id}><b>{String(message.telegram_id)===me?'Ты':message.nickname||'Игрок'}</b><span>{message.message}</span><small>{new Date(message.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div><form className="game-chat-form" onSubmit={sendChat}><input value={chatText} onChange={e=>setChatText(e.target.value.slice(0,500))} maxLength={500} placeholder="Написать сообщение…"/><button className="primary-button" disabled={!chatText.trim()||chatSending}>{chatSending?'…':'Отправить'}</button></form></section>
   </div>;
 }
 
