@@ -12,7 +12,7 @@ const navItems = [
 ];
 
 function Brand() {
-  return <div className="brand" aria-label="FARTU MASTI"><span>FARTU</span><b>MASTI</b></div>;
+  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.webp" alt="FARTU MASTI"/></div>;
 }
 
 function Header({ user, balance, online, section, onProfile, onTopUp }) {
@@ -218,7 +218,8 @@ function CreateTableModal({onClose,onCreate,balance}) {
 }
 
 function AuthGate({status,error,onRetry}) {
-  return <div className="auth-gate"><div className="auth-brand"><Brand/></div>{status==='loading'?<><LoaderCircle className="spinner"/><h1>Входим в игру…</h1><p>Проверяем твой Telegram-аккаунт</p></>:<><h1>Открой FARTU MASTI в Telegram</h1><p>{error||'Открой Mini App кнопкой в боте @Fartumastiibot.'}</p><a className="primary-button auth-link" href="https://t.me/Fartumastiibot">Открыть Telegram <LogIn size={17}/></a><button className="retry-button" onClick={onRetry}>Проверить ещё раз</button></>}</div>;
+  if(status==='loading') return <div className="splash-screen"><img src="/assets/fartu-masti-emblem.webp" alt="FARTU MASTI"/></div>;
+  return <div className="auth-gate"><div className="auth-brand"><Brand/></div><h1>Открой FARTU MASTI в Telegram</h1><p>{error||'Открой Mini App кнопкой в боте @Fartumastiibot.'}</p><a className="primary-button auth-link" href="https://t.me/Fartumastiibot">Открыть Telegram <LogIn size={17}/></a><button className="retry-button" onClick={onRetry}>Проверить ещё раз</button></div>;
 }
 
 export default function App() {
