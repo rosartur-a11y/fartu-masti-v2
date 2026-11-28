@@ -693,3 +693,132 @@ body{
   box-shadow:none!important;
 }
 .primary-button:hover,.menu-primary:hover{background:#8248c2!important}
+
+
+/* Dark Luxury finish — restrained texture, warm metal accents, no neon or 3D. */
+:root{
+  --bg:#08090b;
+  --panel:#151619;
+  --panel2:#1b1c20;
+  --line:rgba(222,213,194,.105);
+  --muted:#aaa69d;
+  --accent:#70419a;
+  --accent2:#d7b765;
+  --blue:#70419a;
+}
+html,body,#root{background:#08090b}
+body{
+  background:
+    radial-gradient(ellipse at 50% -24%,rgba(177,145,91,.075),transparent 48%),
+    radial-gradient(ellipse at 100% 38%,rgba(112,65,154,.035),transparent 38%),
+    linear-gradient(180deg,#0b0b0d 0%,#08090b 68%,#0a0a0c 100%);
+}
+.topbar{
+  background:rgba(10,10,12,.97);
+  border-bottom-color:rgba(215,183,101,.13);
+}
+.page-heading h1,.game-page-head h1,.match-heading h1{
+  letter-spacing:-.9px;
+  text-shadow:0 1px 0 rgba(255,255,255,.035);
+}
+.eyebrow{
+  color:#b79c68;
+  letter-spacing:1.55px;
+}
+.free-case-banner{
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(215,183,101,.09),transparent 48%),
+    linear-gradient(115deg,#1b1a19 0%,#151518 58%,#19171b 100%);
+  border-color:rgba(215,183,101,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+}
+.free-case-banner h2{color:#f0e9dc}
+.soon-tag,.store-foot span,.host-label{
+  border-color:rgba(215,183,101,.32);
+  color:#d7bd7e;
+  background:rgba(215,183,101,.045);
+}
+.primary-button,.menu-primary,.choice-group button.active{
+  background:linear-gradient(180deg,#79539b 0%,#644080 100%)!important;
+  border:1px solid rgba(193,160,218,.32)!important;
+  color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.2)!important;
+}
+.primary-button:hover,.menu-primary:hover{background:linear-gradient(180deg,#8561a5,#70498b)!important}
+.secondary-button,.payment-option,.close-button,.sheet-close,.retry-button,
+.room-leave-button,.match-actions button,.game-actions-row button{
+  background:linear-gradient(180deg,#202124,#191a1d)!important;
+  border-color:rgba(255,255,255,.105)!important;
+  color:#e7e4de!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+.section-title h2{color:#eee9df}
+.table-empty,.settings-block,.room-summary,.room-players,.game-chat,
+.profile-balance,.profile-panel,.profile-identity,.stats-overview,
+.lobby-table-card,.store-card,.history-card,.profile-links{
+  background:linear-gradient(145deg,#191a1d 0%,#141518 100%);
+  border-color:rgba(220,210,190,.095);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
+}
+.table-empty .empty-mark,.heading-icon{
+  background:#211f20;
+  border-color:rgba(215,183,101,.16);
+  color:#c8b17d;
+}
+.lobby-card-top,.lobby-details{color:#b4aea2}
+.lobby-details span{
+  background:#111214;
+  border-color:rgba(255,255,255,.075);
+}
+.lobby-stake,.match-stake,.profile-balance strong,.balance-value b,.currency-line b{
+  color:#dfc276;
+}
+.balance-pill,.balance-menu{
+  background:#17181a;
+  border-color:rgba(215,183,101,.16);
+}
+.balance-pill.is-open{border-color:rgba(215,183,101,.38)}
+.bottom-nav{
+  background:rgba(15,15,17,.97);
+  border-color:rgba(215,183,101,.13);
+  box-shadow:0 -8px 26px rgba(0,0,0,.22);
+}
+.bottom-nav button.active{
+  background:#242126;
+  color:#dfc276;
+}
+.online-count i{background:#a7a08a;box-shadow:none}
+.text-button{color:#c3a9d8}
+.game-board{
+  background:linear-gradient(145deg,#1a1a1d,#141518);
+  border-color:rgba(215,183,101,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.game-player.whose-turn,.match-player.is-attacker{
+  border-color:rgba(215,183,101,.42);
+  background:#211f1b;
+}
+.game-card.selected{
+  border-color:#d7b765;
+  box-shadow:0 0 0 1px rgba(215,183,101,.18);
+}
+.profile-links button{border-bottom-color:rgba(255,255,255,.065)}
+.profile-links button svg:first-child{color:#c1a36b}
+.toast{
+  background:#222023;
+  border-color:rgba(215,183,101,.2);
+}
+.demo-banner{
+  background:#19191c;
+  border-color:rgba(215,183,101,.14);
+}
+/* Preserve crisp, flat geometry; highlights are subtle surface details only. */
+.primary-button,.secondary-button,.menu-primary,.payment-option,
+.close-button,.sheet-close,.retry-button,.room-leave-button,
+.choice-group button,.match-actions button,.game-actions-row button,
+.store-card,.lobby-table-card,.history-card,.table-empty,
+.settings-block,.profile-panel,.profile-identity,.game-board{
+  filter:none!important;
+}
