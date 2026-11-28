@@ -44,3 +44,61 @@
 .private-code-input{margin-top:8px;text-align:center;font-size:20px;letter-spacing:7px}
 
 .room-leave-button{width:100%;margin-top:12px;min-height:40px;color:#c5cfdf}
+
+.room-start-button{width:100%;margin-top:14px}
+.game-page{padding-bottom:28px}
+.game-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.game-page-head h1{margin:5px 0 0;font-size:23px;letter-spacing:-.7px}
+.game-status-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#141f2d}
+.turn-indicator{display:flex;align-items:center;gap:7px;color:#a6b3c6;font-size:10px}
+.turn-indicator i{width:7px;height:7px;border-radius:50%;background:#69788e}
+.turn-indicator.active{color:#dce5f2}
+.turn-indicator.active i{background:#8db39f;box-shadow:0 0 8px #8db39f80}
+.game-version{color:#75849a;font-size:8px}
+.game-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.game-player{min-width:0;display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:11px;background:#131e2c}
+.game-player.whose-turn{border-color:#8798b766;background:#1a293c}
+.game-player.player-out{opacity:.42}
+.game-player-avatar{width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;overflow:hidden;border-radius:10px;background:#2a3a50;color:#d9e2f0;font-weight:700}
+.game-player-avatar img{width:100%;height:100%;object-fit:cover}
+.game-player-meta{min-width:0;display:flex;flex-direction:column;gap:3px}
+.game-player-meta b{overflow:hidden;color:#e3eaf4;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.game-player-meta small{color:#8b9ab0;font-size:8px}
+.role-tag{margin-left:auto;color:#b9c6dd;font-size:7px;white-space:nowrap}
+.game-board{position:relative;min-height:210px;margin-top:12px;padding:14px;border:1px solid #6f809b35;border-radius:18px;background:radial-gradient(ellipse at center,#24364c 0%,#172638 55%,#111b29 100%);box-shadow:inset 0 0 35px #0003}
+.deck-area{display:flex;align-items:center;gap:14px}
+.deck-stack{position:relative;width:48px;height:67px;display:grid;place-items:center;border:1px solid #8293b4;border-radius:7px;background:repeating-linear-gradient(45deg,#263953 0 4px,#1c2a3e 4px 8px);box-shadow:3px 3px 0 #111b29,6px 6px 0 #0c1521}
+.deck-stack span{color:#edf2f8;font-size:12px;font-weight:800}
+.deck-area>div:nth-child(2){display:flex;align-items:center;gap:8px}
+.deck-area small{color:#9baac0;font-size:8px}
+.trump-card{padding:3px;border:1px solid #8e9db844;border-radius:8px;background:#0d1724}
+.played-area{min-height:104px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:14px 0 8px}
+.played-pair{position:relative;width:78px;height:102px}
+.card-face{width:66px;height:94px;display:flex;flex-direction:column;justify-content:space-between;padding:7px;border:1px solid #c9d2df;border-radius:8px;background:linear-gradient(145deg,#fff,#e7ebf1);color:#1a2533;box-shadow:0 5px 12px #0005;font-family:Georgia,serif;text-align:left}
+.card-face span{font-size:17px;font-weight:700;line-height:1}
+.card-face b{align-self:center;font-size:32px;line-height:1}
+.card-face.red-card{color:#b34250}
+.card-face.small-card{width:37px;height:52px;padding:4px;border-radius:5px}
+.card-face.small-card span{font-size:10px}
+.card-face.small-card b{font-size:18px}
+.cover-card{position:absolute;top:10px;left:19px;transform:rotate(8deg)}
+.empty-board{color:#8798af;font-size:10px}
+.discard-counter{color:#8797ad;text-align:center;font-size:8px}
+.game-actions-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.game-actions-row button{flex:1;min-width:105px;min-height:38px}
+.hand-section{margin-top:17px}
+.hand-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#9eacc0;font-size:9px}
+.player-hand-fan{display:flex;align-items:flex-end;overflow-x:auto;overscroll-behavior-x:contain;padding:7px 4px 12px 8px;scrollbar-width:none}
+.player-hand-fan::-webkit-scrollbar{display:none}
+.hand-card{flex:0 0 62px;width:62px;height:96px;margin-left:-13px;padding:0;border:0;border-radius:8px;background:transparent;transition:transform .12s,opacity .12s}
+.hand-card:first-child{margin-left:0}
+.hand-card:nth-child(odd){transform:translateY(3px) rotate(-2deg)}
+.hand-card:nth-child(even){transform:translateY(0) rotate(2deg)}
+.hand-card:disabled{opacity:.72;cursor:default}
+.hand-card:not(:disabled):active{transform:translateY(-13px) rotate(0deg)}
+.hand-card .card-face{width:62px;height:90px}
+.game-result{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:20px;padding:20px;border:1px solid var(--line);border-radius:15px;background:#172438;text-align:center}
+.game-result svg{color:#aab8d0}
+.game-result b{font-size:14px}
+.game-result p{margin:0 0 6px;color:#91a0b5;font-size:10px}
+@media(max-width:390px){.game-board{padding:11px}.game-player{padding:7px}.game-player-avatar{width:30px;height:30px}.game-player-meta b{font-size:9px}.card-face{width:60px;height:86px}.hand-card{flex-basis:57px;width:57px}.hand-card .card-face{width:57px;height:84px}}
