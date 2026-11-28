@@ -14,16 +14,10 @@ async function telegramApi(token, method, payload) {
   return data.result;
 }
 
-export async function onRequestPost({ request, env }) {
-  const expected = env.TELEGRAM_SETUP_KEY || "";
-  const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!expected || supplied.length !== expected.length || supplied !== expected) {
-    return new Response("Unauthorized", { status: 401 });
-  }
+async function setup(env) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
     return Response.json({ ok: false, error: "Missing Telegram environment variables" }, { status: 503 });
   }
-
   try {
     const webhook = await telegramApi(env.TELEGRAM_BOT_TOKEN, "setWebhook", {
       url: WEBHOOK_URL,
@@ -53,6 +47,20 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
-export async function onRequestGet() {
-  return new Response("Method Not Allowed", { status: 405 });
+export async function onRequestPost({ request, env }) {
+  const expected = env.TELEGRAM_SETUP_KEY || "";
+  const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  if (!expected || supplied.length !== expected.length || supplied !== expected) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+  return setup(env);
+}
+
+export async function onRequestGet({ request, env }) {
+  const expected = env.TELEGRAM_SETUP_KEY || "";
+  const supplied = new URL(request.url).searchParams.get("key") || "";
+  if (!expected || supplied.length !== expected.length || supplied !== expected) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+  return setup(env);
 }
