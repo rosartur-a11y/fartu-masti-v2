@@ -127,31 +127,32 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 }
 
 
-/* Header emblem: screen-blend the original black-backed artwork and enlarge it slightly. */
+/* Header emblem: use the repository PNG with its real transparent palette alpha. */
 .brand{
   position:relative;
-  width:164px;
-  height:64px;
+  flex:0 0 146px;
+  width:146px;
+  height:66px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
   overflow:visible;
   isolation:auto;
   background:transparent!important;
   box-shadow:none!important;
 }
 .brand img{
-  position:absolute;
-  left:50%;
-  top:50%;
   display:block;
-  width:150px;
-  height:150px;
+  width:112px;
+  height:112px;
   max-width:none;
   max-height:none;
   object-fit:contain;
-  transform:translate(-50%,-50%);
   background:transparent!important;
-  mix-blend-mode:screen;
+  mix-blend-mode:normal;
+  filter:none;
 }
 @media(max-width:370px){
-  .brand{width:136px;height:58px}
-  .brand img{width:138px;height:138px}
+  .brand{flex-basis:126px;width:126px;height:62px}
+  .brand img{width:98px;height:98px}
 }
