@@ -304,3 +304,20 @@ body{
   .bottom-nav{width:calc(100% - 22px);bottom:calc(7px + env(safe-area-inset-bottom));padding:6px 7px}
   .bottom-nav button{min-height:41px;font-size:9px}
 }
+
+
+/* Button surfaces stay dark; only button lettering is white and bold. */
+.primary-button,.secondary-button,.menu-primary,.payment-option,
+.close-button,.sheet-close,.retry-button,.room-leave-button,
+.choice-group button.active,.match-actions button,.game-actions-row button{
+  background:linear-gradient(180deg,#273247 0%,#192333 100%);
+  color:#f7f8fc;
+  border:1px solid rgba(176,191,220,.28);
+  font-weight:850;
+  box-shadow:0 5px 16px rgba(0,0,0,.24);
+}
+.primary-button:hover,.secondary-button:hover,.menu-primary:hover,.payment-option:hover{
+  background:linear-gradient(180deg,#303d56 0%,#202c40 100%);
+  color:#fff;
+}
+.choice-group button.active{background:#26344b;color:#fff;border-color:#8799bb}
