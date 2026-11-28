@@ -1396,33 +1396,54 @@ body *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(poly
 body h1,body h2,body h3,body h4,body h5,body h6{font-weight:950!important}
 
 
-/* Final typography + clean action buttons: medium-bold lettering, no protruding base. */
-.app-shell, .app-shell *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon) {
-  font-weight:700!important;
-}
-.app-shell :is(h1,h2,h3,h4,h5,h6,.brand,.lobby-stake,.match-stake,.profile-balance strong) {
-  font-weight:800!important;
-}
-.game-actions button,
-.bottom-nav button,
-.menu-primary,
-.profile-balance button,
-.payment-back {
-  font-weight:700!important;
-}
-.game-actions button,
-.menu-primary {
-  box-shadow:none!important;
+/* Final correction: flat, stable action buttons on iPhone and desktop.
+   Remove every raised base/shadow/offset from the two lobby actions and wallet action. */
+.app-shell .game-actions > button,
+.app-shell .balance-menu > .menu-primary {
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  position:relative!important;
+  inset:auto!important;
   transform:none!important;
   filter:none!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  outline-offset:2px;
+  margin-bottom:0!important;
+  border-bottom-width:1px!important;
+  font-size:11px!important;
+  font-weight:750!important;
+  line-height:1.2!important;
 }
-.game-actions button::before,
-.game-actions button::after,
-.menu-primary::before,
-.menu-primary::after {
+.app-shell .game-actions > .primary-button,
+.app-shell .balance-menu > .menu-primary {
+  background:linear-gradient(180deg,#8248b8 0%,#673494 100%)!important;
+  border:1px solid rgba(190,148,224,.4)!important;
+  color:#fff!important;
+}
+.app-shell .game-actions > .secondary-button {
+  background:#211a2b!important;
+  border:1px solid rgba(151,104,207,.24)!important;
+  color:#f4eff8!important;
+}
+.app-shell .game-actions > button:active,
+.app-shell .balance-menu > .menu-primary:active,
+.app-shell .game-actions > button:hover,
+.app-shell .balance-menu > .menu-primary:hover {
+  transform:none!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
+.app-shell .game-actions > button::before,
+.app-shell .game-actions > button::after,
+.app-shell .balance-menu > .menu-primary::before,
+.app-shell .balance-menu > .menu-primary::after {
   content:none!important;
   display:none!important;
+  box-shadow:none!important;
+  transform:none!important;
 }
-.bottom-nav button span {
-  font-weight:700!important;
+.app-shell .bottom-nav button,
+.app-shell .bottom-nav button span {
+  font-weight:750!important;
 }
