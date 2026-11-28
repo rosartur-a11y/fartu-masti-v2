@@ -99,3 +99,7 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 
 .splash-screen .splash-core img{animation:none}
 
+
+/* Temporary slow-motion QA route; normal splash timing is unchanged. */
+.splash-screen.splash-test .gathering-meteor{animation-duration:12s}
+.splash-screen.splash-test .splash-core,.splash-screen.splash-test .splash-core:before{animation-duration:12s}
