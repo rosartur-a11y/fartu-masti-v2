@@ -135,14 +135,14 @@ function GamePage({table,game,user,onAction,onExit}) {
   const suitName={hearts:'черви',diamonds:'бубны',clubs:'трефы',spades:'пики'}[game.trumpSuit]||'козыри';
   return <div className="page match-page">
     <div className="match-heading"><div><span className="eyebrow">ПАРТИЯ В ПРОЦЕССЕ</span><h1>Стол #{String(table.id).slice(0,6).toUpperCase()}</h1></div><div className="match-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div></div>
-    <div className="match-opponents">{game.players.filter(p=>String(p.telegramId)!==me).map(p=><div className={`match-player ${String(p.telegramId)===String(game.attackerId)?'is-attacker':''} ${String(p.telegramId)===String(game.defenderId)?'is-defender':''}`} key={p.telegramId}><span className="match-seat">{p.seat}</span><b>{p.nickname|| (String(p.telegramId)===String(table.hostTelegramId)?'Создатель':`Игрок ${p.seat}`)}</b><small>{p.handCount} карт</small>{String(p.telegramId)===String(game.attackerId)&&<em>Атакует</em>}{String(p.telegramId)===String(game.defenderId)&&<em>Защищается</em>}</div>)}</div>
+    <div className="match-opponents">{game.players.filter(p=>String(p.telegramId)!==me).map(p=><div className={`match-player ${String(p.telegramId)===String(game.attackerId)?'is-attacker':''} ${String(p.telegramId)===String(game.defenderId)?'is-defender':''}`} key={p.telegramId}><span className="match-seat">{p.photoUrl?<img src={p.photoUrl} alt=""/>:p.seat}</span><b>{p.nickname|| (String(p.telegramId)===String(table.hostTelegramId)?'Создатель':`Игрок ${p.seat}`)}</b><small>{p.handCount} карт</small>{String(p.telegramId)===String(game.attackerId)&&<em>Атакует</em>}{String(p.telegramId)===String(game.defenderId)&&<em>Защищается</em>}</div>)}</div>
     <section className="game-board">
       <div className="board-topline"><span>РАУНД {game.round}</span><span>{game.drawCount} карт в колоде</span></div>
       <div className="trump-indicator"><span>КОЗЫРЬ · {suitName}</span><GameCard card={game.trumpCard} compact/></div>
       <div className="attack-area">
         {game.attack.length===0?<div className="board-empty"><Spade size={25}/><span>Стол свободен</span><small>{isAttacker?'Твой ход — начни атаку':'Ожидаем первый ход'}</small></div>:game.attack.map((pair,index)=><div className="attack-pair" key={pair.attack.id}><GameCard card={pair.attack} compact/><div className="defense-slot">{pair.defense?<GameCard card={pair.defense} compact/>:<span>—</span>}</div></div>)}
       </div>
-      <div className="board-status">{game.status==='completed'?(String(game.loserId)===me?'Ты остался с картами — дурак.':'Партия завершена'):isDefender?'Твой ход — отбивайся или бери карты':isAttacker?'Ты атакующий':'Ожидаем ход игроков'}</div>
+      <div className="board-status">{game.status==='completed'?(String(game.loserId)===me?'Ты остался с картами — дурак.':'Партия завершена'):game.attack.length===0?(isAttacker?'Твой ход — начни атаку':'Ожидаем первый ход'):isDefender?'Твой ход — отбивайся или бери карты':isAttacker?'Ты атакующий':'Ожидаем ход игроков'}</div>
     </section>
     <div className="match-hand-head"><span className="eyebrow">ТВОИ КАРТЫ</span><span>{myHand.length} карт</span></div>
     <div className="game-hand">{myHand.map((card,index)=><GameCard key={card.id} card={card} selected={selected===card.id} onClick={()=>handleCard(card)} />)}</div>
