@@ -48,18 +48,19 @@ function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,tables,loading,demo=fal
   const [showAll,setShowAll]=useState(false);
   const visibleTables=showAll?tables:tables.slice(0,3);
   return <div className="page games-page">
-    <section className="free-case-banner royal-hero">
-      <div className="royal-hero-copy">
-        <span className="eyebrow"><i className="case-live-mark"/> FARTU MASTI CLUB · DAILY DROP</span>
-        <h2>Твоя удача<br/><strong>начинается здесь</strong></h2>
-        <p>Забирай ежедневную награду и собирай редкие предметы</p>
-        <div className="royal-hero-meta"><span><Gift size={13}/> Ежедневный кейс</span><span className="royal-live-dot">ДОСТУПНО СКОРО</span></div>
+    <section className="free-case-banner">
+      <div className="free-case-copy">
+        <span className="eyebrow"><i className="case-live-mark"/> КАЖДЫЕ 24 ЧАСА</span>
+        <h2>Бесплатный кейс</h2>
+        <p>Забирай ежедневную награду и пополняй коллекцию</p>
+        <span className="case-banner-note">ЕЖЕДНЕВНАЯ КОЛЛЕКЦИЯ</span>
       </div>
-      <div className="royal-hero-art" aria-hidden="true"><div className="royal-orbit orbit-one"/><div className="royal-orbit orbit-two"/><div className="royal-case-glow"/><img src="/assets/free-case-art.svg" alt=""/><span className="royal-spark spark-one">✦</span><span className="royal-spark spark-two">✧</span></div>
+      <div className="free-case-art" aria-hidden="true"><img src="/assets/free-case-art.svg" alt=""/></div>
+      <span className="soon-tag">СКОРО</span>
     </section>
-    <div className="game-actions royal-actions">
-      <button className="primary-button royal-action-main" disabled={demo} onClick={()=>onCreate(mode,deck)}><span className="royal-action-icon"><Plus size={19}/></span><span><b>Создать стол</b><small>Открыть новую игру</small></span><ChevronRight size={17}/></button>
-      <button className="secondary-button royal-action-search" disabled={demo} onClick={()=>onFind(mode,deck)}><span className="royal-action-icon"><Users size={18}/></span><span><b>Быстрый поиск</b><small>Найти соперника</small></span><ChevronRight size={17}/></button>
+    <div className="game-actions">
+      <button className="primary-button" disabled={demo} onClick={()=>onCreate(mode,deck)}><Plus size={18}/> Создать стол</button>
+      <button className="secondary-button" disabled={demo} onClick={()=>onFind(mode,deck)}><Users size={18}/> Быстрый поиск</button>
     </div>
     <section className="section-block">
       <div className="section-title"><div><span className="eyebrow">ИГРОВОЕ ЛОББИ</span><h2>Столы</h2></div><button className="text-button" onClick={()=>setShowAll(v=>!v)}>{showAll?'Свернуть':'Все столы'} <ArrowRight size={15}/></button></div>
@@ -243,7 +244,7 @@ function StorePage() {
     {title:'Банковские карты',price:'399 ₽',desc:'Коллекция оформления карт',kind:'cards',image:BANK_CASE_IMAGE},
     {title:'Оформление стола',price:'270 ₽',desc:'Новые игровые поверхности',kind:'table',image:TABLE_CASE_IMAGE}
   ];
-  return <div className="page"><PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин" icon={ShoppingBag}/><div className="store-grid royal-store-grid">{items.map((item,index)=><article className={`store-card royal-store-card ${item.kind}-case-card`} key={item.kind}><div className={`store-art royal-store-art ${item.kind}`}>{item.image?<img src={item.image} alt={item.title}/>:<div className="free-case-art"><Gift size={34}/><span>FARTU MASTI</span></div>}<span className="royal-item-index">0{index+1}</span><span className="royal-art-shine"/></div><div className="store-copy"><span className="royal-card-kicker">FARTU MASTI COLLECTION</span><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b><span>СКОРО</span></div></div></article>)}</div><p className="muted-note">Открытие кейсов и покупка предметов скоро появятся.</p></div>;
+  return <div className="page"><PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин" icon={ShoppingBag}/><div className="store-grid">{items.map(item=><article className={`store-card ${item.kind}-case-card`} key={item.kind}><div className={`store-art ${item.kind}`}>{item.image?<img src={item.image} alt={item.title}/>:<div className="free-case-art"><Gift size={34}/><span>FARTU MASTI</span></div>}</div><div className="store-copy"><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b><span>СКОРО</span></div></div></article>)}</div><p className="muted-note">Открытие кейсов и покупка предметов скоро появятся.</p></div>;
 }
 
 function StatsPage({demo=false}) {
@@ -252,7 +253,7 @@ function StatsPage({demo=false}) {
   const stats=demo?{wins:12,losses:5,draws:1,matches:18,winRate:67}:(data?.stats||{wins:0,losses:0,draws:0,matches:0,winRate:0});const history=demo?[]:(data?.history||[]);
   const resultLabel=result=>result==='win'?'Победа':result==='loss'?'Поражение':'Ничья';
   return <div className="page"><PageHeading eyebrow="ТВОИ РЕЗУЛЬТАТЫ" title="Статистика" icon={BarChart3}/>
-    <section className="stats-overview royal-stats-overview"><div className="royal-stats-top"><div><span className="eyebrow">ТВОЯ ФОРМА</span><h2>Игровой рейтинг</h2><p>Статистика твоих последних партий</p></div><span className="royal-stats-emblem"><Trophy size={22}/></span></div><div className="royal-stats-main"><div className="win-ring" style={{'--win-percent':loading?'0%':`${stats.winRate}%`}}><span>{loading?'—':`${stats.winRate}%`}</span><small>Победы</small></div><div className="stats-numbers"><div><b>{loading?'—':stats.wins}</b><span>Побед</span></div><div><b>{loading?'—':stats.losses}</b><span>Поражений</span></div><div><b>{loading?'—':stats.matches}</b><span>Матчей</span></div>{stats.draws>0&&<div><b>{stats.draws}</b><span>Ничьих</span></div>}</div></div><div className="royal-stats-foot"><span>FARTU MASTI RANK</span><b>{loading?'ЗАГРУЗКА':stats.matches>0?'АКТИВНЫЙ ИГРОК':'НОВИЧОК'}</b></div></section>
+    <section className="stats-overview"><div className="win-ring" style={{'--win-percent':loading?'0%':`${stats.winRate}%`}}><span>{loading?'—':`${stats.winRate}%`}</span><small>Победы</small></div><div className="stats-numbers"><div><b>{loading?'—':stats.wins}</b><span>Побед</span></div><div><b>{loading?'—':stats.losses}</b><span>Поражений</span></div><div><b>{loading?'—':stats.matches}</b><span>Матчей</span></div>{stats.draws>0&&<div><b>{stats.draws}</b><span>Ничьих</span></div>}</div></section>
     <section className="section-block"><div className="section-title"><div><span className="eyebrow">ПОСЛЕДНИЕ ПАРТИИ</span><h2>История матчей</h2></div><History size={18}/></div>
       {loading?<div className="table-empty"><LoaderCircle className="spinner"/><b>Загружаем результаты</b></div>:error?<div className="table-empty"><b>Не удалось загрузить статистику</b><p>{error}</p></div>:history.length===0?<div className="table-empty"><div className="empty-mark"><Trophy size={21}/></div><b>Матчей пока нет</b><p>Здесь появятся результаты завершённых игр.</p></div>:<div className="stats-history">{history.map((item,i)=><article className="history-card" key={item.table_id||i}><div className={`history-result ${item.result}`}>{resultLabel(item.result)}</div><b>{Number(item.stake_rub).toLocaleString('ru-RU')} ₽</b><span>{item.game_mode} · {item.deck_size} карт</span><small>{new Date(item.created_at).toLocaleDateString('ru-RU')} · {item.players_count} игроков</small></article>)}</div>}
     </section>
@@ -265,7 +266,7 @@ function ProfilePage({user,balance,onSaveNickname,saving,onTopUp,demo=false}) {
   const [infoOpen,setInfoOpen]=useState(false);const sheetTouch=useRef(null);
   useEffect(()=>setNickname(user?.nickname||''),[user?.nickname]);
   return <div className="page"><PageHeading eyebrow="ТВОЙ АККАУНТ" title="Профиль" icon={UserRound}/>
-    <section className="profile-identity royal-profile-identity"><div className="royal-profile-glow"/><div className="profile-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.firstName||'FM').slice(0,1).toUpperCase()}</div><div><span className="eyebrow">{demo?'ГОСТЕВОЙ РЕЖИМ':'FARTU MASTI MEMBER'}</span><h2>{user?.nickname||user?.firstName||'Игрок'}</h2><p>{demo?'Демо-профиль · прогресс не сохраняется':'Профиль привязан к Telegram'}</p></div><span className="royal-profile-mark"><ShieldCheck size={19}/></span></section>
+    <section className="profile-identity"><div className="profile-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.firstName||'FM').slice(0,1).toUpperCase()}</div><div><span className="eyebrow">{demo?'ГОСТЕВОЙ РЕЖИМ':'TELEGRAM'}</span><h2>{user?.nickname||user?.firstName||'Игрок'}</h2><p>{demo?'Демо-профиль · прогресс не сохраняется':'Профиль привязан к Telegram'}</p></div></section>
     <section className="profile-balance"><div><span className="eyebrow">{demo?'ДЕМО-БАЛАНС':'БАЛАНС'}</span><strong>{balance==null?'—':`${Number(balance).toLocaleString('ru-RU')} ₽`}</strong></div><div><button className="primary-button" disabled={demo} onClick={()=>onTopUp()}>Пополнить</button><button className="secondary-button" disabled={demo} onClick={()=>onTopUp('withdraw')}>Вывести</button></div></section>{demo&&<div className="demo-banner">Ты смотришь демоверсию. Финансовые операции и игровые действия доступны после входа через Telegram.</div>}
     <section className="profile-panel"><span className="eyebrow">ИГРОВОЕ ИМЯ</span>{demo?<div className="nickname-line"><b>Гость</b><span className="muted-note">Доступно после входа</span></div>:editing?<form onSubmit={async e=>{e.preventDefault();if(await onSaveNickname(nickname))setEditing(false);}}><input value={nickname} onChange={e=>setNickname(e.target.value.replace(/[^a-zA-Z0-9]/g,'').slice(0,8))} minLength={4} maxLength={8} placeholder="4–8 латинских символов" required/><button className="primary-button" disabled={saving}>{saving?'Сохраняю…':'Сохранить'}</button></form>:<div className="nickname-line"><b>{user?.nickname}</b><button className="text-button" onClick={()=>setEditing(true)}>Изменить</button></div>}</section>
     <section className="profile-panel"><span className="eyebrow">ПРОМОКОД</span><form onSubmit={e=>{e.preventDefault();}}><input placeholder="Введи промокод" disabled={demo}/><button className="secondary-button" type="submit" disabled={demo}>Активировать</button></form></section>
