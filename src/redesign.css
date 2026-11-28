@@ -363,3 +363,16 @@ body{zoom:1.06}
   .app-content{padding-left:13px;padding-right:13px}
   .page-heading h1,.game-page-head h1,.match-heading h1{font-size:26px}
 }
+
+
+/* Guest demo mode and clean, larger brand mark */
+.brand{width:148px;height:46px;flex:0 0 148px;align-items:center;}
+.brand img{width:100%;height:100%;object-fit:contain;object-position:left center;mix-blend-mode:normal;filter:none;opacity:1;}
+.topbar .brand-area{gap:2px;}
+.demo-lock-note{margin:8px 2px 2px;color:#aab5c9;font-size:10px;line-height:1.5;}
+.demo-banner{margin-top:10px;padding:12px 13px;border:1px solid rgba(137,151,188,.22);border-radius:11px;background:linear-gradient(110deg,rgba(75,91,135,.16),rgba(83,68,124,.12));color:#b8c2d6;font-size:10px;line-height:1.5;}
+.demo-mode .balance-pill{border-color:rgba(143,157,196,.35);}
+.demo-mode .balance-value small{color:#aeb9d1;}
+.demo-mode .balance-value small:after{content:' · ГОСТЬ';color:#9e8fc9;}
+.demo-mode .primary-button:disabled,.demo-mode .secondary-button:disabled,.demo-mode .text-button:disabled{opacity:.42;cursor:not-allowed;}
+@media(max-width:390px){.brand{width:132px;height:42px;flex-basis:132px;}}
