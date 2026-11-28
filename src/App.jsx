@@ -65,9 +65,9 @@ function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,tables,loading}) {
     </section>
   </div>;
 }
-function RoomPage({table,onBack,onCopy}) {
+function RoomPage({table,user,onBack,onCopy,onLeave}) {
   if(!table) return null;
-  const isHost=String(table.hostTelegramId)===String(table.players?.find(p=>p.seat===1)?.telegramId);
+  const isHost=String(table.hostTelegramId)===String(user?.telegramId);
   return <div className="page room-page">
     <button className="text-button room-back" onClick={onBack}><ArrowRight size={14} style={{transform:'rotate(180deg)'}}/> К списку столов</button>
     <PageHeading eyebrow="КОМНАТА ОЖИДАНИЯ" title={`Стол #${String(table.id).slice(0,6).toUpperCase()}`} icon={Spade}/>
@@ -85,6 +85,7 @@ function RoomPage({table,onBack,onCopy}) {
       </div>
     </section>
     <div className="room-waiting"><LoaderCircle size={17} className="spinner"/><div>{(table.players?.length||0)>=table.maxPlayers?<b>Все места заняты</b>:<b>Ожидаем игроков</b>}<p>Комната обновляется автоматически. Игровой движок подключим следующим этапом.</p></div></div>
+    <button className="secondary-button room-leave-button" onClick={onLeave}>{isHost?'Отменить стол':'Покинуть стол'}</button>
   </div>;
 }
 
@@ -156,12 +157,13 @@ export default function App() {
   const changeTab=id=>{setActive(id);window.scrollTo({top:0,behavior:'smooth'});};
   const createTable=async settings=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create_table',initData:telegramInitData,settings})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось создать стол');setModal(false);await loadLobby();await loadRoom(d.tableId);notify('Стол создан. Комната открыта.');}catch(e){notify(e.message||'Ошибка создания стола');}};
   const joinTable=async table=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join_table',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось войти за стол');await loadRoom(table.id);notify('Ты присоединился к столу.');await loadLobby();}catch(e){notify(e.message||'Ошибка входа за стол');}};
+  const leaveTable=async()=>{if(!currentRoom)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'leave_table',initData:telegramInitData,tableId:currentRoom.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось покинуть стол');setCurrentRoom(null);await loadLobby();notify('Ты покинул стол.');}catch(e){notify(e.message||'Ошибка выхода со стола');}};
   const joinPrivate=async code=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join_private',initData:telegramInitData,code})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось найти приватный стол');setPrivateJoinOpen(false);await loadRoom(d.tableId);await loadLobby();notify('Ты вошёл в приватный стол.');}catch(e){notify(e.message||'Ошибка входа по коду');}};
   const findOpponent=async(mode,deck)=>{const table=tables.find(t=>t.players<t.maxPlayers&&t.mode===mode&&Number(t.deck)===Number(deck));if(!table){notify('Подходящего свободного стола нет. Создай новый стол.');return;}await joinTable(table);};
   const topUp=method=>notify(method?method+' пока не подключён.':'Пополнение и вывод подключим после настройки платёжного провайдера.');
   if(authStatus!=='ready')return <AuthGate status={authStatus} error={authError} onRetry={authenticate}/>;
   return <div className="app-shell"><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp}/><main>
-    {active==='games'&&(currentRoom?<RoomPage table={currentRoom} onBack={()=>setCurrentRoom(null)} onCopy={value=>{navigator.clipboard?.writeText(value).then(()=>notify('Код скопирован')).catch(()=>notify('Не удалось скопировать код'));}}/>:<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} tables={tables} loading={lobbyLoading}/>)}
+    {active==='games'&&(currentRoom?<RoomPage table={currentRoom} user={user} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)} onCopy={value=>{navigator.clipboard?.writeText(value).then(()=>notify('Код скопирован')).catch(()=>notify('Не удалось скопировать код'));}}/>:<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} tables={tables} loading={lobbyLoading}/>)}
     {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage/>}{active==='profile'&&<ProfilePage user={user} balance={balance} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp}/>}
   </main><footer className="bottom-nav">{navItems.map(({id,label,icon:Icon})=><button key={id} onClick={()=>changeTab(id)} className={active===id?'active':''}><Icon size={18} strokeWidth={1.8}/><span>{label}</span></button>)}</footer></div>
     {modal&&<CreateTableModal onClose={()=>setModal(false)} onCreate={createTable} balance={balance}/>} 
