@@ -99,9 +99,9 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 
 
 /* Slow-motion preview used only for direct visual QA via ?verifySplash=1 */
-.splash-screen.verify-splash .gathering-meteor{animation-duration:7s}
-.splash-screen.verify-splash .splash-core{animation-duration:7s}
-.splash-screen.verify-splash .splash-core:before{animation-duration:7s}
+.splash-screen.verify-splash .gathering-meteor{animation-duration:12s!important}
+.splash-screen.verify-splash .splash-core{animation-duration:12s!important}
+.splash-screen.verify-splash .splash-core:before{animation-duration:12s!important}
 .splash-screen .splash-core img{animation:none}
 
 /* Reduced-motion devices still get a short, gentle logo assembly. */
