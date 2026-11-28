@@ -99,3 +99,11 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 
 .splash-screen .splash-core img{opacity:1;transform:none;animation:none}
 
+
+
+/* Keep the branded entrance animation active even when the device requests reduced motion. */
+@media(prefers-reduced-motion:reduce){
+  .splash-screen .gathering-meteor{animation-duration:3.35s!important;animation-delay:var(--meteor-delay)!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
+  .splash-screen .splash-core{animation-duration:4.3s!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
+  .splash-screen .splash-core:before{animation-duration:4.3s!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
+}
