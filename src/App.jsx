@@ -106,7 +106,7 @@ function GameCard({card,selected=false,onClick,compact=false}) {
     <b>{card.rank}</b><span>{suit}</span><small>{suit}</small>
   </button>;
 }
-function GamePage({table,game,user,onAction}) {
+function GamePage({table,game,user,onAction,onExit}) {
   const [selected,setSelected]=useState(null);
   const me=String(user?.telegramId);
   const isAttacker=String(game.attackerId)===me;
@@ -152,7 +152,7 @@ function GamePage({table,game,user,onAction}) {
     </section>
     <div className="match-hand-head"><span className="eyebrow">ТВОИ КАРТЫ</span><span>{myHand.length} карт</span></div>
     <div className="game-hand">{myHand.map((card,index)=><GameCard key={card.id} card={card} selected={selected===card.id} onClick={()=>handleCard(card)} />)}</div>
-    {game.status==='completed'?<div className="game-result"><b>{String(game.loserId)===me?'Ты проиграл эту партию':'Партия завершена'}</b><span>Результат сохранён после завершения матча.</span></div>:<div className="match-actions">
+    {game.status==='completed'?<div className="game-result"><b>{String(game.loserId)===me?'Ты проиграл эту партию':'Партия завершена'}</b><span>Результат сохранён после завершения матча.</span><button className="secondary-button" onClick={onExit}>Вернуться в лобби</button></div>:<div className="match-actions">
       {isDefender&&<button className="secondary-button take-button" onClick={()=>onAction('take')}>Взять карты</button>}
       {canTransfer&&<button className="secondary-button" onClick={()=>{onAction('transfer',selected);setSelected(null);}}>Перевести</button>}
       {isAttacker&&game.attack.length>0&&!game.attackClosed&&<button className="primary-button" onClick={()=>onAction('finish_attack')}>Завершить атаку</button>}
@@ -239,7 +239,7 @@ export default function App() {
   const topUp=method=>notify(method?method+' пока не подключён.':'Пополнение и вывод подключим после настройки платёжного провайдера.');
   if(authStatus!=='ready')return <AuthGate status={authStatus} error={authError} onRetry={authenticate}/>;
   return <div className="app-shell"><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp}/><main>
-    {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)} onCopy={value=>{navigator.clipboard?.writeText(value).then(()=>notify('Код скопирован')).catch(()=>notify('Не удалось скопировать код'));}}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} tables={tables} loading={lobbyLoading}/>)}
+    {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} onExit={()=>{setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)} onCopy={value=>{navigator.clipboard?.writeText(value).then(()=>notify('Код скопирован')).catch(()=>notify('Не удалось скопировать код'));}}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} tables={tables} loading={lobbyLoading}/>)}
     {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage/>}{active==='profile'&&<ProfilePage user={user} balance={balance} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp}/>}
   </main><footer className="bottom-nav">{navItems.map(({id,label,icon:Icon})=><button key={id} onClick={()=>changeTab(id)} className={active===id?'active':''}><Icon size={18} strokeWidth={1.8}/><span>{label}</span></button>)}</footer></div>
     {modal&&<CreateTableModal onClose={()=>setModal(false)} onCreate={createTable} balance={balance}/>} 
