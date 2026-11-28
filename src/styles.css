@@ -97,12 +97,5 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 .splash-screen .splash-core{animation:fmLogoForge 4.3s cubic-bezier(.16,.76,.22,1) both}
 
 
-
-/* Slow-motion preview used only for direct visual QA via ?verifySplash=1 */
-.splash-screen.verify-splash .gathering-meteor{animation-duration:12s!important}
-.splash-screen.verify-splash .splash-core{animation-duration:12s!important}
-.splash-screen.verify-splash .splash-core:before{animation-duration:12s!important}
 .splash-screen .splash-core img{animation:none}
 
-/* Reduced-motion devices still get a short, gentle logo assembly. */
-@media(prefers-reduced-motion:reduce){.splash-screen .gathering-meteor,.splash-screen .splash-core{animation-duration:2.2s!important}}
