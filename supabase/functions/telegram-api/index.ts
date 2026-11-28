@@ -112,7 +112,7 @@ Deno.serve(async(req:Request)=>{
         .eq("table_id",tableId).order("seat");
       if(membersError) throw membersError;
       return response({table:{id:table.id,hostTelegramId:String(table.host_telegram_id),stakeRub:Number(table.stake_rub),
-        mode:table.game_mode,deck:table.deck_size,maxPlayers:table.max_players,isPrivate:table.is_private,status:table.status,
+        mode:table.game_mode,deck:table.deck_size,maxPlayers:table.max_players,isPrivate:table.is_private,inviteCode:String(table.host_telegram_id)===String(telegramId)?table.invite_code:null,status:table.status,
         players:(members||[]).map((m:any)=>({seat:m.seat,telegramId:String(m.telegram_id),nickname:m.players?.nickname||m.players?.first_name||"Игрок",photoUrl:m.players?.photo_url||null}))}});
     }
 
