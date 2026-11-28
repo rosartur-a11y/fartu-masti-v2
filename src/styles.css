@@ -127,12 +127,12 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 }
 
 
-/* Header emblem: use the repository PNG with its real transparent palette alpha. */
+/* Header emblem: larger, with the original transparent PNG. */
 .brand{
   position:relative;
-  flex:0 0 146px;
-  width:146px;
-  height:66px;
+  flex:0 0 170px;
+  width:170px;
+  height:76px;
   display:flex;
   align-items:center;
   justify-content:flex-start;
@@ -143,8 +143,8 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 }
 .brand img{
   display:block;
-  width:148px;
-  height:148px;
+  width:184px;
+  height:184px;
   max-width:none;
   max-height:none;
   object-fit:contain;
@@ -153,6 +153,6 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
   filter:none;
 }
 @media(max-width:370px){
-  .brand{flex-basis:126px;width:126px;height:62px}
-  .brand img{width:130px;height:130px}
+  .brand{flex-basis:148px;width:148px;height:68px}
+  .brand img{width:160px;height:160px}
 }
