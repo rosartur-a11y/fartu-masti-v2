@@ -83,7 +83,7 @@ function RoomPage({table,onBack,onCopy}) {
         {Array.from({length:Math.max(0,table.maxPlayers-(table.players?.length||0))},(_,i)=><div className="room-player room-empty" key={`empty-${i}`}><div className="room-player-avatar"><Users size={16}/></div><div><b>Ожидание игрока</b><small>Свободное место</small></div></div>)}
       </div>
     </section>
-    <div className="room-waiting"><LoaderCircle size={17} className="spinner"/><div><b>Ожидаем игроков</b><p>Комната обновляется автоматически. Когда все места будут заняты, можно будет перейти к партии.</p></div></div>
+    <div className="room-waiting"><LoaderCircle size={17} className="spinner"/><div>{(table.players?.length||0)>=table.maxPlayers?<b>Все места заняты</b>:<b>Ожидаем игроков</b>}<p>Комната обновляется автоматически. Игровой движок подключим следующим этапом.</p></div></div>
   </div>;
 }
 
