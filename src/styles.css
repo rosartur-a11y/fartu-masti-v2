@@ -62,3 +62,20 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 @media(prefers-reduced-motion:reduce){
   .splash-screen img,.splash-screen::before,.splash-screen::after{animation:none!important;opacity:1!important;transform:none!important}
 }
+
+
+/* FARTU MASTI — meteor convergence splash */
+.splash-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;background:#020203;isolation:isolate}
+.meteor-field{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.gathering-meteor{position:absolute;left:50%;top:50%;width:min(52vw,360px);height:2px;transform-origin:left center;transform:rotate(var(--meteor-angle)) translateX(54vw) scaleX(1);opacity:0;filter:drop-shadow(0 0 5px currentColor);animation:fmMeteorGather 2.75s cubic-bezier(.18,.72,.18,1) var(--meteor-delay) both}
+.gathering-meteor:nth-child(3n){color:#a64cff;background:linear-gradient(90deg,transparent 0%,rgba(153,70,255,.04) 20%,rgba(171,93,255,.95) 88%,#ead5ff 100%)}
+.gathering-meteor:nth-child(3n+1){color:#ffcb35;background:linear-gradient(90deg,transparent 0%,rgba(255,185,28,.04) 20%,rgba(255,197,54,.96) 88%,#fff0b4 100%)}
+.gathering-meteor:nth-child(3n+2){color:#d8c7ff;background:linear-gradient(90deg,transparent 0%,rgba(199,171,255,.03) 20%,rgba(213,191,255,.9) 88%,#fff 100%)}
+.gathering-meteor:after{content:"";position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 12px 4px currentColor}
+@keyframes fmMeteorGather{0%{opacity:0;transform:rotate(var(--meteor-angle)) translateX(58vw) scaleX(1.25)}16%{opacity:1}72%{opacity:.95;transform:rotate(var(--meteor-angle)) translateX(8vw) scaleX(.42)}100%{opacity:0;transform:rotate(var(--meteor-angle)) translateX(0) scaleX(.06)}}
+.splash-core{position:relative;z-index:2;width:min(82vw,410px);aspect-ratio:1;display:grid;place-items:center;opacity:0;transform:scale(.12) rotate(-18deg);filter:blur(16px);animation:fmLogoForge 4.3s cubic-bezier(.16,.76,.22,1) both}
+.splash-core:before{content:"";position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,rgba(135,72,218,.25),rgba(255,190,49,.09) 40%,transparent 72%);filter:blur(24px);opacity:0;animation:fmCoreGlow 4.3s ease-out both}
+.splash-core img{position:relative;width:100%;height:100%;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 0 0 rgba(164,93,255,0));}
+@keyframes fmLogoForge{0%,52%{opacity:0;transform:scale(.12) rotate(-18deg);filter:blur(16px)}68%{opacity:1;transform:scale(1.08) rotate(3deg);filter:blur(0) drop-shadow(0 0 28px rgba(153,86,235,.35))}82%{opacity:1;transform:scale(.98) rotate(0);filter:blur(0) drop-shadow(0 0 17px rgba(153,86,235,.22))}100%{opacity:1;transform:scale(1) rotate(0);filter:blur(0) drop-shadow(0 0 12px rgba(153,86,235,.16)}}
+@keyframes fmCoreGlow{0%,48%{opacity:0;transform:scale(.2)}70%{opacity:1;transform:scale(1.1)}100%{opacity:.65;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.gathering-meteor,.splash-core,.splash-core:before{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
