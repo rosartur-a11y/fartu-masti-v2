@@ -5,10 +5,10 @@ const API_URL = 'https://irhaiqclqemogghhylrf.supabase.co/functions/v1/telegram-
 let telegramInitData = '';
 
 const navItems = [
-  { id: 'games', label: 'Игра' },
-  { id: 'cases', label: 'Магазин' },
-  { id: 'earnings', label: 'Статистика' },
-  { id: 'profile', label: 'Профиль' },
+  { id: 'games', label: 'Игра', icon: Gamepad2 },
+  { id: 'cases', label: 'Магазин', icon: ShoppingBag },
+  { id: 'earnings', label: 'Статистика', icon: BarChart3 },
+  { id: 'profile', label: 'Профиль', icon: UserRound },
 ];
 
 const BANK_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/d7de464f-98ee-4d61-b9ad-c4eb7f2b3bc6.jpg';
@@ -18,7 +18,7 @@ function Brand() {
   return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.png" alt="FARTU MASTI"/></div>;
 }
 
-function Header({ user, balance, online, section, onProfile, onTopUp, demo=false }) {
+function Header({ user, balance, online, section, onProfile, onTopUp, onNavigate, demo=false }) {
   const [balanceOpen, setBalanceOpen] = useState(false);
   useEffect(()=>setBalanceOpen(false),[section]);
   return <header className="topbar">
@@ -35,6 +35,7 @@ function Header({ user, balance, online, section, onProfile, onTopUp, demo=false
       <div className="currency-line"><span>{demo?'Демо-рубли':'Рубли'}</span><b>{balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></div>
       {demo ? <p className="demo-lock-note">Демо-баланс нельзя пополнить или вывести. Войди через Telegram, чтобы использовать свой аккаунт.</p> : <><div className="currency-line"><span>Доллары</span><b>— $</b></div><button className="menu-primary" onClick={()=>{setBalanceOpen(false);onTopUp();}}>Пополнить</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Wallet size={16}/> СБП</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Coins size={16}/> USDT</button></>}
     </div>}
+    <nav className="top-nav" aria-label="Основная навигация">{navItems.map(({id,label})=><button type="button" key={id} onClick={()=>onNavigate(id)} className={section===id?'active':''} aria-current={section===id?'page':undefined}>{label}</button>)}</nav>
   </header>;
 }
 
@@ -372,13 +373,13 @@ export default function App() {
   const isDemo=authStatus==='demo';
   const topUp=(type='deposit')=>{if(isDemo){notify('Пополнение и вывод доступны после входа через Telegram.');return;}setPaymentPanel(type==='withdraw'?'withdraw':'deposit');window.scrollTo({top:0,behavior:'smooth'});};
   if(authStatus==='loading'||authStatus==='guest')return <AuthGate status={authStatus==='guest'?'guest':authStatus} error={authError} onRetry={authenticate}/>;
-  return <div className={`app-shell ${isDemo?'demo-mode':''}`}><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp} demo={isDemo}/><main>
+  return <div className={`app-shell ${isDemo?'demo-mode':''}`}><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp} onNavigate={changeTab} demo={isDemo}/><main>
      {paymentPanel?<PaymentPage type={paymentPanel} balance={balance} onBack={()=>setPaymentPanel(null)}/>:<>
        {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} notify={notify} onExit={()=>{setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)} onCopy={value=>{navigator.clipboard?.writeText(value).then(()=>notify('Код скопирован')).catch(()=>notify('Не удалось скопировать код'));}}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} tables={tables} loading={lobbyLoading} demo={isDemo}/>)}
        {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage demo={isDemo}/>}{active==='profile'&&<ProfilePage user={user} balance={balance} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp} demo={isDemo}/>}
      </>}
    
-  </main><footer className="bottom-nav">{navItems.map(({id,label})=><button key={id} onClick={()=>changeTab(id)} className={active===id?'active':''}><span>{label}</span></button>)}</footer></div>
+  </main><footer className="bottom-nav">{navItems.map(({id,label,icon:Icon})=><button type="button" key={id} onClick={()=>changeTab(id)} className={active===id?'active':''} aria-current={active===id?'page':undefined}><Icon size={19}/><span>{label}</span></button>)}</footer></div>
     {modal&&<CreateTableModal onClose={()=>setModal(false)} onCreate={createTable} balance={balance}/>} 
     {privateJoinOpen&&<PrivateJoinModal onClose={()=>setPrivateJoinOpen(false)} onJoin={joinPrivate}/>}
     {toast&&<div className="toast"><ShieldCheck size={16}/>{toast}</div>}
