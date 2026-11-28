@@ -104,7 +104,7 @@ Deno.serve(async(req:Request)=>{
       if(membershipError) throw membershipError;
       if(!membership) return response({error:"Ты не состоишь за этим столом."},403);
       const {data:table,error:tableError}=await db.from("game_tables")
-        .select("id,host_telegram_id,stake_rub,game_mode,deck_size,max_players,is_private,status,created_at")
+        .select("id,host_telegram_id,stake_rub,game_mode,deck_size,max_players,is_private,invite_code,status,created_at")
         .eq("id",tableId).single();
       if(tableError) throw tableError;
       const {data:members,error:membersError}=await db.from("game_table_players")
