@@ -334,3 +334,32 @@ h1,h2,h3,h4,h5,h6,b,strong{
 .eyebrow,.soon-tag,.store-foot span,.host-label,.history-result{
   font-weight:800;
 }
+
+
+/* Readability pass: stronger type and a closer, slightly enlarged mobile layout. */
+html{font-size:17px}
+body{zoom:1.06}
+.app-shell,.app-shell *{
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.app-shell :is(p,span,small,label,a,li,button,input,textarea,select,.online-count,.balance-value,.currency-line,.choice-row,.lobby-details,.room-live,.turn-indicator,.board-status,.match-hand-head,.game-chat,.profile-links){
+  font-weight:750!important;
+}
+.app-shell :is(h1,h2,h3,h4,h5,h6,b,strong,.brand,.lobby-stake,.match-stake,.game-card b,.card-face b){
+  font-weight:900!important;
+}
+.app-content{width:min(100%,560px);padding-left:16px;padding-right:16px}
+.page{padding-top:24px}
+.page-heading h1,.game-page-head h1,.match-heading h1{font-size:27px}
+.section-title h2{font-size:19px}
+.primary-button,.secondary-button,.menu-primary,.payment-option,
+.close-button,.sheet-close,.retry-button,.room-leave-button,
+.choice-group button.active,.match-actions button,.game-actions-row button{
+  font-weight:900!important;
+}
+.bottom-nav button{font-weight:850!important}
+@media(max-width:390px){
+  .app-content{padding-left:13px;padding-right:13px}
+  .page-heading h1,.game-page-head h1,.match-heading h1{font-size:26px}
+}
