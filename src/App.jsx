@@ -296,10 +296,7 @@ function CreateTableModal({onClose,onCreate,balance}) {
 
 function SplashScreen() {
   return <div className="splash-screen" aria-label="FARTU MASTI">
-    <div className="meteor-field" aria-hidden="true">
-      {Array.from({length:18},(_,i)=><span className="gathering-meteor" key={i} style={{'--meteor-angle':`${i*20}deg`,'--meteor-delay':`${i*45}ms`}} />)}
-    </div>
-    <div className="splash-core"><img src="https://doop.design/a/9BZ9KYsck4.png" alt="FARTU MASTI"/></div>
+    <img className="splash-emblem" src="https://doop.design/a/9BZ9KYsck4.png" alt="FARTU MASTI"/>
   </div>;
 }
 
