@@ -236,7 +236,16 @@ function StorePage() {
 }
 
 function StatsPage() {
-  return <div className="page"><PageHeading eyebrow="ТВОИ РЕЗУЛЬТАТЫ" title="Статистика" icon={BarChart3}/><section className="stats-overview"><div className="win-ring"><span>—</span><small>Победы</small></div><div className="stats-numbers"><div><b>—</b><span>Побед</span></div><div><b>—</b><span>Поражений</span></div><div><b>—</b><span>Матчей</span></div></div></section><section className="section-block"><div className="section-title"><div><span className="eyebrow">ПОСЛЕДНИЕ ПАРТИИ</span><h2>История матчей</h2></div><History size={18}/></div><div className="table-empty"><div className="empty-mark"><Trophy size={21}/></div><b>Матчей пока нет</b><p>Здесь появятся результаты завершённых игр.</p></div></section></div>;
+  const [data,setData]=useState(null);const [loading,setLoading]=useState(true);const [error,setError]=useState('');
+  useEffect(()=>{let active=true;(async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'stats',initData:telegramInitData})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить статистику');if(active)setData(d);}catch(e){if(active)setError(e.message||'Ошибка загрузки статистики');}finally{if(active)setLoading(false);}})();return()=>{active=false;};},[]);
+  const stats=data?.stats||{wins:0,losses:0,draws:0,matches:0,winRate:0};const history=data?.history||[];
+  const resultLabel=result=>result==='win'?'Победа':result==='loss'?'Поражение':'Ничья';
+  return <div className="page"><PageHeading eyebrow="ТВОИ РЕЗУЛЬТАТЫ" title="Статистика" icon={BarChart3}/>
+    <section className="stats-overview"><div className="win-ring" style={{'--win-percent':loading?'0%':`${stats.winRate}%`}}><span>{loading?'—':`${stats.winRate}%`}</span><small>Победы</small></div><div className="stats-numbers"><div><b>{loading?'—':stats.wins}</b><span>Побед</span></div><div><b>{loading?'—':stats.losses}</b><span>Поражений</span></div><div><b>{loading?'—':stats.matches}</b><span>Матчей</span></div>{stats.draws>0&&<div><b>{stats.draws}</b><span>Ничьих</span></div>}</div></section>
+    <section className="section-block"><div className="section-title"><div><span className="eyebrow">ПОСЛЕДНИЕ ПАРТИИ</span><h2>История матчей</h2></div><History size={18}/></div>
+      {loading?<div className="table-empty"><LoaderCircle className="spinner"/><b>Загружаем результаты</b></div>:error?<div className="table-empty"><b>Не удалось загрузить статистику</b><p>{error}</p></div>:history.length===0?<div className="table-empty"><div className="empty-mark"><Trophy size={21}/></div><b>Матчей пока нет</b><p>Здесь появятся результаты завершённых игр.</p></div>:<div className="stats-history">{history.map((item,i)=><article className="history-card" key={item.table_id||i}><div className={`history-result ${item.result}`}>{resultLabel(item.result)}</div><b>{Number(item.stake_rub).toLocaleString('ru-RU')} ₽</b><span>{item.game_mode} · {item.deck_size} карт</span><small>{new Date(item.created_at).toLocaleDateString('ru-RU')} · {item.players_count} игроков</small></article>)}</div>}
+    </section>
+  </div>;
 }
 
 function ProfilePage({user,balance,onSaveNickname,saving,onTopUp}) {
