@@ -15,7 +15,7 @@ const BANK_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxR
 const TABLE_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/e84ec635-0db3-43a4-9a36-e4f85e8a4b4b.jpg';
 
 function Brand() {
-  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.webp" alt="FARTU MASTI"/></div>;
+  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.png" alt="FARTU MASTI"/></div>;
 }
 
 function Header({ user, balance, online, section, onProfile, onTopUp, demo=false }) {
@@ -295,7 +295,7 @@ function CreateTableModal({onClose,onCreate,balance}) {
 }
 
 function AuthGate({status,error,onRetry}) {
-  if(status==='loading') return <div className="splash-screen"><img src="/assets/fartu-masti-emblem.webp" alt="FARTU MASTI"/></div>;
+  if(status==='loading') return <div className="splash-screen"><img src="/assets/fartu-masti-emblem.png" alt="FARTU MASTI"/></div>;
   return <div className="auth-gate"><div className="auth-brand"><Brand/></div><h1>Открой FARTU MASTI в Telegram</h1><p>{error||'Открой Mini App кнопкой в боте @Fartumastiibot.'}</p><a className="primary-button auth-link" href="https://t.me/Fartumastiibot">Открыть Telegram <LogIn size={17}/></a><button className="retry-button" onClick={onRetry}>Проверить ещё раз</button></div>;
 }
 
