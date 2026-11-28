@@ -98,3 +98,10 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 @media(prefers-reduced-motion:reduce){
   .splash-screen .gathering-meteor{animation:none!important;opacity:0!important}
 }
+
+
+/* Slow-motion preview used only for direct visual QA via ?verifySplash=1 */
+.splash-screen.verify-splash .gathering-meteor{animation-duration:7s}
+.splash-screen.verify-splash .splash-core{animation-duration:7s}
+.splash-screen.verify-splash .splash-core:before{animation-duration:7s}
+.splash-screen .splash-core img{animation:none}
