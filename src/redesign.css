@@ -177,3 +177,9 @@
 .auth-brand .brand{width:76px;height:76px;flex-basis:76px}
 .splash-screen{width:100%;min-height:100svh;display:grid;place-items:center;overflow:hidden;background:#000}
 .splash-screen img{width:min(72vw,300px);height:auto;object-fit:contain}
+
+.match-heading-tools{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.voice-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#172334;color:#aab8ca;font-size:9px}
+.voice-toggle.on{border-color:#7ba88c88;background:#1a302b;color:#b9d8c6}
+.voice-toggle:disabled{opacity:.55}
+.voice-status-line{margin:6px 0 0;text-align:right;color:#8797ad;font-size:8px}
