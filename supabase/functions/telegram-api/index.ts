@@ -222,10 +222,9 @@ Deno.serve(async(req:Request)=>{
       if((members||[]).length<2) throw new Error("Для начала партии нужны минимум два игрока.");
       const players=(members||[]).map((m:any)=>({telegramId:String(m.telegram_id),nickname:m.players?.nickname||m.players?.first_name||"Игрок",photoUrl:m.players?.photo_url||null,seat:m.seat,out:false}));
       const deck=shuffleDurakDeck(createDurakDeck(Number(table.deck_size)));
+      const trumpCard=deck[0];
       const hands:Record<string,DurakCard[]>={};for(const p of players)hands[p.telegramId]=[];
       for(let round=0;round<6;round++)for(const p of players)hands[p.telegramId].push(deck.pop()!);
-      if(deck.length===0) throw new Error("Не осталось карты для определения козыря. Уменьши число игроков или выбери колоду больше.");
-      const trumpCard=deck[0];
       let attacker=players[0].telegramId;let lowest=Infinity;
       for(const p of players){const trumps=hands[p.telegramId].filter(c=>c.suit===trumpCard.suit).sort((a,b)=>a.rank-b.rank);if(trumps.length&&trumps[0].rank<lowest){lowest=trumps[0].rank;attacker=p.telegramId;}}
       const defender=players[(players.findIndex(p=>p.telegramId===attacker)+1)%players.length].telegramId;
