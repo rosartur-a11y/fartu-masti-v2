@@ -145,6 +145,7 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={}) {
     settleDurakSuccess(state);
   } else if(action==="take") {
     if(actor!==defender||state.attack.length===0)throw new Error("Сейчас нельзя забрать карты.");
+    if(allDurakCovered(state))throw new Error("Все карты уже отбиты — забрать их нельзя.");
     settleDurakTake(state);
   } else if(action==="transfer") {
     if(state.mode!=="Переводной"||actor!==defender||state.attack.length===0)throw new Error("Перевод сейчас невозможен.");
