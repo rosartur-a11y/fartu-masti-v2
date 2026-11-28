@@ -1332,3 +1332,29 @@ button{ -webkit-tap-highlight-color:transparent; }
 @media(prefers-reduced-motion:reduce){
   .primary-button,.secondary-button,.bottom-nav button,.game-card{transition:none!important}
 }
+
+
+/* FARTU MASTI — global bold typography correction.
+   Apply to every screen and dynamically rendered text, not just headings. */
+:root, body, #root {
+  font-weight: 800;
+}
+body :is(
+  h1,h2,h3,h4,h5,h6,
+  p,span,small,strong,b,em,label,a,
+  button,input,textarea,select,option,
+  li,dt,dd,th,td,legend
+) {
+  font-weight: 800 !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+body :is(h1,h2,h3,h4,h5,h6) {
+  font-weight: 900 !important;
+}
+body :is(p,small,.muted-note,.online-count,.lobby-details,.game-version) {
+  font-weight: 750 !important;
+}
+body :is(button,input,textarea,select) {
+  font-family: inherit;
+}
