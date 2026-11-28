@@ -1,116 +1,336 @@
-import { useEffect, useState } from 'react';
-import {
-  Activity, ArrowRight, BarChart3, Bell, Check, ChevronRight, CircleHelp,
-  Coins, Crown, Gift, Gamepad2, History, LockKeyhole, Plus, Settings,
-  ShieldCheck, ShoppingBag, Spade, Trophy, Users, X, LogIn, LoaderCircle
-} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Activity, ArrowDown, ArrowRight, BarChart3, ChevronRight, CircleHelp, Coins, Gift, Gamepad2, History, LockKeyhole, Plus, Settings, ShieldCheck, ShoppingBag, Spade, Trophy, Users, X, LogIn, LoaderCircle, Wallet, UserRound, Copy, Headphones, Mic, MicOff } from 'lucide-react';
 
 const API_URL = 'https://irhaiqclqemogghhylrf.supabase.co/functions/v1/telegram-api';
 let telegramInitData = '';
 
 const navItems = [
-  { id: 'games', label: 'Игры', icon: Gamepad2 },
-  { id: 'cases', label: 'Кейсы', icon: ShoppingBag },
-  { id: 'earnings', label: 'Заработок', icon: BarChart3 },
-  { id: 'profile', label: 'Бонусы', icon: Gift },
+  { id: 'games', label: 'Игра', icon: Gamepad2 },
+  { id: 'cases', label: 'Магазин', icon: ShoppingBag },
+  { id: 'earnings', label: 'Статистика', icon: BarChart3 },
+  { id: 'profile', label: 'Профиль', icon: UserRound },
 ];
 
+const BANK_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/d7de464f-98ee-4d61-b9ad-c4eb7f2b3bc6.jpg';
+const TABLE_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/e84ec635-0db3-43a4-9a36-e4f85e8a4b4b.jpg';
+
 function Brand() {
-  return <div className="brand" aria-label="FARTU MASTI"><span className="brand-orbit brand-orbit-one" /><span className="brand-orbit brand-orbit-two" /><span className="brand-name"><b>FARTU</b><strong>MASTI</strong></span></div>;
+  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.webp" alt="FARTU MASTI"/></div>;
 }
 
-function Header({ user, balance, onProfile }) {
+function Header({ user, balance, online, section, onProfile, onTopUp }) {
+  const [balanceOpen, setBalanceOpen] = useState(false);
+  useEffect(()=>setBalanceOpen(false),[section]);
   return <header className="topbar">
-    <Brand />
+    <div className="brand-area"><Brand/><span className="online-count"><i/> {online == null ? "— онлайн" : `${online} онлайн`}</span></div>
     <div className="top-actions">
-      <div className="balance-pill"><span className="coin"><Coins size={15}/></span><span className="balance-value">Баланс <b>{balance == null ? '—' : `${balance} ₽`}</b></span><span className="balance-add"><Plus size={16}/></span></div>
+      <button className={`balance-pill ${balanceOpen ? 'is-open' : ''}`} onClick={()=>setBalanceOpen(v=>!v)} aria-expanded={balanceOpen}>
+        <span className="balance-value"><small>Баланс</small><b>{balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></span><ArrowDown size={14}/>
+      </button>
       <button className="avatar-button" onClick={onProfile} aria-label="Открыть профиль">
-        {user?.photoUrl ? <img src={user.photoUrl} alt="" /> : <span className="avatar-placeholder">{(user?.nickname || user?.firstName || 'FM').slice(0,2).toUpperCase()}</span>}<i/>
+        {user?.photoUrl ? <img src={user.photoUrl} alt=""/> : <span>{(user?.nickname || user?.firstName || 'FM').slice(0,1).toUpperCase()}</span>}
       </button>
     </div>
+    {balanceOpen && <div className="balance-menu">
+      <div className="currency-line"><span>Рубли</span><b>{balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></div>
+      <div className="currency-line"><span>Доллары</span><b>— $</b></div>
+      <button className="menu-primary" onClick={()=>{setBalanceOpen(false);onTopUp();}}>Пополнить</button>
+      <button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('СБП')}}><Wallet size={16}/> СБП</button>
+      <button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('USDT')}}><Coins size={16}/> USDT</button>
+    </div>}
   </header>;
 }
 
-function PlayingCard({ rank, suit, red = false, className = '' }) {
-  return <div className={`playing-card ${red ? 'red' : ''} ${className}`}><span className="card-rank">{rank}</span><span className="card-suit">{suit}</span><span className="card-center">{suit}</span></div>;
+function PageHeading({eyebrow, title, icon:Icon}) {
+  return <div className="page-heading"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1></div>{Icon&&<span className="heading-icon"><Icon size={20}/></span>}</div>;
 }
 
-function GameBanner({ onPlay }) {
-  return <section className="game-banner"><div className="banner-glow"/><div className="banner-copy">
-    <span className="eyebrow"><span className="live-dot"/> КАРТОЧНАЯ ИГРА ОНЛАЙН</span>
-    <h1>ТВОЙ ХОД.<br/><em>ТВОЯ МАСТЬ.</em></h1><p>Собирай друзей за столом<br/>и докажи, кто здесь мастер.</p>
-    <button className="primary-button" onClick={onPlay}>Играть <ArrowRight size={18}/></button>
-  </div><div className="banner-art" aria-hidden="true"><div className="neon-ring ring-a"/><div className="neon-ring ring-b"/><div className="card-stack">
-    <PlayingCard rank="A" suit="♠" className="banner-card card-back-left"/><PlayingCard rank="K" suit="♥" red className="banner-card card-back-right"/><PlayingCard rank="A" suit="♦" red className="banner-card card-front"/>
-  </div><div className="banner-chip"><Spade size={18} fill="currentColor"/> ДУРАК</div></div><div className="banner-index"><span/><span/><span/></div></section>;
+function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,tables,loading}) {
+  const [mode,setMode]=useState('Подкидной');
+  const [deck,setDeck]=useState(36);
+  const [showAll,setShowAll]=useState(false);
+  const visibleTables=showAll?tables:tables.slice(0,3);
+  return <div className="page games-page">
+    <section className="free-case-banner"><div><span className="eyebrow">КАЖДЫЕ 24 ЧАСА</span><h2>Бесплатный кейс</h2><p>Новая награда ждёт тебя каждый день</p></div><span className="soon-tag">СКОРО</span></section>
+    <div className="game-actions">
+      <button className="primary-button" onClick={()=>onCreate(mode,deck)}><Plus size={18}/> Создать стол</button>
+      <button className="secondary-button" onClick={()=>onFind(mode,deck)}><Users size={18}/> Быстрый поиск</button>
+    </div>
+    <button className="text-button private-join-link" onClick={onJoinPrivate}>Войти по коду приватного стола <ChevronRight size={14}/></button>
+    <section className="section-block">
+      <div className="section-title"><div><span className="eyebrow">ИГРОВОЕ ЛОББИ</span><h2>Столы</h2></div><button className="text-button" onClick={()=>setShowAll(v=>!v)}>{showAll?'Свернуть':'Все столы'} <ArrowRight size={15}/></button></div>
+      {loading?<div className="table-empty"><LoaderCircle className="spinner"/><b>Загружаем столы</b></div>:visibleTables.length===0?<div className="table-empty"><div className="empty-mark"><Spade size={22}/></div><b>Пока нет открытых столов</b><p>Создай свой стол или попробуй быстрый поиск соперника.</p></div>:<div className="tables-carousel">{visibleTables.map((table,index)=><article className="lobby-table-card" key={table.id}><div className="lobby-card-top"><span>СТОЛ #{String(table.id).slice(0,6).toUpperCase()}</span><span className="table-open-dot">ОТКРЫТ</span></div><div className="lobby-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div><div className="lobby-details"><span><Users size={13}/> {table.players}/{table.maxPlayers}</span><span>{table.deck} карт</span><span>{table.mode}</span></div><button className="secondary-button" disabled={table.players>=table.maxPlayers} onClick={()=>onJoin(table)}>Войти за стол</button></article>)}</div>}
+    </section>
+    <section className="section-block settings-block">
+      <div className="section-title"><div><span className="eyebrow">ПАРАМЕТРЫ</span><h2>Быстрый старт</h2></div></div>
+      <div className="choice-row"><span>Режим</span><div className="choice-group">{['Подкидной','Переводной'].map(v=><button key={v} className={mode===v?'active':''} onClick={()=>setMode(v)}>{v}</button>)}</div></div>
+      <div className="choice-row"><span>Колода</span><div className="choice-group">{[24,36,52].map(v=><button key={v} className={deck===v?'active':''} onClick={()=>setDeck(v)}>{v}</button>)}</div></div>
+    </section>
+  </div>;
 }
 
-function ModeSelector({ mode, setMode, deck, setDeck }) {
-  return <section className="setup-panel"><div className="section-heading"><div><span className="eyebrow">БЫСТРЫЙ СТАРТ</span><h2>Как будем играть?</h2></div><span className="online-tag"><span className="live-dot"/> Онлайн —</span></div>
-    <div className="mode-switch">
-      <button className={mode==='throw'?'selected':''} onClick={()=>setMode('throw')}><span className="mode-symbol">♠</span><span><b>Подкидной</b><small>Классические правила</small></span>{mode==='throw'&&<Check size={17}/>}</button>
-      <button className={mode==='transfer'?'selected':''} onClick={()=>setMode('transfer')}><span className="mode-symbol diamond">♦</span><span><b>Переводной</b><small>Переводи атаку дальше</small></span>{mode==='transfer'&&<Check size={17}/>}</button>
-    </div><div className="deck-row"><span>Колода</span><div className="deck-options">{[24,36,52].map(n=><button key={n} className={deck===n?'active':''} onClick={()=>setDeck(n)}>{n}</button>)}</div></div>
-  </section>;
+function RoomPage({table,user,onBack,onCopy,onLeave,onStart}) {
+  if(!table) return null;
+  const isHost=String(table.hostTelegramId)===String(user?.telegramId);
+  return <div className="page room-page">
+    <button className="text-button room-back" onClick={onBack}><ArrowRight size={14} style={{transform:'rotate(180deg)'}}/> К списку столов</button>
+    <PageHeading eyebrow="КОМНАТА ОЖИДАНИЯ" title={`Стол #${String(table.id).slice(0,6).toUpperCase()}`} icon={Spade}/>
+    <section className="room-summary">
+      <div><span className="eyebrow">СТАВКА</span><strong>{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</strong></div>
+      <div><span className="eyebrow">РЕЖИМ</span><b>{table.mode}</b></div>
+      <div><span className="eyebrow">КОЛОДА</span><b>{table.deck} карт</b></div>
+      <div><span className="eyebrow">ИГРОКИ</span><b>{table.players?.length||0}/{table.maxPlayers}</b></div>
+    </section>
+    {table.isPrivate&&table.inviteCode&&<section className="private-code-card"><div><span className="eyebrow">КОД ПРИВАТНОГО СТОЛА</span><strong>{table.inviteCode}</strong></div><button className="secondary-button" onClick={()=>onCopy(table.inviteCode)}><Copy size={15}/> Копировать</button></section>}
+    <section className="section-block">
+      <div className="section-title"><div><span className="eyebrow">УЧАСТНИКИ</span><h2>За столом</h2></div><span className="room-live"><i/> Обновляется</span></div>
+      <div className="room-players">{(table.players||[]).map(player=><div className="room-player" key={player.telegramId}><div className="room-player-avatar">{player.photoUrl?<img src={player.photoUrl} alt=""/>:player.nickname.slice(0,1).toUpperCase()}</div><div><b>{player.nickname}</b><small>{String(table.hostTelegramId)===String(player.telegramId)?'Создатель стола':`Место ${player.seat}`}</small></div>{String(table.hostTelegramId)===String(player.telegramId)&&<span className="host-label">ХОСТ</span>}</div>)}
+        {Array.from({length:Math.max(0,table.maxPlayers-(table.players?.length||0))},(_,i)=><div className="room-player room-empty" key={`empty-${i}`}><div className="room-player-avatar"><Users size={16}/></div><div><b>Ожидание игрока</b><small>Свободное место</small></div></div>)}
+      </div>
+    </section>
+    <div className="room-waiting"><LoaderCircle size={17} className="spinner"/><div>{(table.players?.length||0)>=table.maxPlayers?<b>Все места заняты</b>:<b>Ожидаем игроков</b>}<p>Комната обновляется автоматически. После запуска партии карты будут розданы автоматически.</p></div></div>
+    {isHost&&(table.players?.length||0)>=2&&<button className="primary-button full room-start-button" onClick={onStart}>Начать партию</button>}
+    <button className="secondary-button room-leave-button" onClick={onLeave}>{isHost?'Отменить стол':'Покинуть стол'}</button>
+  </div>;
 }
 
-function GamesPage({ onCreate, onFind }) {
-  const [mode,setMode]=useState('throw'); const [deck,setDeck]=useState(36);
-  return <><GameBanner onPlay={()=>onFind(mode,deck)}/><ModeSelector mode={mode} setMode={setMode} deck={deck} setDeck={setDeck}/>
-    <div className="action-grid"><button className="action-card" onClick={()=>onCreate(mode,deck)}><span className="action-icon"><Plus size={22}/></span><span><b>Создать стол</b><small>Настрой свою игру</small></span><ChevronRight size={18}/></button>
-    <button className="action-card" onClick={()=>onFind(mode,deck)}><span className="action-icon"><Users size={21}/></span><span><b>Найти соперника</b><small>Быстрый поиск игры</small></span><ChevronRight size={18}/></button></div>
-    <section className="status-strip"><div className="status-icon"><Activity size={18}/></div><div><b>Игровое сообщество</b><small>Счётчик онлайна подключим к игровому серверу</small></div><span className="status-arrow"><ArrowRight size={17}/></span></section>
-  </>;
+
+function GameCard({card,selected=false,onClick,compact=false}) {
+  if(!card)return null;
+  const suit={hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'}[card.suit]||'♠';
+  const red=card.suit==='hearts'||card.suit==='diamonds';
+  return <button type="button" className={`game-card ${red?'red':''} ${selected?'selected':''} ${compact?'compact':''}`} onClick={onClick}>
+    <b>{card.label||card.rank}</b><span>{suit}</span><small>{suit}</small>
+  </button>;
+}
+function GamePage({table,game,user,onAction,onExit,notify}) {
+  const [selected,setSelected]=useState(null);
+  const [chatMessages,setChatMessages]=useState([]);
+  const [chatText,setChatText]=useState('');
+  const [chatSending,setChatSending]=useState(false);
+  const [voiceOn,setVoiceOn]=useState(false);
+  const [voiceBusy,setVoiceBusy]=useState(false);
+  const [voiceStatus,setVoiceStatus]=useState('Микрофон выключен');
+  const localStreamRef=useRef(null);
+  const peersRef=useRef(new Map());
+  const remoteAudioRef=useRef(new Map());
+  const voiceSessionsRef=useRef(new Map());
+  const lastVoiceSignalRef=useRef(0);
+  const me=String(user?.telegramId);
+  const sendVoiceSignal=async(toTelegramId,signalType,payload)=>{try{await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'voice_send',initData:telegramInitData,tableId:table.id,toTelegramId,signalType,payload})});}catch(e){console.error('Voice signaling:',e);}};
+  const toggleVoice=async()=>{if(voiceOn){setVoiceOn(false);setVoiceStatus('Микрофон выключен');return;}if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){setVoiceStatus('Голосовая связь не поддерживается этим браузером');return;}setVoiceBusy(true);try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});localStreamRef.current=stream;lastVoiceSignalRef.current=0;setVoiceOn(true);setVoiceStatus('Подключаем голосовую связь…');}catch(e){setVoiceStatus(e?.name==='NotAllowedError'?'Разреши доступ к микрофону в настройках браузера':'Не удалось включить микрофон');}finally{setVoiceBusy(false);}};
+  useEffect(()=>{
+    if(!voiceOn)return;
+    let active=true;
+    const makePeer=(peerId,sessionId)=>{
+      const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+      localStreamRef.current?.getTracks().forEach(track=>pc.addTrack(track,localStreamRef.current));
+      voiceSessionsRef.current.set(peerId,sessionId);
+      pc.onicecandidate=e=>{if(e.candidate)sendVoiceSignal(peerId,'candidate',{candidate:e.candidate,sessionId});};
+      pc.ontrack=e=>{let audio=remoteAudioRef.current.get(peerId);if(!audio){audio=new Audio();audio.autoplay=true;audio.playsInline=true;remoteAudioRef.current.set(peerId,audio);}audio.srcObject=e.streams[0];audio.play().catch(()=>setVoiceStatus('Нажми ещё раз на микрофон, чтобы разрешить звук'));};
+      pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected')setVoiceStatus('Голосовая связь подключена');else if(pc.connectionState==='failed')setVoiceStatus('Не удалось соединиться с одним из игроков');};
+      peersRef.current.set(peerId,pc);return pc;
+    };
+    const startOffers=async()=>{
+      for(const player of game.players){
+        const peerId=String(player.telegramId);
+        if(peerId===me||peersRef.current.has(peerId))continue;
+        if(BigInt(me)<BigInt(peerId)){
+          const sessionId=`${me}-${peerId}-${Date.now()}`;
+          const pc=makePeer(peerId,sessionId);
+          try{const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendVoiceSignal(peerId,'offer',{description:pc.localDescription,sessionId});}catch(e){console.error('Voice offer:',e);}
+        }
+      }
+    };
+    const pollSignals=async()=>{
+      try{
+        const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'voice_poll',initData:telegramInitData,tableId:table.id,since:lastVoiceSignalRef.current})});
+        const d=await r.json();if(!r.ok)throw new Error(d.error||'Voice signaling unavailable');
+        for(const signal of d.signals||[]){
+          if(!active)break;
+          if(signal.created_at&&Date.now()-new Date(signal.created_at).getTime()>30000)continue;
+          lastVoiceSignalRef.current=Math.max(lastVoiceSignalRef.current,Number(signal.id)||0);
+          const peerId=String(signal.fromTelegramId),payload=signal.payload||{},sessionId=String(payload.sessionId||'');
+          let pc=peersRef.current.get(peerId);
+          if(signal.type==='offer'){
+            if(pc&&voiceSessionsRef.current.get(peerId)!==sessionId){pc.close();peersRef.current.delete(peerId);pc=null;}
+            if(!pc)pc=makePeer(peerId,sessionId);
+            await pc.setRemoteDescription(new RTCSessionDescription(payload.description));
+            const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+            await sendVoiceSignal(peerId,'answer',{description:pc.localDescription,sessionId});
+          }else if(signal.type==='answer'){
+            if(pc&&voiceSessionsRef.current.get(peerId)===sessionId&&pc.signalingState==='have-local-offer')await pc.setRemoteDescription(new RTCSessionDescription(payload.description));
+          }else if(signal.type==='candidate'){
+            if(pc&&voiceSessionsRef.current.get(peerId)===sessionId&&payload.candidate)try{await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));}catch(e){console.warn('ICE candidate:',e);}
+          }
+        }
+      }catch(e){console.warn('Voice poll:',e);}
+    };
+    startOffers();
+    const timer=window.setInterval(pollSignals,900);
+    pollSignals();
+    return()=>{active=false;window.clearInterval(timer);for(const pc of peersRef.current.values())pc.close();peersRef.current.clear();voiceSessionsRef.current.clear();for(const audio of remoteAudioRef.current.values()){audio.pause();audio.srcObject=null;}remoteAudioRef.current.clear();localStreamRef.current?.getTracks().forEach(track=>track.stop());localStreamRef.current=null;};
+  },[voiceOn,table.id,me]);
+
+  const loadChat=async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat_history',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(r.ok)setChatMessages(d.messages||[]);}catch(e){console.error('Chat refresh:',e);}};
+  useEffect(()=>{loadChat();const timer=window.setInterval(loadChat,2500);return()=>window.clearInterval(timer);},[table.id]);
+  const sendChat=async e=>{e.preventDefault();const message=chatText.trim();if(!message||chatSending)return;setChatSending(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat_send',initData:telegramInitData,tableId:table.id,message})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось отправить сообщение');setChatMessages(prev=>[...prev,d.message].slice(-50));setChatText('');}catch(e){notify(e.message||'Ошибка отправки сообщения');}finally{setChatSending(false);}};
+  const isAttacker=String(game.attackerId)===me;
+  const isDefender=String(game.defenderId)===me;
+  const myHand=game.yourHand||[];
+  const selectedCard=myHand.find(card=>card.id===selected);
+  const firstOpen=(game.attack||[]).find(pair=>!pair.defense);
+  const ranks=new Set((game.attack||[]).flatMap(pair=>[pair.attack.rank,...(pair.defense?[pair.defense.rank]:[])]));
+  const defender=game.players.find(p=>String(p.telegramId)===String(game.defenderId));
+  const canAttack=!!selectedCard&&!game.attackClosed&&!isDefender&&
+    ((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(selectedCard.rank)))&&
+    game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
+  const canDefend=!!selectedCard&&isDefender&&!!firstOpen&&
+    (selectedCard.suit===firstOpen.attack.suit&&selectedCard.power>firstOpen.attack.power||
+      selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit||
+      selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&selectedCard.power>firstOpen.attack.power);
+  const activePlayers=game.players.filter(player=>!player.out);
+  const defenderIndex=activePlayers.findIndex(player=>String(player.telegramId)===String(game.defenderId));
+  const nextDefender=defenderIndex>=0?activePlayers[(defenderIndex+1)%activePlayers.length]:null;
+  const canTransfer=!!selectedCard&&isDefender&&game.mode==='Переводной'&&
+    !game.attack.some(pair=>pair.defense)&&ranks.has(selectedCard.rank)&&
+    !!nextDefender&&String(nextDefender.telegramId)!==String(game.attackerId)&&
+    Number(nextDefender.handCount)>=game.attack.length+1;
+  const handleCard=card=>{
+    setSelected(card.id);
+    const validDefend=isDefender&&firstOpen&&(
+      (card.suit===firstOpen.attack.suit&&card.power>firstOpen.attack.power)||
+      (card.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit)||
+      (card.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&card.power>firstOpen.attack.power)
+    );
+    if(validDefend){onAction('defend',card.id);setSelected(null);return;}
+    const validAttack=!game.attackClosed&&!isDefender&&
+      ((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(card.rank)))&&
+      game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
+    if(validAttack){onAction(game.attack.length?'throw_in':'attack',card.id);setSelected(null);}
+  };
+  const suitName={hearts:'черви',diamonds:'бубны',clubs:'трефы',spades:'пики'}[game.trumpSuit]||'козыри';
+  return <div className="page match-page">
+    <div className="match-heading"><div><span className="eyebrow">ПАРТИЯ В ПРОЦЕССЕ</span><h1>Стол #{String(table.id).slice(0,6).toUpperCase()}</h1></div><div className="match-heading-tools"><div className="match-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div><button className={voiceOn?'voice-toggle on':'voice-toggle'} disabled={voiceBusy} onClick={toggleVoice}>{voiceOn?<Mic size={15}/>:<MicOff size={15}/>}<span>{voiceBusy?'…':voiceOn?'Микрофон включён':'Включить микрофон'}</span></button></div></div>
+    <div className="match-opponents">{game.players.filter(p=>String(p.telegramId)!==me).map(p=><div className={`match-player ${String(p.telegramId)===String(game.attackerId)?'is-attacker':''} ${String(p.telegramId)===String(game.defenderId)?'is-defender':''}`} key={p.telegramId}><span className="match-seat">{p.photoUrl?<img src={p.photoUrl} alt=""/>:p.seat}</span><b>{p.nickname|| (String(p.telegramId)===String(table.hostTelegramId)?'Создатель':`Игрок ${p.seat}`)}</b><small>{p.handCount} карт</small>{String(p.telegramId)===String(game.attackerId)&&<em>Атакует</em>}{String(p.telegramId)===String(game.defenderId)&&<em>Защищается</em>}</div>)}</div>
+    <section className="game-board">
+      <div className="board-topline"><span>РАУНД {game.round}</span><span>{game.drawCount} карт в колоде</span></div>
+      <div className="trump-indicator"><span>КОЗЫРЬ · {suitName}</span><GameCard card={game.trumpCard} compact/></div>
+      <div className="attack-area">
+        {game.attack.length===0?<div className="board-empty"><Spade size={25}/><span>Стол свободен</span><small>{isAttacker?'Твой ход — начни атаку':'Ожидаем первый ход'}</small></div>:game.attack.map((pair,index)=><div className="attack-pair" key={pair.attack.id}><GameCard card={pair.attack} compact/><div className="defense-slot">{pair.defense?<GameCard card={pair.defense} compact/>:<span>—</span>}</div></div>)}
+      </div>
+      <div className="board-status">{game.status==='completed'?(String(game.loserId)===me?'Ты остался с картами — дурак.':'Партия завершена'):game.attack.length===0?(isAttacker?'Твой ход — начни атаку':'Ожидаем первый ход'):isDefender?'Твой ход — отбивайся или бери карты':isAttacker?'Ты атакующий':'Ожидаем ход игроков'}</div>
+    </section>
+    <div className="match-hand-head"><span className="eyebrow">ТВОИ КАРТЫ</span><span>{myHand.length} карт</span></div>
+    <div className="game-hand">{myHand.map((card,index)=><GameCard key={card.id} card={card} selected={selected===card.id} onClick={()=>handleCard(card)} />)}</div>
+    {game.status==='completed'?<div className="game-result"><b>{String(game.loserId)===me?'Ты проиграл эту партию':'Партия завершена'}</b><span>Результат сохранён после завершения матча.</span><button className="secondary-button" onClick={onExit}>Вернуться в лобби</button></div>:<div className="match-actions">
+      {isDefender&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<button className="secondary-button take-button" onClick={()=>onAction('take')}>Взять карты</button>}
+      {canTransfer&&<button className="secondary-button" onClick={()=>{onAction('transfer',selected);setSelected(null);}}>Перевести</button>}
+      {isAttacker&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<button className="primary-button" onClick={()=>onAction('finish_attack')}>Завершить раунд</button>}
+      {selectedCard&&!canAttack&&!canDefend&&!canTransfer&&<span className="muted-note">Выбери карту для допустимого хода</span>}
+    </div>}
+    <div className="voice-status-line">{voiceStatus}</div><section className="game-chat"><div className="game-chat-head"><div><span className="eyebrow">ОБЩЕНИЕ</span><h2>Чат стола</h2></div><span>{chatMessages.length} сообщений</span></div><div className="game-chat-list">{chatMessages.length===0?<p className="chat-empty">Сообщений пока нет. Начни общение за столом.</p>:chatMessages.map(message=><div className={String(message.telegram_id)===me?'chat-message own':'chat-message'} key={message.id}><b>{String(message.telegram_id)===me?'Ты':message.nickname||'Игрок'}</b><span>{message.message}</span><small>{new Date(message.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div><form className="game-chat-form" onSubmit={sendChat}><input value={chatText} onChange={e=>setChatText(e.target.value.slice(0,500))} maxLength={500} placeholder="Написать сообщение…"/><button className="primary-button" disabled={!chatText.trim()||chatSending}>{chatSending?'…':'Отправить'}</button></form></section>
+  </div>;
 }
 
-const cases=[{name:'Стартовый',rarity:'Обычный',price:'Бесплатно',tone:'case-green',symbol:'♠'},{name:'Неоновый',rarity:'Редкий',price:'Цена будет объявлена',tone:'case-violet',symbol:'♦'},{name:'Королевский',rarity:'Эпический',price:'Цена будет объявлена',tone:'case-gold',symbol:'♛'}];
-function CasesPage(){const [filter,setFilter]=useState('Все');return <div className="page-section"><div className="page-title"><div><span className="eyebrow">НАГРАДЫ И КАСТОМИЗАЦИЯ</span><h1>Кейсы и магазин</h1></div><span className="title-icon"><ShoppingBag/></span></div>
-  <div className="feature-case"><div className="case-orb"/><div className="case-visual"><div className="case-box"><div className="case-lock"><Spade size={24}/></div></div></div><div className="feature-copy"><span className="eyebrow">КОЛЛЕКЦИЯ FARTU MASTI</span><h2>Открой свой стиль</h2><p>Колоды, рубашки карт, игровые столы и аватары.</p></div></div>
-  <div className="filter-row">{['Все','Колоды','Столы','Аватары'].map(f=><button key={f} onClick={()=>setFilter(f)} className={filter===f?'active':''}>{f}</button>)}</div>
-  <div className="case-grid">{cases.map((item,i)=><article className={`case-tile ${item.tone}`} key={item.name}><div className="case-art"><div className="mini-case"><span>{item.symbol}</span></div></div><div className="case-info"><span>{item.rarity}</span><b>{item.name}</b><small>{item.price}</small></div><span className="case-number">0{i+1}</span></article>)}</div>
-  <p className="muted-note">Перед открытием игрок увидит содержимое и вероятности выпадения.</p></div>;}
+function StorePage() {
+  const items=[
+    {title:'Бесплатный кейс',price:'Бесплатно',desc:'Каждые 24 часа',kind:'gift'},
+    {title:'Банковские карты',price:'399 ₽',desc:'Коллекция оформления карт',kind:'cards',image:BANK_CASE_IMAGE},
+    {title:'Оформление стола',price:'270 ₽',desc:'Новые игровые поверхности',kind:'table',image:TABLE_CASE_IMAGE}
+  ];
+  return <div className="page"><PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин" icon={ShoppingBag}/><div className="store-grid">{items.map(item=><article className={`store-card ${item.kind}-case-card`} key={item.kind}><div className={`store-art ${item.kind}`}>{item.image?<img src={item.image} alt={item.title}/>:<div className="free-case-art"><Gift size={34}/><span>FARTU MASTI</span></div>}</div><div className="store-copy"><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b><span>СКОРО</span></div></div></article>)}</div><p className="muted-note">Открытие кейсов и покупка предметов скоро появятся.</p></div>;
+}
 
-function EarningsPage(){return <div className="page-section"><div className="page-title"><div><span className="eyebrow">ТВОЙ ПРОГРЕСС</span><h1>Заработок</h1></div><span className="title-icon"><BarChart3/></span></div>
-  <div className="earnings-hero"><div className="earnings-emblem"><Trophy size={34}/></div><div><span className="eyebrow">ИГРОВАЯ СТАТИСТИКА</span><h2>Каждая партия — твоя история</h2><p>Сыграй первые матчи, чтобы здесь появилась статистика.</p></div></div>
-  <div className="stats-grid">{[['Победы','—','Матчи'],['Процент побед','—','Результат'],['Сыграно партий','—','История'],['Награды','—','Достижения']].map(([label,value,sub],i)=><div className="stat-card" key={label}><span>{label}</span><b>{value}</b><small>{[<Trophy size={14}/>,<Activity size={14}/>,<Spade size={14}/>,<Crown size={14}/>][i]} {sub}</small></div>)}</div>
-  <div className="empty-history"><History size={22}/><div><b>История матчей</b><small>Здесь будут твои последние игры и результаты.</small></div><ChevronRight size={18}/></div></div>;}
+function StatsPage() {
+  const [data,setData]=useState(null);const [loading,setLoading]=useState(true);const [error,setError]=useState('');
+  useEffect(()=>{let active=true;(async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'stats',initData:telegramInitData})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить статистику');if(active)setData(d);}catch(e){if(active)setError(e.message||'Ошибка загрузки статистики');}finally{if(active)setLoading(false);}})();return()=>{active=false;};},[]);
+  const stats=data?.stats||{wins:0,losses:0,draws:0,matches:0,winRate:0};const history=data?.history||[];
+  const resultLabel=result=>result==='win'?'Победа':result==='loss'?'Поражение':'Ничья';
+  return <div className="page"><PageHeading eyebrow="ТВОИ РЕЗУЛЬТАТЫ" title="Статистика" icon={BarChart3}/>
+    <section className="stats-overview"><div className="win-ring" style={{'--win-percent':loading?'0%':`${stats.winRate}%`}}><span>{loading?'—':`${stats.winRate}%`}</span><small>Победы</small></div><div className="stats-numbers"><div><b>{loading?'—':stats.wins}</b><span>Побед</span></div><div><b>{loading?'—':stats.losses}</b><span>Поражений</span></div><div><b>{loading?'—':stats.matches}</b><span>Матчей</span></div>{stats.draws>0&&<div><b>{stats.draws}</b><span>Ничьих</span></div>}</div></section>
+    <section className="section-block"><div className="section-title"><div><span className="eyebrow">ПОСЛЕДНИЕ ПАРТИИ</span><h2>История матчей</h2></div><History size={18}/></div>
+      {loading?<div className="table-empty"><LoaderCircle className="spinner"/><b>Загружаем результаты</b></div>:error?<div className="table-empty"><b>Не удалось загрузить статистику</b><p>{error}</p></div>:history.length===0?<div className="table-empty"><div className="empty-mark"><Trophy size={21}/></div><b>Матчей пока нет</b><p>Здесь появятся результаты завершённых игр.</p></div>:<div className="stats-history">{history.map((item,i)=><article className="history-card" key={item.table_id||i}><div className={`history-result ${item.result}`}>{resultLabel(item.result)}</div><b>{Number(item.stake_rub).toLocaleString('ru-RU')} ₽</b><span>{item.game_mode} · {item.deck_size} карт</span><small>{new Date(item.created_at).toLocaleDateString('ru-RU')} · {item.players_count} игроков</small></article>)}</div>}
+    </section>
+  </div>;
+}
 
-function ProfilePage({user,onSaveNickname,saving}){const [nickname,setNickname]=useState(user?.nickname||'');const [editing,setEditing]=useState(!user?.nickname);useEffect(()=>setNickname(user?.nickname||''),[user?.nickname]);return <div className="page-section"><div className="page-title"><div><span className="eyebrow">ТВОЙ АККАУНТ</span><h1>Бонусы и профиль</h1></div><span className="title-icon"><Gift/></span></div>
-  <div className="profile-card"><div className="profile-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.firstName||'FM').slice(0,1).toUpperCase()}</div><div><span className="eyebrow">TELEGRAM ID · {user?.telegramId}</span><h2>{user?.nickname||user?.firstName||'Игрок FARTU MASTI'}</h2><p>Аккаунт автоматически привязан к Telegram.</p></div></div>
-  <div className="nickname-card"><div><span className="eyebrow">ИГРОВОЕ ИМЯ</span><h3>{user?.nickname?'Твой ник':'Придумай игровой ник'}</h3></div>{editing?<form onSubmit={async e=>{e.preventDefault();const ok=await onSaveNickname(nickname);if(ok)setEditing(false);}}><input value={nickname} onChange={e=>setNickname(e.target.value)} maxLength={24} minLength={2} placeholder="Например, FartuKing" required/><button className="primary-button" disabled={saving}>{saving?'Сохраняю…':'Сохранить ник'}</button></form>:<div className="nickname-actions"><b>{user?.nickname}</b><button onClick={()=>setEditing(true)}>Изменить</button></div>}</div>
-  <div className="daily-bonus"><div className="gift-art"><Gift size={36}/></div><div><span className="eyebrow">ЕЖЕДНЕВНАЯ НАГРАДА</span><h2>Заглядывай каждый день</h2><p>Ежедневные бонусы появятся после подключения игровой экономики.</p></div><span className="bonus-lock"><LockKeyhole size={17}/></span></div>
-  <div className="menu-list"><button><span className="menu-icon"><Users/></span><span><b>Пригласить друзей</b><small>Играй вместе и получай награды</small></span><ChevronRight/></button><button><span className="menu-icon"><Bell/></span><span><b>Уведомления</b><small>Настройки игровых событий</small></span><ChevronRight/></button><button><span className="menu-icon"><Settings/></span><span><b>Настройки</b><small>Профиль и безопасность</small></span><ChevronRight/></button><button><span className="menu-icon"><CircleHelp/></span><span><b>Помощь</b><small>Ответы на вопросы и поддержка</small></span><ChevronRight/></button></div>
-  </div>;}
+function ProfilePage({user,balance,onSaveNickname,saving,onTopUp}) {
+  const [nickname,setNickname]=useState(user?.nickname||'');
+  const [editing,setEditing]=useState(!user?.nickname);
+  const [infoOpen,setInfoOpen]=useState(false);const sheetTouch=useRef(null);
+  useEffect(()=>setNickname(user?.nickname||''),[user?.nickname]);
+  return <div className="page"><PageHeading eyebrow="ТВОЙ АККАУНТ" title="Профиль" icon={UserRound}/>
+    <section className="profile-identity"><div className="profile-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.firstName||'FM').slice(0,1).toUpperCase()}</div><div><span className="eyebrow">TELEGRAM</span><h2>{user?.nickname||user?.firstName||'Игрок'}</h2><p>Профиль привязан к Telegram</p></div></section>
+    <section className="profile-balance"><div><span className="eyebrow">БАЛАНС</span><strong>{balance==null?'—':`${Number(balance).toLocaleString('ru-RU')} ₽`}</strong></div><div><button className="primary-button" onClick={()=>onTopUp()}>Пополнить</button><button className="secondary-button" onClick={()=>onTopUp('Вывод')}>Вывести</button></div></section>
+    <section className="profile-panel"><span className="eyebrow">ИГРОВОЕ ИМЯ</span>{editing?<form onSubmit={async e=>{e.preventDefault();if(await onSaveNickname(nickname))setEditing(false);}}><input value={nickname} onChange={e=>setNickname(e.target.value.replace(/[^a-zA-Z0-9]/g,'').slice(0,8))} minLength={4} maxLength={8} placeholder="4–8 латинских символов" required/><button className="primary-button" disabled={saving}>{saving?'Сохраняю…':'Сохранить'}</button></form>:<div className="nickname-line"><b>{user?.nickname}</b><button className="text-button" onClick={()=>setEditing(true)}>Изменить</button></div>}</section>
+    <section className="profile-panel"><span className="eyebrow">ПРОМОКОД</span><form onSubmit={e=>{e.preventDefault();}}><input placeholder="Введи промокод"/><button className="secondary-button" type="submit">Активировать</button></form></section>
+    <section className="profile-panel inventory-panel"><div className="section-title"><div><span className="eyebrow">ТВОИ ПРЕДМЕТЫ</span><h2>Инвентарь</h2></div><span className="inventory-count">0 предметов</span></div><div className="inventory-empty"><Gift size={20}/><b>Пока пусто</b><p>Предметы появятся здесь после включения кейсов.</p></div></section>
+    <div className="profile-links"><button onClick={()=>{}}><Users/> Приглашать друзей <ChevronRight/></button><button onClick={()=>setInfoOpen(true)}><CircleHelp/> Правила игры <ChevronRight/></button><button onClick={()=>setInfoOpen(true)}><Headphones/> Поддержка <ChevronRight/></button><button onClick={()=>setInfoOpen(true)}><Settings/> Документы и информация <ChevronRight/></button></div>
+    {infoOpen&&<div className="sheet-backdrop" onClick={()=>setInfoOpen(false)}><div className="info-sheet" onClick={e=>e.stopPropagation()} onTouchStart={e=>{sheetTouch.current=e.touches[0].clientY;}} onTouchEnd={e=>{if(sheetTouch.current!==null&&e.changedTouches[0].clientY-sheetTouch.current>60)setInfoOpen(false);sheetTouch.current=null;}}><div className="sheet-handle"/><button className="sheet-close" onClick={()=>setInfoOpen(false)}><X/></button><h2>Информация</h2><p>Пользовательское соглашение</p><p>Политика конфиденциальности</p><p>Контакты и поддержка</p></div></div>}
+  </div>;
+}
 
-function CreateTableModal({onClose,onCreate}){const [privateRoom,setPrivateRoom]=useState(false);const [entry,setEntry]=useState('Без ставки');return <div className="modal-backdrop" onClick={onClose}><div className="modal-card" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">НОВАЯ ПАРТИЯ</span><h2>Создать стол</h2></div><button onClick={onClose} className="close-button"><X/></button></div><label className="field-label">Вход в игру</label><div className="entry-options">{['Без ставки','200','500'].map(v=><button className={entry===v?'active':''} onClick={()=>setEntry(v)} key={v}>{v==='Без ставки'?v:v+' ₽'}</button>)}</div><button className={`private-toggle ${privateRoom?'on':''}`} onClick={()=>setPrivateRoom(!privateRoom)}><span><LockKeyhole size={17}/> Приватный стол</span><i/></button><p className="modal-note">Настройки стола сохранятся при подключении игрового сервера.</p><button className="primary-button full" onClick={()=>onCreate({privateRoom,entry})}>Продолжить <ArrowRight size={17}/></button></div></div>;}
 
-function AuthGate({status,error,onRetry}){return <div className="auth-gate"><div className="auth-brand"><Brand/></div><div className="auth-mark"><Spade size={35}/></div>{status==='loading'?<><LoaderCircle className="spinner" size={24}/><h1>Входим в игру…</h1><p>Проверяем твой Telegram-аккаунт</p></>:<><h1>Открой FARTU MASTI в Telegram</h1><p>{error||'Вход работает автоматически через нашего Telegram-бота. Регистрация и пароль не нужны.'}</p><a className="primary-button auth-link" href="https://t.me/Fartumastiibot">Открыть Telegram <LogIn size={17}/></a><button className="retry-button" onClick={onRetry}>Проверить ещё раз</button></>}</div>;}
+function PrivateJoinModal({onClose,onJoin}) {
+  const [code,setCode]=useState('');
+  const [busy,setBusy]=useState(false);
+  return <div className="modal-backdrop" onClick={onClose}><div className="modal-card" onClick={e=>e.stopPropagation()}>
+    <div className="modal-head"><div><span className="eyebrow">ПРИВАТНАЯ ИГРА</span><h2>Войти по коду</h2></div><button className="close-button" onClick={onClose}><X/></button></div>
+    <p className="muted-note">Попроси у создателя стола четырёхзначный код.</p>
+    <input className="modal-input private-code-input" inputMode="numeric" maxLength={4} placeholder="0000" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,4))}/>
+    <button className="primary-button full" disabled={code.length!==4||busy} onClick={async()=>{setBusy(true);await onJoin(code);setBusy(false);}}>{busy?'Подключаем…':'Войти за стол'}</button>
+  </div></div>;
+}
 
-export default function App(){
+function CreateTableModal({onClose,onCreate,balance}) {
+  const [stake,setStake]=useState('50');const [mode,setMode]=useState('Подкидной');const [deck,setDeck]=useState(36);const [players,setPlayers]=useState(2);const [privateRoom,setPrivateRoom]=useState(false);const [code,setCode]=useState('');
+  const maxPlayers=deck===24?3:deck===36?5:6;
+  return <div className="modal-backdrop" onClick={onClose}><div className="modal-card" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">НОВАЯ ПАРТИЯ</span><h2>Создать стол</h2></div><button className="close-button" onClick={onClose}><X/></button></div>
+    <label className="field-label">Ставка, ₽</label><input className="modal-input" type="number" min="50" step="1" max={balance??0} value={stake} onChange={e=>setStake(e.target.value)}/>
+    <label className="field-label">Режим игры</label><div className="choice-group full-choice">{['Подкидной','Переводной'].map(v=><button key={v} className={mode===v?'active':''} onClick={()=>setMode(v)}>{v}</button>)}</div>
+    <label className="field-label">Колода</label><div className="choice-group">{[24,36,52].map(v=><button key={v} className={deck===v?'active':''} onClick={()=>{setDeck(v);setPlayers(p=>Math.min(p,v===24?3:v===36?5:6));}}>{v}</button>)}</div>
+    <label className="field-label">Игроков</label><div className="choice-group">{Array.from({length:maxPlayers-1},(_,i)=>i+2).map(v=><button key={v} className={players===v?'active':''} onClick={()=>setPlayers(v)}>{v}</button>)}</div>
+    <button className={`private-toggle ${privateRoom?'on':''}`} onClick={()=>setPrivateRoom(v=>!v)}><span><LockKeyhole size={16}/> Приватный стол</span><i/></button>
+    {privateRoom&&<input className="modal-input" inputMode="numeric" maxLength={4} placeholder="Код из 4 цифр" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,4))}/>}
+    <button className="primary-button full" disabled={Number(stake)<50||Number(stake)>Number(balance??0)||(privateRoom&&code.length!==4)} onClick={()=>onCreate({stake:Number(stake),mode,deck,players,privateRoom,code})}>Создать стол</button>
+  </div></div>;
+}
+
+function AuthGate({status,error,onRetry}) {
+  if(status==='loading') return <div className="splash-screen"><img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/84d0fd24-f4cb-4807-bff0-74575a62e193.jpg" alt="FARTU MASTI"/></div>;
+  return <div className="auth-gate"><div className="auth-brand"><Brand/></div><h1>Открой FARTU MASTI в Telegram</h1><p>{error||'Открой Mini App кнопкой в боте @Fartumastiibot.'}</p><a className="primary-button auth-link" href="https://t.me/Fartumastiibot">Открыть Telegram <LogIn size={17}/></a><button className="retry-button" onClick={onRetry}>Проверить ещё раз</button></div>;
+}
+
+export default function App() {
   const [authStatus,setAuthStatus]=useState('loading');const [authError,setAuthError]=useState('');const [user,setUser]=useState(null);const [balance,setBalance]=useState(null);
-  const [active,setActive]=useState('games');const [modal,setModal]=useState(false);const [toast,setToast]=useState('');const [saving,setSaving]=useState(false);
+  const [active,setActive]=useState('games');const [modal,setModal]=useState(false);const [toast,setToast]=useState('');const [saving,setSaving]=useState(false);const [online,setOnline]=useState(null);const [tables,setTables]=useState([]);const [lobbyLoading,setLobbyLoading]=useState(true);const [currentRoom,setCurrentRoom]=useState(null);const [privateJoinOpen,setPrivateJoinOpen]=useState(false);const [gameState,setGameState]=useState(null);const [gameVersion,setGameVersion]=useState(0);const [gameStarting,setGameStarting]=useState(false);
   const notify=message=>{setToast(message);window.clearTimeout(window.__fmToast);window.__fmToast=window.setTimeout(()=>setToast(''),3000);};
-  const authenticate=async()=>{setAuthStatus('loading');setAuthError('');try{
-    const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-    const initData=tg?.initData;
-    telegramInitData = initData || '';
-    if(!initData){setAuthStatus('guest');setAuthError('Не получили подписанные данные Telegram. Открой Mini App кнопкой в боте @Fartumastiibot.');return;}
-    const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'auth',initData})});
-    const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось подтвердить Telegram-аккаунт.');
-    setUser(data.user);setBalance(data.user.balanceRub??null);setAuthStatus('ready');
-  }catch(error){setAuthStatus('guest');setAuthError(error.message||'Ошибка подключения. Попробуй ещё раз.');}};
+  const loadLobby=async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'lobby',initData:telegramInitData})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить столы');setOnline(Number(d.online??0));setTables(Array.isArray(d.tables)?d.tables:[]);}catch(e){console.error('Lobby refresh:',e); }finally{setLobbyLoading(false);}};
+  const loadGameState=async(tableId)=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'get_game',initData:telegramInitData,tableId})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось обновить партию');setGameVersion(current=>Math.max(current,Number(d.version)||0));setGameState(current=>!current||Number(d.version)>=Number(current.version??-1)?d.game:current);return d.game;}catch(e){console.error('Game state refresh:',e);return null;}};
+  const loadRoom=async(tableId)=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'table_details',initData:telegramInitData,tableId})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить комнату');setCurrentRoom(d.table);if(d.table.status==='in_progress'||d.table.status==='completed')await loadGameState(tableId);else{setGameState(null);setGameVersion(0);}return d.table;}catch(e){notify(e.message||'Ошибка загрузки комнаты');return null;}};
+  const authenticate=async()=>{const loadingStarted=Date.now();const keepSplashVisible=()=>new Promise(resolve=>window.setTimeout(resolve,Math.max(0,1100-(Date.now()-loadingStarted))));setAuthStatus('loading');setAuthError('');try{const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();const initData=tg?.initData;telegramInitData=initData||'';if(!initData){await keepSplashVisible();setAuthStatus('guest');setAuthError('Не получили подписанные данные Telegram. Открой Mini App кнопкой в боте @Fartumastiibot.');return;}const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'auth',initData})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось подтвердить Telegram-аккаунт.');setUser(data.user);setBalance(data.user.balanceRub??null);setOnline(Number(data.online??0));await keepSplashVisible();setAuthStatus('ready');}catch(error){await keepSplashVisible();setAuthStatus('guest');setAuthError(error.message||'Ошибка подключения. Попробуй ещё раз.');}};
   useEffect(()=>{authenticate();},[]);
-  const saveNickname=async nickname=>{setSaving(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'nickname',initData:telegramInitData,nickname})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось сохранить ник');setUser(d.user);notify('Игровой ник сохранён');return true;}catch(e){notify(e.message);return false;}finally{setSaving(false);}};
+  useEffect(()=>{if(authStatus!=='ready')return;loadLobby();const timer=window.setInterval(loadLobby,12000);return()=>window.clearInterval(timer);},[authStatus]);
+  useEffect(()=>{if(authStatus!=='ready'||!gameState||!currentRoom||active!=='games')return;const timer=window.setInterval(()=>loadGameState(currentRoom.id),1800);return()=>window.clearInterval(timer);},[authStatus,Boolean(gameState),currentRoom?.id,active]);
+  useEffect(()=>{if(authStatus!=='ready'||!currentRoom||active!=='games')return;const timer=window.setInterval(()=>loadRoom(currentRoom.id),4000);return()=>window.clearInterval(timer);},[authStatus,currentRoom?.id,active]);
+  const saveNickname=async nickname=>{if(!/^[a-zA-Z0-9]{4,8}$/.test(nickname)){notify('Ник должен содержать 4–8 латинских букв или цифр.');return false;}setSaving(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'nickname',initData:telegramInitData,nickname})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось сохранить ник');setUser(d.user);notify('Игровой ник сохранён');return true;}catch(e){notify(e.message);return false;}finally{setSaving(false);}};
   const changeTab=id=>{setActive(id);window.scrollTo({top:0,behavior:'smooth'});};
-  const createTable=async settings=>{setModal(false);notify('Создание стола подключим к игровому серверу.');};
-  const findOpponent=async(mode,deck)=>{notify('Поиск соперника подключим к игровому серверу.');};
+  const createTable=async settings=>{try{setGameState(null);setGameVersion(0);const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create_table',initData:telegramInitData,settings})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось создать стол');setModal(false);await loadLobby();await loadRoom(d.tableId);notify('Стол создан. Комната открыта.');}catch(e){notify(e.message||'Ошибка создания стола');}};
+  const joinTable=async table=>{try{setGameState(null);setGameVersion(0);const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join_table',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось войти за стол');await loadRoom(table.id);notify('Ты присоединился к столу.');await loadLobby();}catch(e){notify(e.message||'Ошибка входа за стол');}};
+  const startGame=async()=>{if(!currentRoom)return;setGameStarting(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'start_game',initData:telegramInitData,tableId:currentRoom.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось начать партию');setGameVersion(current=>Math.max(current,Number(d.version)||0));setGameState(current=>!current||Number(d.version)>=Number(current.version??-1)?d.game:current);notify('Карты розданы. Игра началась.');}catch(e){notify(e.message||'Ошибка запуска партии');}finally{setGameStarting(false);}};
+  const gameAction=async(gameAction,cardId)=>{if(!currentRoom)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'game_action',initData:telegramInitData,tableId:currentRoom.id,gameAction,cardId})});const d=await r.json();if(!r.ok){if(d.stale){await loadGameState(currentRoom.id);return;}throw new Error(d.error||'Недопустимый ход');}setGameVersion(current=>Math.max(current,Number(d.version)||0));setGameState(current=>!current||Number(d.version)>=Number(current.version??-1)?d.game:current);}catch(e){notify(e.message||'Не удалось выполнить ход');}};
+  const leaveTable=async()=>{if(!currentRoom)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'leave_table',initData:telegramInitData,tableId:currentRoom.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось покинуть стол');setCurrentRoom(null);setGameState(null);setGameVersion(0);await loadLobby();notify('Ты покинул стол.');}catch(e){notify(e.message||'Ошибка выхода со стола');}};
+  const joinPrivate=async code=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join_private',initData:telegramInitData,code})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось найти приватный стол');setPrivateJoinOpen(false);await loadRoom(d.tableId);await loadLobby();notify('Ты вошёл в приватный стол.');}catch(e){notify(e.message||'Ошибка входа по коду');}};
+  const findOpponent=async(mode,deck)=>{const table=tables.find(t=>t.players<t.maxPlayers&&t.mode===mode&&Number(t.deck)===Number(deck));if(!table){notify('Подходящего свободного стола нет. Создай новый стол.');return;}await joinTable(table);};
+  const topUp=()=>notify('СКОРО');
   if(authStatus!=='ready')return <AuthGate status={authStatus} error={authError} onRetry={authenticate}/>;
-  return <div className="app-shell"><div className="ambient ambient-one"/><div className="ambient ambient-two"/><div className="app-content">
-    <Header user={user} balance={balance} onProfile={()=>changeTab('profile')}/><main>
-      {active==='games'&&<GamesPage onCreate={(mode,deck)=>setModal(true)} onFind={findOpponent}/>}
-      {active==='cases'&&<CasesPage/>}{active==='earnings'&&<EarningsPage/>}{active==='profile'&&<ProfilePage user={user} onSaveNickname={saveNickname} saving={saving}/>}
-    </main><footer className="bottom-nav">{navItems.map(({id,label,icon:Icon})=><button key={id} onClick={()=>changeTab(id)} className={active===id?'active':''}><Icon size={20} strokeWidth={2.1}/><span>{label}</span></button>)}</footer></div>
-    {modal&&<CreateTableModal onClose={()=>setModal(false)} onCreate={createTable}/>}
-    {toast&&<div className="toast"><ShieldCheck size={17}/>{toast}</div>}
+  return <div className="app-shell"><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp}/><main>
+    {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} notify={notify} onExit={()=>{setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)} onCopy={value=>{navigator.clipboard?.writeText(value).then(()=>notify('Код скопирован')).catch(()=>notify('Не удалось скопировать код'));}}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} tables={tables} loading={lobbyLoading}/>)}
+    {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage/>}{active==='profile'&&<ProfilePage user={user} balance={balance} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp}/>}
+  </main><footer className="bottom-nav">{navItems.map(({id,label,icon:Icon})=><button key={id} onClick={()=>changeTab(id)} className={active===id?'active':''}><Icon size={18} strokeWidth={1.8}/><span>{label}</span></button>)}</footer></div>
+    {modal&&<CreateTableModal onClose={()=>setModal(false)} onCreate={createTable} balance={balance}/>} 
+    {privateJoinOpen&&<PrivateJoinModal onClose={()=>setPrivateJoinOpen(false)} onJoin={joinPrivate}/>}
+    {toast&&<div className="toast"><ShieldCheck size={16}/>{toast}</div>}
   </div>;
 }
