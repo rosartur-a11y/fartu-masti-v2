@@ -87,7 +87,7 @@ Deno.serve(async(req:Request)=>{
       const online=await markOnline(db,telegramId);
       const {data,error}=await db.from("game_tables")
         .select("id,host_telegram_id,stake_rub,game_mode,deck_size,max_players,is_private,created_at,game_table_players(count)")
-        .eq("status","open").eq("is_private",false).order("created_at",{ascending:false}).limit(30);
+        .eq("status","open").eq("is_private",false).order("created_at",{ascending:false}).limit(100);
       if(error) throw error;
       const tables=(data||[]).map((table:any)=>({
         id:table.id,hostTelegramId:String(table.host_telegram_id),stakeRub:Number(table.stake_rub),
