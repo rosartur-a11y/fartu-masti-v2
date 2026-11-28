@@ -268,6 +268,34 @@ Deno.serve(async(req:Request)=>{
       return response({game:publicDurakState(nextState,String(telegramId),Number(version??nextVersion)),version:Number(version??nextVersion)});
     }
 
+    if(action==="chat_history"||action==="chat_send") {
+      const tableId=String(body.tableId||"");
+      const {data:membership,error:membershipError}=await db.from("game_table_players")
+        .select("table_id").eq("table_id",tableId).eq("telegram_id",telegramId).maybeSingle();
+      if(membershipError) throw membershipError;
+      if(!membership) return response({error:"Ты не состоишь за этим столом."},403);
+      if(action==="chat_send") {
+        const message=String(body.message||"").trim();
+        if(!message||message.length>500) return response({error:"Сообщение должно содержать от 1 до 500 символов."},400);
+        const {data,error}=await db.from("game_chat_messages")
+          .insert({table_id:tableId,telegram_id:telegramId,message})
+          .select("id,telegram_id,message,created_at").single();
+        if(error) throw error;
+        const {data:player}=await db.from("players").select("nickname,first_name").eq("telegram_id",telegramId).single();
+        return response({message:{...data,nickname:player?.nickname||player?.first_name||"Игрок"}});
+      }
+      const {data,error}=await db.from("game_chat_messages")
+        .select("id,telegram_id,message,created_at")
+        .eq("table_id",tableId).order("id",{ascending:false}).limit(50);
+      if(error) throw error;
+      const ids=[...new Set((data||[]).map((row:any)=>String(row.telegram_id)))];
+      const {data:players,error:playersError}=await db.from("players").select("telegram_id,nickname,first_name").in("telegram_id",ids);
+      if(playersError) throw playersError;
+      const names=new Map((players||[]).map((player:any)=>[String(player.telegram_id),player.nickname||player.first_name||"Игрок"]));
+      const messages=(data||[]).reverse().map((row:any)=>({...row,telegram_id:String(row.telegram_id),nickname:names.get(String(row.telegram_id))||"Игрок"}));
+      return response({messages});
+    }
+
     if(action==="leave_table") {
       const {data:result,error}=await db.rpc("fm_leave_table",{p_table:String(body.tableId||""),p_player:telegramId});
       if(error) throw error;
