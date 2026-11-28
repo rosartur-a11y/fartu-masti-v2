@@ -110,7 +110,7 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 }
 
 
-/* FARTU MASTI splash: keep the original emblem colors and remove all light/sweep effects. */
+/* FARTU MASTI splash: gently dim and restore the original emblem, without changing its hues. */
 .splash-screen{
   position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
   overflow:hidden;background:#000;isolation:isolate;
@@ -118,5 +118,10 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 .splash-screen .splash-emblem{
   display:block;width:min(88vw,480px);height:auto;max-height:88svh;
   aspect-ratio:1;object-fit:contain;opacity:1;transform:none;
-  filter:none;animation:none;will-change:auto;
+  filter:brightness(1);animation:splash-dim-pulse 2.2s ease-in-out infinite;
+  will-change:filter;
+}
+@keyframes splash-dim-pulse{
+  0%,100%{filter:brightness(.52)}
+  50%{filter:brightness(1)}
 }
