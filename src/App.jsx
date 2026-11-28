@@ -113,6 +113,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   const remoteAudioRef=useRef(new Map());
   const voiceSessionsRef=useRef(new Map());
   const lastVoiceSignalRef=useRef(0);
+  const me=String(user?.telegramId);
   const sendVoiceSignal=async(toTelegramId,signalType,payload)=>{try{await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'voice_send',initData:telegramInitData,tableId:table.id,toTelegramId,signalType,payload})});}catch(e){console.error('Voice signaling:',e);}};
   const toggleVoice=async()=>{if(voiceOn){setVoiceOn(false);setVoiceStatus('Микрофон выключен');return;}if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){setVoiceStatus('Голосовая связь не поддерживается этим браузером');return;}setVoiceBusy(true);try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});localStreamRef.current=stream;lastVoiceSignalRef.current=0;setVoiceOn(true);setVoiceStatus('Подключаем голосовую связь…');}catch(e){setVoiceStatus(e?.name==='NotAllowedError'?'Разреши доступ к микрофону в настройках браузера':'Не удалось включить микрофон');}finally{setVoiceBusy(false);}};
   useEffect(()=>{
@@ -170,7 +171,6 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   const loadChat=async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat_history',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(r.ok)setChatMessages(d.messages||[]);}catch(e){console.error('Chat refresh:',e);}};
   useEffect(()=>{loadChat();const timer=window.setInterval(loadChat,2500);return()=>window.clearInterval(timer);},[table.id]);
   const sendChat=async e=>{e.preventDefault();const message=chatText.trim();if(!message||chatSending)return;setChatSending(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat_send',initData:telegramInitData,tableId:table.id,message})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось отправить сообщение');setChatMessages(prev=>[...prev,d.message].slice(-50));setChatText('');}catch(e){notify(e.message||'Ошибка отправки сообщения');}finally{setChatSending(false);}};
-  const me=String(user?.telegramId);
   const isAttacker=String(game.attackerId)===me;
   const isDefender=String(game.defenderId)===me;
   const myHand=game.yourHand||[];
