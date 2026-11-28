@@ -202,3 +202,14 @@
 .inventory-empty{min-height:105px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin-top:12px;border:1px dashed #52627a66;border-radius:11px;color:#91a1b8}
 .inventory-empty b{font-size:10px;color:#cbd5e3}
 .inventory-empty p{margin:0;color:#8291a6;font-size:9px;text-align:center}
+
+/* Original FARTU MASTI image assets */
+.brand{width:116px;height:34px;display:flex;align-items:center;justify-content:flex-start;letter-spacing:0;font-size:0}
+.brand img{display:block;width:100%;height:100%;object-fit:contain;object-position:left center}
+.store-art{overflow:hidden;position:relative}
+.store-art>img{display:block;width:100%;height:100%;min-height:120px;object-fit:cover}
+.store-card:first-child .store-art>img{min-height:130px}
+.free-case-art{width:100%;height:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#c5d0e2;background:radial-gradient(ellipse at 50% 45%,#425575 0%,#1d2b40 48%,#121d2b 78%)}
+.free-case-art span{font-size:9px;font-weight:800;letter-spacing:1.5px}
+.store-card:first-child .free-case-art{min-height:130px}
+@media(max-width:390px){.brand{width:102px;height:30px}}
