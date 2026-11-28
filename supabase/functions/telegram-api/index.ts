@@ -97,6 +97,18 @@ Deno.serve(async(req:Request)=>{
       return response({online,tables});
     }
 
+    if(action==="join_private") {
+      const inviteCode=String(body.code||"");
+      if(!/^[0-9]{4}$/.test(inviteCode)) return response({error:"Введи код из четырёх цифр."},400);
+      const {data:table,error:tableError}=await db.from("game_tables").select("id")
+        .eq("invite_code",inviteCode).eq("is_private",true).eq("status","open").maybeSingle();
+      if(tableError) throw tableError;
+      if(!table) return response({error:"Приватный стол с таким кодом не найден."},404);
+      const {data:joined,error:joinError}=await db.rpc("fm_join_table",{p_table:table.id,p_player:telegramId,p_code:inviteCode});
+      if(joinError) throw joinError;
+      return response({tableId:table.id,join:joined});
+    }
+
     if(action==="table_details") {
       const tableId=String(body.tableId||"");
       const {data:membership,error:membershipError}=await db.from("game_table_players")
