@@ -504,3 +504,114 @@ body{zoom:1.06}
     gap:4px;
   }
 }
+
+
+/* FARTU MASTI brand palette — keep the existing flat interface and geometry. */
+:root{
+  --bg:#090811;
+  --panel:#151020;
+  --panel2:#1b1429;
+  --line:rgba(163,104,255,.19);
+  --muted:#a99bbd;
+  --accent:#8d35ef;
+  --accent2:#f4c928;
+  --blue:#6f22d8;
+}
+html,body,#root{background:#090811}
+body{
+  background:
+    radial-gradient(ellipse at 82% -12%,rgba(111,34,216,.14),transparent 43%),
+    radial-gradient(ellipse at 8% 35%,rgba(244,201,40,.045),transparent 38%),
+    #090811;
+}
+.topbar{background:rgba(9,8,17,.95);border-bottom-color:rgba(163,104,255,.16)}
+.online-count i{background:#f4c928;box-shadow:0 0 7px rgba(244,201,40,.45)}
+.balance-pill{background:#171124;border-color:rgba(163,104,255,.24)}
+.balance-pill.is-open{border-color:#8d35ef}
+.balance-value b{color:#f4c928}
+.balance-menu{background:#171124;border-color:rgba(163,104,255,.25)}
+.currency-line b{color:#f4c928}
+.free-case-banner{
+  background:#171124;
+  border-color:rgba(163,104,255,.25);
+  box-shadow:none;
+}
+.free-case-banner h2{color:#f1e9ff}
+.soon-tag,.store-foot span,.host-label{
+  border-color:rgba(244,201,40,.35);
+  color:#f4d45b;
+}
+.primary-button,.menu-primary{
+  background:#7426d7!important;
+  color:#fff!important;
+  border:1px solid #8d35ef!important;
+  box-shadow:none!important;
+}
+.primary-button:hover,.menu-primary:hover{background:#842fe9!important}
+.secondary-button,.payment-option,.close-button,.sheet-close,.retry-button,
+.room-leave-button,.match-actions button,.game-actions-row button{
+  background:#1b1429!important;
+  color:#eee5fb!important;
+  border:1px solid rgba(163,104,255,.28)!important;
+  box-shadow:none!important;
+}
+.choice-group button.active{
+  background:#7426d7!important;
+  color:#fff!important;
+  border-color:#8d35ef!important;
+  box-shadow:none!important;
+}
+.text-button{color:#c39aff}
+.bottom-nav{
+  border-color:rgba(163,104,255,.24);
+  background:rgba(17,12,27,.94);
+  box-shadow:0 8px 24px rgba(0,0,0,.32);
+}
+.bottom-nav button.active{
+  background:#35204f;
+  color:#f4c928;
+}
+.section-title h2,.page-heading h1,.game-page-head h1,.match-heading h1{color:#f3ecfb}
+.table-empty,.settings-block,.room-summary,.room-players,.game-chat,
+.profile-balance,.profile-panel,.profile-identity,.stats-overview,
+.lobby-table-card,.store-card,.history-card{
+  background:#14101e;
+  border-color:rgba(163,104,255,.17);
+}
+.table-empty .empty-mark,.heading-icon{
+  background:#241536;
+  border-color:rgba(163,104,255,.25);
+  color:#c39aff;
+}
+.lobby-table-card .secondary-button{background:#1b1429!important}
+.lobby-stake,.match-stake,.profile-balance strong{color:#f4c928}
+.game-board{
+  background:#171326;
+  border-color:rgba(163,104,255,.25);
+  box-shadow:none;
+}
+.board-status{border-top-color:rgba(163,104,255,.18)}
+.game-player.whose-turn,.match-player.is-attacker{
+  border-color:rgba(244,201,40,.5);
+  background:#211a2d;
+}
+.game-card.selected{
+  border:2px solid #f4c928;
+  box-shadow:none;
+}
+.history-result.win{background:#302044;color:#f4d45b}
+.history-result.loss{background:#39202e;color:#f0a2b3}
+.profile-links{background:#14101e;border-color:rgba(163,104,255,.17)}
+.profile-links button svg:first-child{color:#b98aff}
+.toast{background:#21162f;border-color:rgba(163,104,255,.3)}
+.demo-banner{background:#1b1429;border-color:rgba(163,104,255,.25)}
+.demo-mode .balance-pill{border-color:rgba(244,201,40,.35)}
+/* Keep all surfaces crisp and flat: no new depth, bevels or 3D effects. */
+.primary-button,.secondary-button,.menu-primary,.payment-option,
+.close-button,.sheet-close,.retry-button,.room-leave-button,
+.choice-group button,.match-actions button,.game-actions-row button,
+.store-card,.lobby-table-card,.history-card,.table-empty,
+.settings-block,.profile-panel,.profile-identity,.game-board{
+  box-shadow:none!important;
+  filter:none!important;
+}
