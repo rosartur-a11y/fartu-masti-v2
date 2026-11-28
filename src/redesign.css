@@ -822,3 +822,127 @@ body{
 .settings-block,.profile-panel,.profile-identity,.game-board{
   filter:none!important;
 }
+
+
+/* Approved FARTU MASTI palette: black + brand purple + warm yellow.
+   Keep the interface flat and premium: no electric neon, no 3D assets. */
+:root{
+  --bg:#0b0911;
+  --panel:#15111d;
+  --panel2:#1d1728;
+  --line:rgba(151,104,207,.19);
+  --muted:#a59baa;
+  --accent:#7136a8;
+  --accent2:#f0c928;
+  --blue:#7136a8;
+}
+html,body,#root{background:#0b0911}
+body{
+  background:
+    radial-gradient(ellipse at 78% -18%,rgba(106,55,157,.12),transparent 46%),
+    radial-gradient(ellipse at 8% 52%,rgba(240,201,40,.025),transparent 35%),
+    #0b0911;
+}
+.topbar{
+  background:rgba(11,9,17,.97);
+  border-bottom-color:rgba(151,104,207,.18);
+}
+.eyebrow{color:#c1a0e0}
+.page-heading h1,.section-title h2,.game-page-head h1,.match-heading h1{
+  color:#f5f0f8;
+}
+.free-case-banner{
+  background:
+    radial-gradient(ellipse at 92% 10%,rgba(126,72,177,.18),transparent 52%),
+    linear-gradient(115deg,#241632 0%,#191321 58%,#17121e 100%);
+  border-color:rgba(151,104,207,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+}
+.free-case-banner h2{color:#fff8e9}
+.soon-tag,.store-foot span,.host-label{
+  border-color:rgba(240,201,40,.34);
+  color:#f0d56f;
+  background:rgba(240,201,40,.045);
+}
+.primary-button,.menu-primary,.choice-group button.active{
+  background:linear-gradient(180deg,#8248b8 0%,#673494 100%)!important;
+  border:1px solid rgba(190,148,224,.4)!important;
+  color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 12px rgba(69,35,96,.2)!important;
+}
+.primary-button:hover,.menu-primary:hover{
+  background:linear-gradient(180deg,#9056c5,#7440a2)!important;
+}
+.secondary-button,.payment-option,.close-button,.sheet-close,.retry-button,
+.room-leave-button,.match-actions button,.game-actions-row button{
+  background:linear-gradient(180deg,#211a2b,#191520)!important;
+  border-color:rgba(151,104,207,.2)!important;
+  color:#eee7f5!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+.balance-pill,.balance-menu{
+  background:#191421;
+  border-color:rgba(151,104,207,.23);
+}
+.balance-pill.is-open{border-color:rgba(151,104,207,.55)}
+.balance-value b,.currency-line b,.lobby-stake,.match-stake,
+.profile-balance strong{color:#f0cd45}
+.online-count i{background:#f0c928;box-shadow:0 0 4px rgba(240,201,40,.22)}
+.bottom-nav{
+  background:rgba(17,13,23,.97);
+  border-color:rgba(151,104,207,.2);
+  box-shadow:0 -7px 22px rgba(0,0,0,.2);
+}
+.bottom-nav button.active{
+  background:#2b1d3b;
+  color:#f0cd45;
+}
+.table-empty,.settings-block,.room-summary,.room-players,.game-chat,
+.profile-balance,.profile-panel,.profile-identity,.stats-overview,
+.lobby-table-card,.store-card,.history-card,.profile-links{
+  background:linear-gradient(145deg,#191421 0%,#141119 100%);
+  border-color:rgba(151,104,207,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
+}
+.table-empty .empty-mark,.heading-icon{
+  background:#261a34;
+  border-color:rgba(151,104,207,.25);
+  color:#c8a9e5;
+}
+.lobby-details span{
+  background:#120f17;
+  border-color:rgba(151,104,207,.14);
+}
+.game-board{
+  background:linear-gradient(145deg,#1d1726,#15121b);
+  border-color:rgba(151,104,207,.24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+}
+.board-status{border-top-color:rgba(151,104,207,.16)}
+.game-player.whose-turn,.match-player.is-attacker{
+  border-color:rgba(240,201,40,.48);
+  background:#241e27;
+}
+.game-card.selected{
+  border-color:#f0c928;
+  box-shadow:0 0 0 1px rgba(240,201,40,.16);
+}
+.history-result.win{background:#30251a;color:#f0d56f}
+.profile-links button{border-bottom-color:rgba(151,104,207,.12)}
+.profile-links button svg:first-child{color:#bd94df}
+.toast{
+  background:#21192a;
+  border-color:rgba(151,104,207,.28);
+}
+.demo-banner{
+  background:#191421;
+  border-color:rgba(151,104,207,.18);
+}
+/* Soft material highlights only; deliberately no neon glow or 3D depth. */
+.primary-button,.secondary-button,.menu-primary,.payment-option,
+.close-button,.sheet-close,.retry-button,.room-leave-button,
+.choice-group button,.match-actions button,.game-actions-row button,
+.store-card,.lobby-table-card,.history-card,.table-empty,
+.settings-block,.profile-panel,.profile-identity,.game-board{
+  filter:none!important;
+}
