@@ -615,3 +615,81 @@ body{
   box-shadow:none!important;
   filter:none!important;
 }
+
+
+/* Palette balance: charcoal first, purple only as a restrained action accent. */
+:root{
+  --bg:#090a0d;
+  --panel:#141519;
+  --panel2:#1a1b20;
+  --line:rgba(255,255,255,.09);
+  --muted:#a5a6ad;
+  --accent:#7435b8;
+  --accent2:#e8c34b;
+  --blue:#7435b8;
+}
+html,body,#root{background:#090a0d}
+body{
+  background:
+    radial-gradient(ellipse at 82% -12%,rgba(116,53,184,.045),transparent 43%),
+    #090a0d;
+}
+.topbar{
+  background:rgba(9,10,13,.97);
+  border-bottom-color:rgba(255,255,255,.09);
+}
+.balance-pill,.balance-menu{
+  background:#17181c;
+  border-color:rgba(255,255,255,.12);
+}
+.balance-pill.is-open{border-color:rgba(116,53,184,.55)}
+.free-case-banner{
+  background:#17181c;
+  border-color:rgba(255,255,255,.1);
+}
+.secondary-button,.payment-option,.close-button,.sheet-close,.retry-button,
+.room-leave-button,.match-actions button,.game-actions-row button{
+  background:#1b1c21!important;
+  color:#eeeef1!important;
+  border:1px solid rgba(255,255,255,.11)!important;
+}
+.bottom-nav{
+  border-color:rgba(255,255,255,.12);
+  background:rgba(17,18,22,.97);
+}
+.bottom-nav button.active{
+  background:#242129;
+  color:#e8c34b;
+}
+.table-empty,.settings-block,.room-summary,.room-players,.game-chat,
+.profile-balance,.profile-panel,.profile-identity,.stats-overview,
+.lobby-table-card,.store-card,.history-card,.profile-links{
+  background:#141519;
+  border-color:rgba(255,255,255,.085);
+}
+.table-empty .empty-mark,.heading-icon{
+  background:#202126;
+  border-color:rgba(255,255,255,.1);
+  color:#c7b5dc;
+}
+.game-board{
+  background:#17181d;
+  border-color:rgba(255,255,255,.12);
+}
+.board-status{border-top-color:rgba(255,255,255,.09)}
+.game-player.whose-turn,.match-player.is-attacker{
+  border-color:rgba(232,195,75,.48);
+  background:#202024;
+}
+.history-result.win{background:#29251b;color:#e8c34b}
+.toast{background:#202126;border-color:rgba(255,255,255,.13)}
+.demo-banner{background:#17181c;border-color:rgba(255,255,255,.1)}
+.online-count i{background:#e8c34b;box-shadow:none}
+.text-button{color:#c6a9e8}
+/* No purple glow or purple-tinted surfaces; keep existing flat geometry. */
+.primary-button,.menu-primary,.choice-group button.active{
+  background:#7435b8!important;
+  border-color:#8248c2!important;
+  box-shadow:none!important;
+}
+.primary-button:hover,.menu-primary:hover{background:#8248c2!important}
