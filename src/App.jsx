@@ -130,6 +130,70 @@ function RoomPage({table,user,onBack,onCopy,onLeave,onStart}) {
   </div>;
 }
 
+
+function GameCard({card,selected=false,onClick,compact=false}) {
+  if(!card)return null;
+  const suit={hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'}[card.suit]||'♠';
+  const red=card.suit==='hearts'||card.suit==='diamonds';
+  return <button type="button" className={`game-card ${red?'red':''} ${selected?'selected':''} ${compact?'compact':''}`} onClick={onClick}>
+    <b>{card.rank}</b><span>{suit}</span><small>{suit}</small>
+  </button>;
+}
+function GamePage({table,game,user,onAction}) {
+  const [selected,setSelected]=useState(null);
+  const me=String(user?.telegramId);
+  const isAttacker=String(game.attackerId)===me;
+  const isDefender=String(game.defenderId)===me;
+  const myHand=game.yourHand||[];
+  const selectedCard=myHand.find(card=>card.id===selected);
+  const firstOpen=(game.attack||[]).find(pair=>!pair.defense);
+  const ranks=new Set((game.attack||[]).flatMap(pair=>[pair.attack.rank,...(pair.defense?[pair.defense.rank]:[])]));
+  const defender=game.players.find(p=>String(p.telegramId)===String(game.defenderId));
+  const canAttack=!!selectedCard&&!game.attackClosed&&!isDefender&&
+    ((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(selectedCard.rank)))&&
+    game.attack.length<Math.min(6,defender?.handCount??0);
+  const canDefend=!!selectedCard&&isDefender&&!!firstOpen&&
+    (selectedCard.suit===firstOpen.attack.suit&&selectedCard.power>firstOpen.attack.power||
+      selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit||
+      selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&selectedCard.power>firstOpen.attack.power);
+  const canTransfer=!!selectedCard&&isDefender&&game.mode==='Переводной'&&
+    !game.attack.some(pair=>pair.defense)&&ranks.has(selectedCard.rank);
+  const handleCard=card=>{
+    setSelected(card.id);
+    const validDefend=isDefender&&firstOpen&&(
+      (card.suit===firstOpen.attack.suit&&card.power>firstOpen.attack.power)||
+      (card.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit)||
+      (card.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&card.power>firstOpen.attack.power)
+    );
+    if(validDefend){onAction('defend',card.id);setSelected(null);return;}
+    const validAttack=!game.attackClosed&&!isDefender&&
+      ((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(card.rank)))&&
+      game.attack.length<Math.min(6,defender?.handCount??0);
+    if(validAttack){onAction(game.attack.length?'throw_in':'attack',card.id);setSelected(null);}
+  };
+  const suitName={hearts:'черви',diamonds:'бубны',clubs:'трефы',spades:'пики'}[game.trumpSuit]||'козыри';
+  return <div className="page match-page">
+    <div className="match-heading"><div><span className="eyebrow">ПАРТИЯ В ПРОЦЕССЕ</span><h1>Стол #{String(table.id).slice(0,6).toUpperCase()}</h1></div><div className="match-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div></div>
+    <div className="match-opponents">{game.players.filter(p=>String(p.telegramId)!==me).map(p=><div className={`match-player ${String(p.telegramId)===String(game.attackerId)?'is-attacker':''} ${String(p.telegramId)===String(game.defenderId)?'is-defender':''}`} key={p.telegramId}><span className="match-seat">{p.seat}</span><b>{String(p.telegramId)===String(table.hostTelegramId)?'Создатель':`Игрок ${p.seat}`}</b><small>{p.handCount} карт</small>{String(p.telegramId)===String(game.attackerId)&&<em>Атакует</em>}{String(p.telegramId)===String(game.defenderId)&&<em>Защищается</em>}</div>)}</div>
+    <section className="game-board">
+      <div className="board-topline"><span>РАУНД {game.round}</span><span>{game.drawCount} карт в колоде</span></div>
+      <div className="trump-indicator"><span>КОЗЫРЬ · {suitName}</span><GameCard card={game.trumpCard} compact/></div>
+      <div className="attack-area">
+        {game.attack.length===0?<div className="board-empty"><Spade size={25}/><span>Стол свободен</span><small>{isAttacker?'Твой ход — начни атаку':'Ожидаем первый ход'}</small></div>:game.attack.map((pair,index)=><div className="attack-pair" key={pair.attack.id}><GameCard card={pair.attack} compact/><div className="defense-slot">{pair.defense?<GameCard card={pair.defense} compact/>:<span>—</span>}</div></div>)}
+      </div>
+      <div className="board-status">{game.status==='completed'?(String(game.loserId)===me?'Ты остался с картами — дурак.':'Партия завершена'):isDefender?'Твой ход — отбивайся или бери карты':isAttacker?'Ты атакующий':'Ожидаем ход игроков'}</div>
+    </section>
+    <div className="match-hand-head"><span className="eyebrow">ТВОИ КАРТЫ</span><span>{myHand.length} карт</span></div>
+    <div className="game-hand">{myHand.map((card,index)=><GameCard key={card.id} card={card} selected={selected===card.id} onClick={()=>handleCard(card)} />)}</div>
+    {game.status==='completed'?<div className="game-result"><b>{String(game.loserId)===me?'Ты проиграл эту партию':'Партия завершена'}</b><span>Результат сохранён после завершения матча.</span></div>:<div className="match-actions">
+      {isDefender&&<button className="secondary-button take-button" onClick={()=>onAction('take')}>Взять карты</button>}
+      {canTransfer&&<button className="secondary-button" onClick={()=>{onAction('transfer',selected);setSelected(null);}}>Перевести</button>}
+      {isAttacker&&game.attack.length>0&&!game.attackClosed&&<button className="primary-button" onClick={()=>onAction('finish_attack')}>Завершить атаку</button>}
+      {selectedCard&&!canAttack&&!canDefend&&!canTransfer&&<span className="muted-note">Выбери карту для допустимого хода</span>}
+    </div>}
+  </div>;
+}
+
 function StorePage() {
   const items=[{title:'Бесплатный кейс',price:'Бесплатно',desc:'Каждые 24 часа',kind:'gift'},{title:'Банковские карты',price:'399 ₽',desc:'Коллекция оформления карт',kind:'cards'},{title:'Оформление стола',price:'270 ₽',desc:'Новые игровые поверхности',kind:'table'}];
   return <div className="page"><PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин" icon={ShoppingBag}/><div className="store-grid">{items.map(item=><article className="store-card" key={item.kind}><div className={`store-art ${item.kind}`}>{item.kind==='gift'?<Gift/>:item.kind==='cards'?<span className="card-fan"><i/><i/><i/></span>:<div className="table-preview"/>}</div><div className="store-copy"><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b><span>СКОРО</span></div></div></article>)}</div><p className="muted-note">Кейсы и покупка предметов пока отключены.</p></div>;
@@ -186,21 +250,25 @@ function AuthGate({status,error,onRetry}) {
 
 export default function App() {
   const [authStatus,setAuthStatus]=useState('loading');const [authError,setAuthError]=useState('');const [user,setUser]=useState(null);const [balance,setBalance]=useState(null);
-  const [active,setActive]=useState('games');const [modal,setModal]=useState(false);const [toast,setToast]=useState('');const [saving,setSaving]=useState(false);const [online,setOnline]=useState(null);const [tables,setTables]=useState([]);const [lobbyLoading,setLobbyLoading]=useState(true);const [currentRoom,setCurrentRoom]=useState(null);const [currentGame,setCurrentGame]=useState(null);const [privateJoinOpen,setPrivateJoinOpen]=useState(false);
+  const [active,setActive]=useState('games');const [modal,setModal]=useState(false);const [toast,setToast]=useState('');const [saving,setSaving]=useState(false);const [online,setOnline]=useState(null);const [tables,setTables]=useState([]);const [lobbyLoading,setLobbyLoading]=useState(true);const [currentRoom,setCurrentRoom]=useState(null);const [currentGame,setCurrentGame]=useState(null);const [privateJoinOpen,setPrivateJoinOpen]=useState(false);const [gameState,setGameState]=useState(null);const [gameVersion,setGameVersion]=useState(0);const [gameStarting,setGameStarting]=useState(false);
   const notify=message=>{setToast(message);window.clearTimeout(window.__fmToast);window.__fmToast=window.setTimeout(()=>setToast(''),3000);};
   const loadLobby=async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'lobby',initData:telegramInitData})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить столы');setOnline(Number(d.online??0));setTables(Array.isArray(d.tables)?d.tables:[]);}catch(e){console.error('Lobby refresh:',e); }finally{setLobbyLoading(false);}};
   const loadGame=async(tableId)=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'get_game',initData:telegramInitData,tableId})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить партию');setCurrentGame(d.game);setCurrentRoom(null);return d.game;}catch(e){notify(e.message||'Ошибка загрузки партии');return null;}};
-  const loadRoom=async(tableId)=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'table_details',initData:telegramInitData,tableId})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить комнату');if(d.table.status==='in_progress'){await loadGame(tableId);return null;}setCurrentRoom(d.table);return d.table;}catch(e){notify(e.message||'Ошибка загрузки комнаты');return null;}};
+  const loadGameState=async(tableId)=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'game_state',initData:telegramInitData,tableId})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось обновить партию');setGameVersion(Number(d.version));setGameState(d.game);return d.game;}catch(e){console.error('Game state refresh:',e);return null;}};
+  const loadRoom=async(tableId)=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'table_details',initData:telegramInitData,tableId})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить комнату');if(d.table.status==='in_progress'){await loadGame(tableId);return null;}setCurrentRoom(d.table);if(d.table.status==='in_progress')await loadGameState(tableId);else{setGameState(null);setGameVersion(0);}return d.table;}catch(e){notify(e.message||'Ошибка загрузки комнаты');return null;}};
   const authenticate=async()=>{setAuthStatus('loading');setAuthError('');try{const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();const initData=tg?.initData;telegramInitData=initData||'';if(!initData){setAuthStatus('guest');setAuthError('Не получили подписанные данные Telegram. Открой Mini App кнопкой в боте @Fartumastiibot.');return;}const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'auth',initData})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось подтвердить Telegram-аккаунт.');setUser(data.user);setBalance(data.user.balanceRub??null);setOnline(Number(data.online??0));setAuthStatus('ready');}catch(error){setAuthStatus('guest');setAuthError(error.message||'Ошибка подключения. Попробуй ещё раз.');}};
   useEffect(()=>{authenticate();},[]);
   useEffect(()=>{if(authStatus!=='ready')return;loadLobby();const timer=window.setInterval(loadLobby,12000);return()=>window.clearInterval(timer);},[authStatus]);
+  useEffect(()=>{if(authStatus!=='ready'||!gameState||!currentRoom||active!=='games')return;const timer=window.setInterval(()=>loadGameState(currentRoom.id),1800);return()=>window.clearInterval(timer);},[authStatus,Boolean(gameState),currentRoom?.id,active]);
   useEffect(()=>{if(authStatus!=='ready'||!currentRoom||active!=='games')return;const timer=window.setInterval(()=>loadRoom(currentRoom.id),4000);return()=>window.clearInterval(timer);},[authStatus,currentRoom?.id,active]);
   const saveNickname=async nickname=>{if(!/^[a-zA-Z0-9]{4,8}$/.test(nickname)){notify('Ник должен содержать 4–8 латинских букв или цифр.');return false;}setSaving(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'nickname',initData:telegramInitData,nickname})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось сохранить ник');setUser(d.user);notify('Игровой ник сохранён');return true;}catch(e){notify(e.message);return false;}finally{setSaving(false);}};
   const changeTab=id=>{setActive(id);window.scrollTo({top:0,behavior:'smooth'});};
-  const createTable=async settings=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create_table',initData:telegramInitData,settings})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось создать стол');setModal(false);await loadLobby();await loadRoom(d.tableId);notify('Стол создан. Комната открыта.');}catch(e){notify(e.message||'Ошибка создания стола');}};
-  const joinTable=async table=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join_table',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось войти за стол');await loadRoom(table.id);notify('Ты присоединился к столу.');await loadLobby();}catch(e){notify(e.message||'Ошибка входа за стол');}};
+  const createTable=async settings=>{try{setGameState(null);setGameVersion(0);const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create_table',initData:telegramInitData,settings})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось создать стол');setModal(false);await loadLobby();await loadRoom(d.tableId);notify('Стол создан. Комната открыта.');}catch(e){notify(e.message||'Ошибка создания стола');}};
+  const joinTable=async table=>{try{setGameState(null);setGameVersion(0);const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join_table',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось войти за стол');await loadRoom(table.id);notify('Ты присоединился к столу.');await loadLobby();}catch(e){notify(e.message||'Ошибка входа за стол');}};
   const startGame=async()=>{if(!currentRoom)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'start_game',initData:telegramInitData,tableId:currentRoom.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось начать партию');setCurrentRoom(null);setCurrentGame(d.game);notify('Карты розданы. Партия началась.');}catch(e){notify(e.message||'Ошибка запуска партии');}};
-  const leaveTable=async()=>{if(!currentRoom)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'leave_table',initData:telegramInitData,tableId:currentRoom.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось покинуть стол');setCurrentRoom(null);await loadLobby();notify('Ты покинул стол.');}catch(e){notify(e.message||'Ошибка выхода со стола');}};
+  const startGame=async()=>{if(!currentRoom)return;setGameStarting(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'game_start',initData:telegramInitData,tableId:currentRoom.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось начать партию');setGameVersion(Number(d.version));setGameState(d.game);notify('Карты розданы. Игра началась.');}catch(e){notify(e.message||'Ошибка запуска партии');}finally{setGameStarting(false);}};
+  const gameAction=async(gameAction,cardId)=>{if(!currentRoom)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'game_action',initData:telegramInitData,tableId:currentRoom.id,gameAction,cardId})});const d=await r.json();if(!r.ok){if(d.stale){await loadGameState(currentRoom.id);return;}throw new Error(d.error||'Недопустимый ход');}setGameVersion(Number(d.version));setGameState(d.game);}catch(e){notify(e.message||'Не удалось выполнить ход');}};
+  const leaveTable=async()=>{if(!currentRoom)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'leave_table',initData:telegramInitData,tableId:currentRoom.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось покинуть стол');setCurrentRoom(null);setGameState(null);setGameVersion(0);await loadLobby();notify('Ты покинул стол.');}catch(e){notify(e.message||'Ошибка выхода со стола');}};
   const joinPrivate=async code=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join_private',initData:telegramInitData,code})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось найти приватный стол');setPrivateJoinOpen(false);await loadRoom(d.tableId);await loadLobby();notify('Ты вошёл в приватный стол.');}catch(e){notify(e.message||'Ошибка входа по коду');}};
   const findOpponent=async(mode,deck)=>{const table=tables.find(t=>t.players<t.maxPlayers&&t.mode===mode&&Number(t.deck)===Number(deck));if(!table){notify('Подходящего свободного стола нет. Создай новый стол.');return;}await joinTable(table);};
   const topUp=method=>notify(method?method+' пока не подключён.':'Пополнение и вывод подключим после настройки платёжного провайдера.');
