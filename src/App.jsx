@@ -41,7 +41,6 @@ function Header({ user, balance, online, section, onProfile, onTopUp, onNavigate
       <div className="currency-line"><span>{demo?'Демо-рубли':'Рубли'}</span><b>{balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></div>
       {demo ? <p className="demo-lock-note">Демо-баланс нельзя пополнить или вывести. Войди через Telegram, чтобы использовать свой аккаунт.</p> : <><div className="currency-line"><span>Доллары</span><b>— $</b></div><button className="menu-primary" onClick={()=>{setBalanceOpen(false);onTopUp();}}>Пополнить</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Wallet size={16}/> СБП</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Coins size={16}/> USDT</button></>}
     </div>}
-    <nav className="top-nav" aria-label="Основная навигация">{navItems.map(({id,label})=><button type="button" key={id} onClick={()=>onNavigate(id)} className={section===id?'active':''} aria-current={section===id?'page':undefined}>{label}</button>)}</nav>
   </header>;
 }
 
@@ -68,21 +67,12 @@ function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,tables,loading,demo=fal
       <div className="home-hero-dots" aria-label="Слайд 1 из 1"><i className="active"/><i/><i/></div>
     </section>
 
-    <section className="home-promo-grid" aria-label="Игровые режимы и быстрый старт">
-      <button type="button" className={`home-mode-card home-mode-throw ${mode==='Подкидной'?'selected':''}`} onClick={()=>setMode('Подкидной')} aria-pressed={mode==='Подкидной'}>
-        <span className="home-mode-icon"><Spade size={22}/></span><span className="home-mode-name">Подкидной</span><span className="home-mode-caption">Классические правила</span>
+    <section className="home-quick-card home-quick-card-wide" aria-label="Быстрый старт">
+      <button type="button" className="home-quick-start" onClick={()=>onFind(mode,deck)} disabled={demo}>
+        <span className="home-quick-icon"><Gamepad2 size={22}/></span>
+        <span className="home-quick-copy"><b>Быстрый старт</b></span>
+        <ArrowRight size={21}/>
       </button>
-      <button type="button" className={`home-mode-card home-mode-transfer ${mode==='Переводной'?'selected':''}`} onClick={()=>setMode('Переводной')} aria-pressed={mode==='Переводной'}>
-        <span className="home-mode-icon"><ArrowRight size={22}/></span><span className="home-mode-name">Переводной</span><span className="home-mode-caption">Переводи атаку</span>
-      </button>
-      <div className="home-quick-card">
-        <button type="button" className="home-quick-start" onClick={()=>onFind(mode,deck)} disabled={demo}>
-          <span className="home-quick-icon"><Gamepad2 size={22}/></span>
-          <span className="home-quick-copy"><b>Быстрый старт</b><small>Найти соперника · {mode}</small></span>
-          <ArrowRight size={20}/>
-        </button>
-        <div className="home-deck-options" aria-label="Количество карт">{[24,36,52].map(v=><button type="button" key={v} className={deck===v?'active':''} onClick={()=>setDeck(v)} aria-pressed={deck===v}>{v}</button>)}</div>
-      </div>
     </section>
 
     <div className="home-secondary-actions">
@@ -266,7 +256,7 @@ function StorePage() {
     {title:'Банковские карты',price:'399 ₽',desc:'Коллекция оформления карт',kind:'cards',image:BANK_CASE_IMAGE},
     {title:'Оформление стола',price:'270 ₽',desc:'Новые игровые поверхности',kind:'table',image:TABLE_CASE_IMAGE}
   ];
-  return <div className="page"><PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин" icon={ShoppingBag}/><div className="store-grid">{items.map(item=><article className={`store-card ${item.kind}-case-card`} key={item.kind}><div className={`store-art ${item.kind}`}>{item.image?<img src={item.image} alt={item.title}/>:<div className="free-case-art"><Gift size={34}/><span>FARTU MASTI</span></div>}</div><div className="store-copy"><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b><span>СКОРО</span></div></div></article>)}</div><p className="muted-note">Открытие кейсов и покупка предметов скоро появятся.</p></div>;
+  return <div className="page"><PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин" icon={ShoppingBag}/><div className="store-grid store-list">{items.map(item=><article className={`store-card store-list-card ${item.kind}-case-card`} key={item.kind}><div className={`store-art ${item.kind}`}>{item.image?<img src={item.image} alt={item.title}/>:<div className="free-case-art"><Gift size={34}/><span>FARTU MASTI</span></div>}</div><div className="store-copy"><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b><span>СКОРО</span></div></div></article>)}</div><p className="muted-note">Открытие кейсов и покупка предметов скоро появятся.</p></div>;
 }
 
 function StatsPage({demo=false}) {
