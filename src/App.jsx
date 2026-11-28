@@ -97,7 +97,7 @@ function GameCard({card,selected=false,onClick,compact=false}) {
   const suit={hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'}[card.suit]||'♠';
   const red=card.suit==='hearts'||card.suit==='diamonds';
   return <button type="button" className={`game-card ${red?'red':''} ${selected?'selected':''} ${compact?'compact':''}`} onClick={onClick}>
-    <b>{card.rank}</b><span>{suit}</span><small>{suit}</small>
+    <b>{card.label||card.rank}</b><span>{suit}</span><small>{suit}</small>
   </button>;
 }
 function GamePage({table,game,user,onAction,onExit}) {
