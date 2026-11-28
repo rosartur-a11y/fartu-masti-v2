@@ -1353,8 +1353,44 @@ body :is(h1,h2,h3,h4,h5,h6) {
   font-weight: 900 !important;
 }
 body :is(p,small,.muted-note,.online-count,.lobby-details,.game-version) {
-  font-weight: 750 !important;
+  font-weight: 800 !important;
 }
 body :is(button,input,textarea,select) {
   font-family: inherit;
 }
+
+
+/* Wallet pages — dedicated full-page panels for deposit and withdrawal. */
+.payment-page{padding-bottom:28px}
+.payment-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;color:#d9c7ed;font-size:13px;font-weight:900}
+.payment-hero{
+  position:relative;overflow:hidden;padding:24px 20px;border:1px solid rgba(185,145,225,.3);
+  border-radius:22px;background:linear-gradient(145deg,#30203f 0%,#1d1728 58%,#14111b 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 16px 32px rgba(0,0,0,.32);
+}
+.payment-hero:after{content:"";position:absolute;width:190px;height:190px;right:-85px;top:-95px;border-radius:50%;background:radial-gradient(circle,rgba(166,112,220,.22),transparent 68%);pointer-events:none}
+.payment-hero h1{position:relative;margin:8px 0;font-size:25px;line-height:1.15;font-weight:950;color:#fff}
+.payment-hero>p{position:relative;margin:0;color:#c8b8d5;font-size:12px;line-height:1.5;font-weight:800}
+.payment-balance{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;padding:13px 14px;border:1px solid rgba(226,196,255,.16);border-radius:13px;background:rgba(8,7,12,.32)}
+.payment-balance span{font-size:9px;letter-spacing:1px;color:#c5b3d3;font-weight:900}
+.payment-balance strong{font-size:20px;color:#f2cf58;font-weight:950}
+.payment-methods{display:grid;gap:10px;margin-top:23px}
+.payment-methods>.eyebrow{margin-bottom:2px}
+.payment-method-card{display:flex;align-items:center;gap:12px;min-height:70px;padding:12px 14px;border:1px solid rgba(185,145,225,.22);border-radius:15px;background:linear-gradient(145deg,#211a2d,#17131f);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 18px rgba(0,0,0,.2)}
+.payment-method-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#50356b,#2a1c3b);color:#e5c9ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 10px rgba(0,0,0,.25)}
+.payment-method-card>div{display:grid;gap:4px;flex:1}
+.payment-method-card b{font-size:14px;color:#fff;font-weight:950}
+.payment-method-card small{font-size:10px;color:#b9a9c7;font-weight:800}
+.payment-soon{padding:6px 8px;border:1px solid rgba(240,205,69,.28);border-radius:8px;color:#f0cd45;font-size:8px;letter-spacing:.7px;font-weight:950}
+.payment-notice{margin-top:16px;padding:15px;border:1px solid rgba(240,205,69,.18);border-radius:14px;background:linear-gradient(145deg,#241d29,#18141d)}
+.payment-notice b{font-size:12px;color:#f3d16a;font-weight:950}
+.payment-notice p{margin:6px 0 0;color:#c4b8cb;font-size:11px;line-height:1.5;font-weight:800}
+
+/* Remove the old lightweight private-table prompt from beneath the lobby actions. */
+.private-join-link{display:none!important}
+
+/* Make every rendered text node inherit a genuinely bold weight on every screen. */
+body *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon){
+  font-weight:800!important;
+}
+body h1,body h2,body h3,body h4,body h5,body h6{font-weight:950!important}
