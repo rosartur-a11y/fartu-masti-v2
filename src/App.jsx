@@ -17,6 +17,7 @@ function Brand() {
 
 function Header({ user, balance, online, section, onProfile, onTopUp }) {
   const [balanceOpen, setBalanceOpen] = useState(false);
+  useEffect(()=>setBalanceOpen(false),[section]);
   return <header className="topbar">
     <div className="brand-area"><Brand/><span className="online-count"><i/> {online == null ? "— онлайн" : `${online} онлайн`}</span></div>
     <div className="top-actions">
