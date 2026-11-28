@@ -1,3 +1,4 @@
+import { createGameState, applyGameAction, publicGameState } from "./game-engine.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -113,6 +114,48 @@ Deno.serve(async(req:Request)=>{
       const {data:joined,error:joinError}=await db.rpc("fm_join_table",{p_table:table.id,p_player:telegramId,p_code:inviteCode});
       if(joinError) throw joinError;
       return response({tableId:table.id,join:joined});
+    }
+
+    if(action==="game_start") {
+      const tableId=String(body.tableId||"");
+      const {data:table,error:tableError}=await db.from("game_tables")
+        .select("id,host_telegram_id,game_mode,deck_size,status").eq("id",tableId).single();
+      if(tableError) throw tableError;
+      if(String(table.host_telegram_id)!==String(telegramId)) return response({error:"Начать партию может только создатель стола."},403);
+      const {data:members,error:membersError}=await db.from("game_table_players")
+        .select("seat,telegram_id").eq("table_id",tableId).order("seat");
+      if(membersError) throw membersError;
+      const state=createGameState(table.game_mode,Number(table.deck_size),(members||[]).map((m:any)=>({seat:Number(m.seat),telegramId:String(m.telegram_id)})));
+      const {data:version,error}=await db.rpc("fm_start_game",{p_table:tableId,p_host:telegramId,p_state:state});
+      if(error) throw error;
+      return response({version,game:publicGameState(state,String(telegramId))});
+    }
+
+    if(action==="game_state") {
+      const tableId=String(body.tableId||"");
+      const {data:membership,error:membershipError}=await db.from("game_table_players")
+        .select("table_id").eq("table_id",tableId).eq("telegram_id",telegramId).maybeSingle();
+      if(membershipError) throw membershipError;
+      if(!membership) return response({error:"Ты не состоишь за этим столом."},403);
+      const {data:session,error}=await db.from("game_sessions").select("version,state").eq("table_id",tableId).single();
+      if(error) throw error;
+      return response({version:session.version,game:publicGameState(session.state,String(telegramId))});
+    }
+
+    if(action==="game_action") {
+      const tableId=String(body.tableId||"");
+      const {data:session,error}=await db.from("game_sessions").select("version,state").eq("table_id",tableId).single();
+      if(error) throw error;
+      const nextState=applyGameAction(session.state,String(telegramId),String(body.gameAction||""),body.cardId?String(body.cardId):undefined);
+      const {data:version,error:saveError}=await db.rpc("fm_save_game_state",{
+        p_table:tableId,p_player:telegramId,p_expected_version:Number(session.version),
+        p_state:nextState,p_action:String(body.gameAction||""),p_payload:{cardId:body.cardId||null}
+      });
+      if(saveError) {
+        if(String(saveError.message||"").includes("STALE_GAME_STATE")) return response({error:"Состояние партии обновилось. Обновляю стол.",stale:true},409);
+        throw saveError;
+      }
+      return response({version,game:publicGameState(nextState,String(telegramId))});
     }
 
     if(action==="table_details") {
