@@ -303,16 +303,17 @@ Deno.serve(async(req:Request)=>{
     }
 
     if(action==="stats") {
-      const {data:rows,error}=await db.from("game_results")
-        .select("table_id,result,stake_rub,game_mode,deck_size,players_count,rounds,created_at")
-        .eq("telegram_id",telegramId).order("created_at",{ascending:false}).limit(50);
-      if(error) throw error;
-      const history=rows||[];
-      const wins=history.filter((row:any)=>row.result==="win").length;
-      const losses=history.filter((row:any)=>row.result==="loss").length;
-      const draws=history.filter((row:any)=>row.result==="draw").length;
-      const matches=history.length;
-      return response({stats:{wins,losses,draws,matches,winRate:matches?Math.round(wins/matches*100):0},history});
+      const [winsQuery,lossesQuery,drawsQuery,historyQuery]=await Promise.all([
+        db.from("game_results").select("id",{count:"exact",head:true}).eq("telegram_id",telegramId).eq("result","win"),
+        db.from("game_results").select("id",{count:"exact",head:true}).eq("telegram_id",telegramId).eq("result","loss"),
+        db.from("game_results").select("id",{count:"exact",head:true}).eq("telegram_id",telegramId).eq("result","draw"),
+        db.from("game_results").select("table_id,result,stake_rub,game_mode,deck_size,players_count,rounds,created_at")
+          .eq("telegram_id",telegramId).order("created_at",{ascending:false}).limit(50)
+      ]);
+      if(winsQuery.error)throw winsQuery.error;if(lossesQuery.error)throw lossesQuery.error;if(drawsQuery.error)throw drawsQuery.error;if(historyQuery.error)throw historyQuery.error;
+      const wins=Number(winsQuery.count||0),losses=Number(lossesQuery.count||0),draws=Number(drawsQuery.count||0);
+      const matches=wins+losses+draws;
+      return response({stats:{wins,losses,draws,matches,winRate:matches?Math.round(wins/matches*100):0},history:historyQuery.data||[]});
     }
 
     if(action==="chat_history"||action==="chat_send") {
