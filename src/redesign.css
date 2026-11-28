@@ -1394,3 +1394,35 @@ body *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(poly
   font-weight:800!important;
 }
 body h1,body h2,body h3,body h4,body h5,body h6{font-weight:950!important}
+
+
+/* Final typography + clean action buttons: medium-bold lettering, no protruding base. */
+.app-shell, .app-shell *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon) {
+  font-weight:700!important;
+}
+.app-shell :is(h1,h2,h3,h4,h5,h6,.brand,.lobby-stake,.match-stake,.profile-balance strong) {
+  font-weight:800!important;
+}
+.game-actions button,
+.bottom-nav button,
+.menu-primary,
+.profile-balance button,
+.payment-back {
+  font-weight:700!important;
+}
+.game-actions button,
+.menu-primary {
+  box-shadow:none!important;
+  transform:none!important;
+  filter:none!important;
+}
+.game-actions button::before,
+.game-actions button::after,
+.menu-primary::before,
+.menu-primary::after {
+  content:none!important;
+  display:none!important;
+}
+.bottom-nav button span {
+  font-weight:700!important;
+}
