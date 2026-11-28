@@ -131,9 +131,11 @@ export function createGameState(
     throw new Error("Неверное количество игроков или размер колоды.");
   }
   const ranks = deckSize === 24 ? RANKS_24 : deckSize === 36 ? RANKS_36 : RANKS_52;
-  const deck = shuffle(SUITS.flatMap((suit) => ranks.map((rank) => ({
+  const shuffledDeck = shuffle(SUITS.flatMap((suit) => ranks.map((rank) => ({
     id: `${suit}-${rank}`, suit, rank, power: POWER[rank],
   }))));
+  const trumpCard = shuffledDeck[shuffledDeck.length - 1];
+  const deck = [...shuffledDeck];
   const players: GamePlayer[] = [...members].sort((a, b) => a.seat - b.seat)
     .map((member) => ({ telegramId: String(member.telegramId), seat: member.seat, hand: [] }));
   for (let cardIndex = 0; cardIndex < 6; cardIndex++) {
@@ -142,7 +144,6 @@ export function createGameState(
       if (card) player.hand.push(card);
     }
   }
-  const trumpCard = deck[deck.length - 1];
   if (!trumpCard) throw new Error("Не удалось определить козырь.");
   const trumpHolders = players
     .map((player) => ({ player, lowest: player.hand.filter((card) => card.suit === trumpCard.suit).sort((a,b)=>a.power-b.power)[0] }))
