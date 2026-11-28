@@ -108,3 +108,24 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
   .splash-screen .splash-core{animation-duration:4.8s!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
   .splash-screen .splash-core:before{animation-duration:4.8s!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
 }
+
+
+/* Simple FARTU MASTI loading screen: original square artwork, grayscale pulse only. */
+.splash-screen{
+  position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
+  overflow:hidden;background:#000;isolation:isolate;
+}
+.splash-screen .splash-emblem{
+  display:block;width:min(88vw,480px);height:auto;max-height:88svh;
+  aspect-ratio:1;object-fit:contain;opacity:1;transform:none;
+  filter:grayscale(1) brightness(.22);
+  animation:fmLetterLoading 1.45s ease-in-out infinite;
+  will-change:filter;
+}
+@keyframes fmLetterLoading{
+  0%,100%{filter:grayscale(1) brightness(.22)}
+  50%{filter:grayscale(1) brightness(.72)}
+}
+@media(prefers-reduced-motion:reduce){
+  .splash-screen .splash-emblem{animation:fmLetterLoading 1.45s ease-in-out infinite!important}
+}
