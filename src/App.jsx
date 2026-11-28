@@ -112,7 +112,7 @@ function GamePage({table,game,user,onAction,onExit}) {
   const defender=game.players.find(p=>String(p.telegramId)===String(game.defenderId));
   const canAttack=!!selectedCard&&!game.attackClosed&&!isDefender&&
     ((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(selectedCard.rank)))&&
-    game.attack.length<Math.min(6,defender?.handCount??0);
+    game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
   const canDefend=!!selectedCard&&isDefender&&!!firstOpen&&
     (selectedCard.suit===firstOpen.attack.suit&&selectedCard.power>firstOpen.attack.power||
       selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit||
