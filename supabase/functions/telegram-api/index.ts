@@ -302,6 +302,19 @@ Deno.serve(async(req:Request)=>{
       return response({signals:(data||[]).map((signal:any)=>({...signal,id:String(signal.id),fromTelegramId:String(signal.from_telegram_id),type:signal.signal_type}))});
     }
 
+    if(action==="stats") {
+      const {data:rows,error}=await db.from("game_results")
+        .select("table_id,result,stake_rub,game_mode,deck_size,players_count,rounds,created_at")
+        .eq("telegram_id",telegramId).order("created_at",{ascending:false}).limit(50);
+      if(error) throw error;
+      const history=rows||[];
+      const wins=history.filter((row:any)=>row.result==="win").length;
+      const losses=history.filter((row:any)=>row.result==="loss").length;
+      const draws=history.filter((row:any)=>row.result==="draw").length;
+      const matches=history.length;
+      return response({stats:{wins,losses,draws,matches,winRate:matches?Math.round(wins/matches*100):0},history});
+    }
+
     if(action==="chat_history"||action==="chat_send") {
       const tableId=String(body.tableId||"");
       const {data:membership,error:membershipError}=await db.from("game_table_players")
