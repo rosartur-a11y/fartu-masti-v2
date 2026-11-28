@@ -323,6 +323,7 @@ Deno.serve(async(req:Request)=>{
         .eq("table_id",tableId).order("id",{ascending:false}).limit(50);
       if(error) throw error;
       const ids=[...new Set((data||[]).map((row:any)=>String(row.telegram_id)))];
+      if(ids.length===0) return response({messages:[]});
       const {data:players,error:playersError}=await db.from("players").select("telegram_id,nickname,first_name").in("telegram_id",ids);
       if(playersError) throw playersError;
       const names=new Map((players||[]).map((player:any)=>[String(player.telegram_id),player.nickname||player.first_name||"Игрок"]));
