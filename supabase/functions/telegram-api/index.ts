@@ -269,6 +269,39 @@ Deno.serve(async(req:Request)=>{
       return response({game:publicDurakState(nextState,String(telegramId),Number(version??nextVersion)),version:Number(version??nextVersion)});
     }
 
+    if(action==="voice_send"||action==="voice_poll") {
+      const tableId=String(body.tableId||"");
+      const {data:membership,error:membershipError}=await db.from("game_table_players")
+        .select("table_id").eq("table_id",tableId).eq("telegram_id",telegramId).maybeSingle();
+      if(membershipError) throw membershipError;
+      if(!membership) return response({error:"Ты не состоишь за этим столом."},403);
+      if(action==="voice_send") {
+        const toTelegramId=String(body.toTelegramId||"");
+        const signalType=String(body.signalType||"");
+        const payload=body.payload||{};
+        if(!/^[0-9]{1,20}$/.test(toTelegramId)||toTelegramId===String(telegramId)) return response({error:"Некорректный получатель голосового сигнала."},400);
+        if(!["offer","answer","candidate"].includes(signalType)) return response({error:"Неизвестный тип голосового сигнала."},400);
+        if(JSON.stringify(payload).length>12000) return response({error:"Голосовой сигнал слишком большой."},413);
+        const {data:recipient,error:recipientError}=await db.from("game_table_players")
+          .select("table_id").eq("table_id",tableId).eq("telegram_id",toTelegramId).maybeSingle();
+        if(recipientError) throw recipientError;
+        if(!recipient) return response({error:"Получатель не находится за этим столом."},404);
+        const {data,error}=await db.from("game_voice_signals")
+          .insert({table_id:tableId,from_telegram_id:telegramId,to_telegram_id:toTelegramId,signal_type:signalType,payload})
+          .select("id").single();
+        if(error) throw error;
+        return response({signalId:String(data.id)});
+      }
+      const since=Math.max(0,Number(body.since||0));
+      const cutoff=new Date(Date.now()-120000).toISOString();
+      const {data,error}=await db.from("game_voice_signals")
+        .select("id,from_telegram_id,signal_type,payload,created_at")
+        .eq("table_id",tableId).eq("to_telegram_id",telegramId)
+        .gt("id",since).gt("created_at",cutoff).order("id",{ascending:true}).limit(100);
+      if(error) throw error;
+      return response({signals:(data||[]).map((signal:any)=>({...signal,id:String(signal.id),fromTelegramId:String(signal.from_telegram_id),type:signal.signal_type}))});
+    }
+
     if(action==="chat_history"||action==="chat_send") {
       const tableId=String(body.tableId||"");
       const {data:membership,error:membershipError}=await db.from("game_table_players")
