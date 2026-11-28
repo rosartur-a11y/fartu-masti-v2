@@ -22,15 +22,21 @@ function Header({ user, balance, online, section, onProfile, onTopUp, onNavigate
   const [balanceOpen, setBalanceOpen] = useState(false);
   useEffect(()=>setBalanceOpen(false),[section]);
   return <header className="topbar">
-    <div className="brand-area"><Brand/><span className="online-count"><i/> {online == null ? "— онлайн" : `${online} онлайн`}</span></div>
-    <div className="top-actions">
-      <button className={`balance-pill ${balanceOpen ? 'is-open' : ''}`} onClick={()=>setBalanceOpen(v=>!v)} aria-expanded={balanceOpen}>
-        <span className="balance-value"><small>{demo?'DEMO · БАЛАНС':'Баланс'}</small><b>{balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></span><ArrowDown size={14}/>
-      </button>
-      <button className="avatar-button" onClick={onProfile} aria-label="Открыть профиль">
-        {user?.photoUrl ? <img src={user.photoUrl} alt=""/> : <span>{(user?.nickname || user?.firstName || 'FM').slice(0,1).toUpperCase()}</span>}
-      </button>
+    <div className="header-main-row">
+      <div className="brand-area"><Brand/><span className="online-count"><i/> {online == null ? "— онлайн" : `${online} онлайн`}</span></div>
+      <div className="top-actions">
+        <button className={`balance-pill ${balanceOpen ? 'is-open' : ''}`} onClick={()=>setBalanceOpen(v=>!v)} aria-expanded={balanceOpen}>
+          <span className="balance-value"><small>{demo?'DEMO · БАЛАНС':'Баланс'}</small><b>{balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></span><ArrowDown size={14}/>
+        </button>
+        <button className="avatar-button" onClick={onProfile} aria-label="Открыть профиль">
+          {user?.photoUrl ? <img src={user.photoUrl} alt=""/> : <span>{(user?.nickname || user?.firstName || 'FM').slice(0,1).toUpperCase()}</span>}
+        </button>
+      </div>
     </div>
+    {demo&&<div className="header-auth-actions">
+      <a className="header-login" href="https://t.me/Fartumastiibot"><LogIn size={15}/> Войти</a>
+      <a className="header-register" href="https://t.me/Fartumastiibot"><UserRound size={15}/> Регистрация</a>
+    </div>}
     {balanceOpen && <div className="balance-menu">
       <div className="currency-line"><span>{demo?'Демо-рубли':'Рубли'}</span><b>{balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></div>
       {demo ? <p className="demo-lock-note">Демо-баланс нельзя пополнить или вывести. Войди через Telegram, чтобы использовать свой аккаунт.</p> : <><div className="currency-line"><span>Доллары</span><b>— $</b></div><button className="menu-primary" onClick={()=>{setBalanceOpen(false);onTopUp();}}>Пополнить</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Wallet size={16}/> СБП</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Coins size={16}/> USDT</button></>}
@@ -59,38 +65,37 @@ function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,tables,loading,demo=fal
       </div>
       <div className="home-hero-art" aria-hidden="true"><img src="/assets/free-case-art.svg" alt=""/></div>
       <div className="home-hero-label">PLAY<br/>SMART</div>
+      <div className="home-hero-dots" aria-label="Слайд 1 из 1"><i className="active"/><i/><i/></div>
     </section>
 
-    <section className="home-mode-section">
-      <div className="home-section-head"><div><span className="home-overline">ВЫБЕРИ СВОЮ ИГРУ</span><h2>Режим партии</h2></div><span className="home-section-count">01 / 02</span></div>
-      <div className="home-mode-grid">
-        <button type="button" className={`home-mode-card home-mode-throw ${mode==='Подкидной'?'selected':''}`} onClick={()=>setMode('Подкидной')} aria-pressed={mode==='Подкидной'}>
-          <span className="home-mode-icon"><Spade size={22}/></span><span className="home-mode-name">Подкидной</span><span className="home-mode-caption">Классические правила</span><span className="home-mode-check">{mode==='Подкидной'?'ВЫБРАНО':'ВЫБРАТЬ'}</span>
+    <section className="home-promo-grid" aria-label="Игровые режимы и быстрый старт">
+      <button type="button" className={`home-mode-card home-mode-throw ${mode==='Подкидной'?'selected':''}`} onClick={()=>setMode('Подкидной')} aria-pressed={mode==='Подкидной'}>
+        <span className="home-mode-icon"><Spade size={22}/></span><span className="home-mode-name">Подкидной</span><span className="home-mode-caption">Классические правила</span>
+      </button>
+      <button type="button" className={`home-mode-card home-mode-transfer ${mode==='Переводной'?'selected':''}`} onClick={()=>setMode('Переводной')} aria-pressed={mode==='Переводной'}>
+        <span className="home-mode-icon"><ArrowRight size={22}/></span><span className="home-mode-name">Переводной</span><span className="home-mode-caption">Переводи атаку</span>
+      </button>
+      <div className="home-quick-card">
+        <button type="button" className="home-quick-start" onClick={()=>onFind(mode,deck)} disabled={demo}>
+          <span className="home-quick-icon"><Gamepad2 size={22}/></span>
+          <span className="home-quick-copy"><b>Быстрый старт</b><small>Найти соперника · {mode}</small></span>
+          <ArrowRight size={20}/>
         </button>
-        <button type="button" className={`home-mode-card home-mode-transfer ${mode==='Переводной'?'selected':''}`} onClick={()=>setMode('Переводной')} aria-pressed={mode==='Переводной'}>
-          <span className="home-mode-icon"><ArrowRight size={22}/></span><span className="home-mode-name">Переводной</span><span className="home-mode-caption">Переводи атаку сопернику</span><span className="home-mode-check">{mode==='Переводной'?'ВЫБРАНО':'ВЫБРАТЬ'}</span>
-        </button>
+        <div className="home-deck-options" aria-label="Количество карт">{[24,36,52].map(v=><button type="button" key={v} className={deck===v?'active':''} onClick={()=>setDeck(v)} aria-pressed={deck===v}>{v}</button>)}</div>
       </div>
     </section>
 
-    <section className="home-quick-panel">
-      <div className="home-quick-heading"><div><span className="home-overline">БЫСТРЫЙ СТАРТ</span><h2>Начни партию</h2></div><span className="home-quick-mark"><Spade size={18}/></span></div>
-      <div className="home-deck-select"><span>Колода</span><div className="home-deck-options">{[24,36,52].map(v=><button type="button" key={v} className={deck===v?'active':''} onClick={()=>setDeck(v)} aria-pressed={deck===v}>{v}</button>)}</div><span className="home-deck-unit">карт</span></div>
-      <div className="game-actions home-actions">
-        <button className="primary-button" disabled={demo} onClick={()=>onCreate(mode,deck)}><Plus size={18}/> Создать стол</button>
-        <button className="secondary-button" disabled={demo} onClick={()=>onFind(mode,deck)}><Users size={18}/> Быстрый поиск</button>
-      </div>
-      <button type="button" className="home-private-link" onClick={onJoinPrivate}>Есть код приватного стола? <b>Войти по коду <ArrowRight size={14}/></b></button>
-      {demo&&<p className="home-demo-note">Демо-режим: для игры войди через Telegram</p>}
-    </section>
+    <div className="home-secondary-actions">
+      <button type="button" className="home-create-link" onClick={()=>onCreate(mode,deck)} disabled={demo}><Plus size={15}/> Создать стол</button>
+      <button type="button" className="home-private-link" onClick={onJoinPrivate}>Войти по коду <ArrowRight size={14}/></button>
+    </div>
 
     <section className="home-lobby-section">
-      <div className="home-section-head"><div><span className="home-overline">ИГРАЙ С ДРУГИМИ</span><h2>Открытые столы</h2></div><button className="home-see-all" onClick={()=>setShowAll(v=>!v)}>{showAll?'Свернуть':'Все столы'} <ArrowRight size={15}/></button></div>
+      <div className="home-section-head"><div><span className="home-overline">ИГРАЙ С ДРУГИМИ</span><h2>Открытые столы</h2></div><button className="home-see-all" onClick={()=>setShowAll(v=>!v)}>{showAll?'Свернуть':'Все'} <ArrowRight size={15}/></button></div>
       {loading?<div className="table-empty"><LoaderCircle className="spinner"/><b>Загружаем столы</b></div>:visibleTables.length===0?<div className="table-empty"><div className="empty-mark"><Spade size={22}/></div><b>Пока нет открытых столов</b><p>Создай свой стол или попробуй быстрый поиск соперника.</p></div>:<div className="tables-carousel">{visibleTables.map(table=><article className="lobby-table-card" key={table.id}><div className="lobby-card-top"><span>СТОЛ #{String(table.id).slice(0,6).toUpperCase()}</span><span className="table-open-dot">ОТКРЫТ</span></div><div className="lobby-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div><div className="lobby-details"><span><Users size={13}/> {table.players}/{table.maxPlayers}</span><span>{table.deck} карт</span><span>{table.mode}</span></div><button className="secondary-button" disabled={demo||table.players>=table.maxPlayers} onClick={()=>onJoin(table)}>{demo?'Только просмотр':'Войти за стол'}</button></article>)}</div>}
     </section>
   </div>;
 }
-
 function RoomPage({table,user,onBack,onCopy,onLeave,onStart}) {
   if(!table) return null;
   const isHost=String(table.hostTelegramId)===String(user?.telegramId);
