@@ -118,7 +118,7 @@ function PrivateJoinModal({onClose,onJoin}) {
   return <div className="modal-backdrop" onClick={onClose}><div className="modal-card" onClick={e=>e.stopPropagation()}>
     <div className="modal-head"><div><span className="eyebrow">ПРИВАТНАЯ ИГРА</span><h2>Войти по коду</h2></div><button className="close-button" onClick={onClose}><X/></button></div>
     <p className="muted-note">Попроси у создателя стола четырёхзначный код.</p>
-    <input className="modal-input private-code-input" inputMode="numeric" maxLength={4} placeholder="0000" value={code} onChange={e=>setCode(e.target.value.replace(/\\D/g,'').slice(0,4))}/>
+    <input className="modal-input private-code-input" inputMode="numeric" maxLength={4} placeholder="0000" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,4))}/>
     <button className="primary-button full" disabled={code.length!==4||busy} onClick={async()=>{setBusy(true);await onJoin(code);setBusy(false);}}>{busy?'Подключаем…':'Войти за стол'}</button>
   </div></div>;
 }
