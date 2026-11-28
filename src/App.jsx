@@ -11,12 +11,11 @@ const navItems = [
   { id: 'profile', label: 'Профиль', icon: UserRound },
 ];
 
-const BRAND_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/84d0fd24-f4cb-4807-bff0-74575a62e193.jpg';
 const BANK_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/d7de464f-98ee-4d61-b9ad-c4eb7f2b3bc6.jpg';
 const TABLE_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/e84ec635-0db3-43a4-9a36-e4f85e8a4b4b.jpg';
 
 function Brand() {
-  return <div className="brand" aria-label="FARTU MASTI"><img src={BRAND_IMAGE} alt="FARTU MASTI"/></div>;
+  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.webp" alt="FARTU MASTI"/></div>;
 }
 
 function Header({ user, balance, online, section, onProfile, onTopUp }) {
@@ -299,7 +298,7 @@ function CreateTableModal({onClose,onCreate,balance}) {
 }
 
 function AuthGate({status,error,onRetry}) {
-  if(status==='loading') return <div className="splash-screen"><img src="/assets/fartu-masti-emblem.webp" alt="FARTU MASTI"/></div>;
+  if(status==='loading') return <div className="splash-screen"><img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/84d0fd24-f4cb-4807-bff0-74575a62e193.jpg" alt="FARTU MASTI"/></div>;
   return <div className="auth-gate"><div className="auth-brand"><Brand/></div><h1>Открой FARTU MASTI в Telegram</h1><p>{error||'Открой Mini App кнопкой в боте @Fartumastiibot.'}</p><a className="primary-button auth-link" href="https://t.me/Fartumastiibot">Открыть Telegram <LogIn size={17}/></a><button className="retry-button" onClick={onRetry}>Проверить ещё раз</button></div>;
 }
 
@@ -324,7 +323,7 @@ export default function App() {
   const leaveTable=async()=>{if(!currentRoom)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'leave_table',initData:telegramInitData,tableId:currentRoom.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось покинуть стол');setCurrentRoom(null);setGameState(null);setGameVersion(0);await loadLobby();notify('Ты покинул стол.');}catch(e){notify(e.message||'Ошибка выхода со стола');}};
   const joinPrivate=async code=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join_private',initData:telegramInitData,code})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось найти приватный стол');setPrivateJoinOpen(false);await loadRoom(d.tableId);await loadLobby();notify('Ты вошёл в приватный стол.');}catch(e){notify(e.message||'Ошибка входа по коду');}};
   const findOpponent=async(mode,deck)=>{const table=tables.find(t=>t.players<t.maxPlayers&&t.mode===mode&&Number(t.deck)===Number(deck));if(!table){notify('Подходящего свободного стола нет. Создай новый стол.');return;}await joinTable(table);};
-  const topUp=method=>notify(method?method+' пока не подключён.':'Пополнение и вывод подключим после настройки платёжного провайдера.');
+  const topUp=()=>notify('СКОРО');
   if(authStatus!=='ready')return <AuthGate status={authStatus} error={authError} onRetry={authenticate}/>;
   return <div className="app-shell"><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp}/><main>
     {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} notify={notify} onExit={()=>{setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)} onCopy={value=>{navigator.clipboard?.writeText(value).then(()=>notify('Код скопирован')).catch(()=>notify('Не удалось скопировать код'));}}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} tables={tables} loading={lobbyLoading}/>)}
