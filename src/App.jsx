@@ -5,10 +5,10 @@ const API_URL = 'https://irhaiqclqemogghhylrf.supabase.co/functions/v1/telegram-
 let telegramInitData = '';
 
 const navItems = [
-  { id: 'games', label: 'Игра', icon: Gamepad2 },
-  { id: 'cases', label: 'Магазин', icon: ShoppingBag },
-  { id: 'earnings', label: 'Статистика', icon: BarChart3 },
-  { id: 'profile', label: 'Профиль', icon: UserRound },
+  { id: 'games', label: 'Игра' },
+  { id: 'cases', label: 'Магазин' },
+  { id: 'earnings', label: 'Статистика' },
+  { id: 'profile', label: 'Профиль' },
 ];
 
 const BANK_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/d7de464f-98ee-4d61-b9ad-c4eb7f2b3bc6.jpg';
@@ -328,7 +328,7 @@ export default function App() {
   return <div className="app-shell"><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp}/><main>
     {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} notify={notify} onExit={()=>{setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)} onCopy={value=>{navigator.clipboard?.writeText(value).then(()=>notify('Код скопирован')).catch(()=>notify('Не удалось скопировать код'));}}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} tables={tables} loading={lobbyLoading}/>)}
     {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage/>}{active==='profile'&&<ProfilePage user={user} balance={balance} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp}/>}
-  </main><footer className="bottom-nav">{navItems.map(({id,label,icon:Icon})=><button key={id} onClick={()=>changeTab(id)} className={active===id?'active':''}><Icon size={18} strokeWidth={1.8}/><span>{label}</span></button>)}</footer></div>
+  </main><footer className="bottom-nav">{navItems.map(({id,label})=><button key={id} onClick={()=>changeTab(id)} className={active===id?'active':''}><span>{label}</span></button>)}</footer></div>
     {modal&&<CreateTableModal onClose={()=>setModal(false)} onCreate={createTable} balance={balance}/>} 
     {privateJoinOpen&&<PrivateJoinModal onClose={()=>setPrivateJoinOpen(false)} onJoin={joinPrivate}/>}
     {toast&&<div className="toast"><ShieldCheck size={16}/>{toast}</div>}
