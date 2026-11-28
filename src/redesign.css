@@ -14,3 +14,28 @@
 .lobby-details span{display:inline-flex;align-items:center;gap:4px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:#101a27}
 .lobby-table-card .secondary-button{width:100%;min-height:36px}
 .lobby-table-card .secondary-button:disabled{opacity:.35}
+
+.room-back{margin:0 0 15px}
+.room-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px;padding:15px;border:1px solid var(--line);border-radius:15px;background:#141f2d}
+.room-summary>div{display:flex;flex-direction:column;gap:6px;padding:4px}
+.room-summary strong{font-size:20px;letter-spacing:-.4px}
+.room-summary b{font-size:12px}
+.private-code-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:14px;border:1px solid #7184a533;border-radius:13px;background:#172438}
+.private-code-card strong{display:block;margin-top:5px;font-size:22px;letter-spacing:4px}
+.private-code-card button{min-height:36px;font-size:9px}
+.room-live{display:inline-flex;align-items:center;gap:6px;color:#90b6a4;font-size:9px}
+.room-live i{width:6px;height:6px;border-radius:50%;background:#83b39a;box-shadow:0 0 8px #83b39a80}
+.room-players{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#141f2d}
+.room-player{display:flex;align-items:center;gap:11px;padding:12px;border-bottom:1px solid var(--line)}
+.room-player:last-child{border-bottom:0}
+.room-player-avatar{width:38px;height:38px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:11px;background:#26364b;color:#b9c6da;font-size:14px;font-weight:700}
+.room-player-avatar img{width:100%;height:100%;object-fit:cover}
+.room-player>div:nth-child(2){display:flex;flex-direction:column;gap:3px}
+.room-player b{font-size:11px}
+.room-player small{color:#8796ab;font-size:9px}
+.host-label{margin-left:auto;padding:5px 7px;border:1px solid #7d8ba755;border-radius:6px;color:#aab8d0;font-size:8px;font-weight:800;letter-spacing:.7px}
+.room-empty{opacity:.55}
+.room-waiting{display:flex;align-items:flex-start;gap:12px;margin-top:16px;padding:15px;border:1px solid var(--line);border-radius:13px;background:#172334;color:#aebbd0}
+.room-waiting .spinner{flex-shrink:0;margin:1px 0 0}
+.room-waiting b{font-size:11px;color:#e5ebf5}
+.room-waiting p{margin:5px 0 0;color:#91a0b5;font-size:10px;line-height:1.5}
