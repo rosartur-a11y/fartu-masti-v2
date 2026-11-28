@@ -129,7 +129,7 @@ function GamePage({table,game,user,onAction,onExit}) {
     if(validDefend){onAction('defend',card.id);setSelected(null);return;}
     const validAttack=!game.attackClosed&&!isDefender&&
       ((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(card.rank)))&&
-      game.attack.length<Math.min(6,defender?.handCount??0);
+      game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
     if(validAttack){onAction(game.attack.length?'throw_in':'attack',card.id);setSelected(null);}
   };
   const suitName={hearts:'черви',diamonds:'бубны',clubs:'трефы',spades:'пики'}[game.trumpSuit]||'козыри';
