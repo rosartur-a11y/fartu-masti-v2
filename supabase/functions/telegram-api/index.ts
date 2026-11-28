@@ -97,6 +97,25 @@ Deno.serve(async(req:Request)=>{
       return response({online,tables});
     }
 
+    if(action==="table_details") {
+      const tableId=String(body.tableId||"");
+      const {data:membership,error:membershipError}=await db.from("game_table_players")
+        .select("table_id").eq("table_id",tableId).eq("telegram_id",telegramId).maybeSingle();
+      if(membershipError) throw membershipError;
+      if(!membership) return response({error:"Ты не состоишь за этим столом."},403);
+      const {data:table,error:tableError}=await db.from("game_tables")
+        .select("id,host_telegram_id,stake_rub,game_mode,deck_size,max_players,is_private,status,created_at")
+        .eq("id",tableId).single();
+      if(tableError) throw tableError;
+      const {data:members,error:membersError}=await db.from("game_table_players")
+        .select("seat,telegram_id,players(telegram_id,nickname,first_name,photo_url)")
+        .eq("table_id",tableId).order("seat");
+      if(membersError) throw membersError;
+      return response({table:{id:table.id,hostTelegramId:String(table.host_telegram_id),stakeRub:Number(table.stake_rub),
+        mode:table.game_mode,deck:table.deck_size,maxPlayers:table.max_players,isPrivate:table.is_private,status:table.status,
+        players:(members||[]).map((m:any)=>({seat:m.seat,telegramId:String(m.telegram_id),nickname:m.players?.nickname||m.players?.first_name||"Игрок",photoUrl:m.players?.photo_url||null}))}});
+    }
+
     if(action==="create_table") {
       const settings=body.settings||{};
       const stake=Number(settings.stake), deck=Number(settings.deck), players=Number(settings.players);
