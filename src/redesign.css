@@ -434,3 +434,40 @@ body{zoom:1.06}
   .topbar .brand-area .brand{transform:translateY(4px);}
   .topbar .top-actions .balance-pill{min-width:108px;padding-left:10px;padding-right:10px;}
 }
+
+
+/* Correct header sizing: preserve the approved emblem size; widen only the opened balance panel. */
+.topbar .brand-area .brand{
+  flex:0 0 104px!important;
+  width:104px!important;
+  height:68px!important;
+  transform:translateY(4px);
+}
+.topbar .brand-area .brand img{
+  width:100%!important;
+  height:100%!important;
+}
+.topbar .top-actions .balance-pill{
+  min-width:0!important;
+  padding-left:11px!important;
+  padding-right:11px!important;
+}
+.topbar .balance-menu{
+  width:250px!important;
+}
+@media(max-width:390px){
+  .topbar .brand-area .brand{
+    flex:0 0 88px!important;
+    width:88px!important;
+    height:60px!important;
+    transform:translateY(4px);
+  }
+  .topbar .top-actions .balance-pill{
+    min-width:0!important;
+    padding-left:8px!important;
+    padding-right:8px!important;
+  }
+  .topbar .balance-menu{
+    width:min(250px,calc(100vw - 28px))!important;
+  }
+}
