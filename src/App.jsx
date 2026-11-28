@@ -135,7 +135,7 @@ function GamePage({table,game,user,onAction,onExit}) {
   const suitName={hearts:'черви',diamonds:'бубны',clubs:'трефы',spades:'пики'}[game.trumpSuit]||'козыри';
   return <div className="page match-page">
     <div className="match-heading"><div><span className="eyebrow">ПАРТИЯ В ПРОЦЕССЕ</span><h1>Стол #{String(table.id).slice(0,6).toUpperCase()}</h1></div><div className="match-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div></div>
-    <div className="match-opponents">{game.players.filter(p=>String(p.telegramId)!==me).map(p=><div className={`match-player ${String(p.telegramId)===String(game.attackerId)?'is-attacker':''} ${String(p.telegramId)===String(game.defenderId)?'is-defender':''}`} key={p.telegramId}><span className="match-seat">{p.seat}</span><b>{String(p.telegramId)===String(table.hostTelegramId)?'Создатель':`Игрок ${p.seat}`}</b><small>{p.handCount} карт</small>{String(p.telegramId)===String(game.attackerId)&&<em>Атакует</em>}{String(p.telegramId)===String(game.defenderId)&&<em>Защищается</em>}</div>)}</div>
+    <div className="match-opponents">{game.players.filter(p=>String(p.telegramId)!==me).map(p=><div className={`match-player ${String(p.telegramId)===String(game.attackerId)?'is-attacker':''} ${String(p.telegramId)===String(game.defenderId)?'is-defender':''}`} key={p.telegramId}><span className="match-seat">{p.seat}</span><b>{p.nickname|| (String(p.telegramId)===String(table.hostTelegramId)?'Создатель':`Игрок ${p.seat}`)}</b><small>{p.handCount} карт</small>{String(p.telegramId)===String(game.attackerId)&&<em>Атакует</em>}{String(p.telegramId)===String(game.defenderId)&&<em>Защищается</em>}</div>)}</div>
     <section className="game-board">
       <div className="board-topline"><span>РАУНД {game.round}</span><span>{game.drawCount} карт в колоде</span></div>
       <div className="trump-indicator"><span>КОЗЫРЬ · {suitName}</span><GameCard card={game.trumpCard} compact/></div>
@@ -149,7 +149,7 @@ function GamePage({table,game,user,onAction,onExit}) {
     {game.status==='completed'?<div className="game-result"><b>{String(game.loserId)===me?'Ты проиграл эту партию':'Партия завершена'}</b><span>Результат сохранён после завершения матча.</span><button className="secondary-button" onClick={onExit}>Вернуться в лобби</button></div>:<div className="match-actions">
       {isDefender&&game.attack.length>0&&<button className="secondary-button take-button" onClick={()=>onAction('take')}>Взять карты</button>}
       {canTransfer&&<button className="secondary-button" onClick={()=>{onAction('transfer',selected);setSelected(null);}}>Перевести</button>}
-      {isAttacker&&game.attack.length>0&&!game.attackClosed&&<button className="primary-button" onClick={()=>onAction('finish_attack')}>Завершить атаку</button>}
+      {isAttacker&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<button className="primary-button" onClick={()=>onAction('finish_attack')}>Завершить раунд</button>}
       {selectedCard&&!canAttack&&!canDefend&&!canTransfer&&<span className="muted-note">Выбери карту для допустимого хода</span>}
     </div>}
   </div>;
