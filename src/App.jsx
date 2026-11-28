@@ -147,7 +147,7 @@ function GamePage({table,game,user,onAction,onExit}) {
     <div className="match-hand-head"><span className="eyebrow">ТВОИ КАРТЫ</span><span>{myHand.length} карт</span></div>
     <div className="game-hand">{myHand.map((card,index)=><GameCard key={card.id} card={card} selected={selected===card.id} onClick={()=>handleCard(card)} />)}</div>
     {game.status==='completed'?<div className="game-result"><b>{String(game.loserId)===me?'Ты проиграл эту партию':'Партия завершена'}</b><span>Результат сохранён после завершения матча.</span><button className="secondary-button" onClick={onExit}>Вернуться в лобби</button></div>:<div className="match-actions">
-      {isDefender&&<button className="secondary-button take-button" onClick={()=>onAction('take')}>Взять карты</button>}
+      {isDefender&&game.attack.length>0&&<button className="secondary-button take-button" onClick={()=>onAction('take')}>Взять карты</button>}
       {canTransfer&&<button className="secondary-button" onClick={()=>{onAction('transfer',selected);setSelected(null);}}>Перевести</button>}
       {isAttacker&&game.attack.length>0&&!game.attackClosed&&<button className="primary-button" onClick={()=>onAction('finish_attack')}>Завершить атаку</button>}
       {selectedCard&&!canAttack&&!canDefend&&!canTransfer&&<span className="muted-note">Выбери карту для допустимого хода</span>}
