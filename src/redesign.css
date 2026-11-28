@@ -471,3 +471,36 @@ body{zoom:1.06}
     width:min(250px,calc(100vw - 28px))!important;
   }
 }
+
+
+/* Header: enlarge the emblem and nudge the emblem/online group slightly left. */
+.topbar .brand-area{
+  transform:translateX(-5px);
+  gap:7px!important;
+}
+.topbar .brand-area .brand{
+  flex:0 0 118px!important;
+  width:118px!important;
+  height:76px!important;
+  transform:translateY(4px);
+}
+.topbar .brand-area .online-count{
+  margin-top:5px;
+  white-space:nowrap;
+}
+@media(max-width:390px){
+  .topbar .brand-area{
+    transform:translateX(-4px);
+    gap:4px!important;
+  }
+  .topbar .brand-area .brand{
+    flex:0 0 100px!important;
+    width:100px!important;
+    height:68px!important;
+    transform:translateY(4px);
+  }
+  .topbar .brand-area .online-count{
+    font-size:8px;
+    gap:4px;
+  }
+}
