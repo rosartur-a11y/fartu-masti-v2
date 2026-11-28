@@ -321,3 +321,16 @@ body{
   color:#fff;
 }
 .choice-group button.active{background:#26344b;color:#fff;border-color:#8799bb}
+
+
+/* Stronger, clearer typography across every section */
+body{font-weight:600}
+p,span,small,label,a,li,button,input,textarea,select{
+  font-weight:600;
+}
+h1,h2,h3,h4,h5,h6,b,strong{
+  font-weight:800;
+}
+.eyebrow,.soon-tag,.store-foot span,.host-label,.history-result{
+  font-weight:800;
+}
