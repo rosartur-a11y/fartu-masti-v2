@@ -145,6 +145,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
         const d=await r.json();if(!r.ok)throw new Error(d.error||'Voice signaling unavailable');
         for(const signal of d.signals||[]){
           if(!active)break;
+          if(signal.created_at&&Date.now()-new Date(signal.created_at).getTime()>30000)continue;
           lastVoiceSignalRef.current=Math.max(lastVoiceSignalRef.current,Number(signal.id)||0);
           const peerId=String(signal.fromTelegramId),payload=signal.payload||{},sessionId=String(payload.sessionId||'');
           let pc=peersRef.current.get(peerId);
