@@ -80,10 +80,12 @@ function allDurakCovered(state:any){return state.attack.length>0&&state.attack.e
 function canBeatDurak(attack:DurakCard,defense:DurakCard,trumpSuit:string){
   return (defense.suit===attack.suit&&defense.rank>attack.rank)||(defense.suit===trumpSuit&&attack.suit!==trumpSuit);
 }
-function refillDurakHands(state:any,startId:string){
-  const players=state.players;const start=players.findIndex((p:any)=>String(p.telegramId)===String(startId));
-  const order=players.slice(start).concat(players.slice(0,start));
-  for(const p of order){const id=String(p.telegramId);while(state.hands[id].length<6&&state.drawPile.length>0)state.hands[id].push(state.drawPile.pop());}
+function refillDurakHands(state:any,attackerId:string,defenderId:string){
+  const players=state.players;const attackerIndex=players.findIndex((p:any)=>String(p.telegramId)===String(attackerId));
+  const defenderIndex=players.findIndex((p:any)=>String(p.telegramId)===String(defenderId));
+  const afterDefender=players.slice(defenderIndex+1).concat(players.slice(0,defenderIndex));
+  const order=[players[attackerIndex],...afterDefender.filter((p:any)=>String(p.telegramId)!==String(attackerId)),players[defenderIndex]];
+  for(const p of order){if(!p||p.out)continue;const id=String(p.telegramId);while(state.hands[id].length<6&&state.drawPile.length>0)state.hands[id].push(state.drawPile.pop());}
 }
 function checkDurakFinish(state:any){
   if(state.drawPile.length>0)return;
@@ -95,22 +97,22 @@ function settleDurakSuccess(state:any){
   const oldDefender=String(state.defenderId),oldAttacker=String(state.attackerId);
   for(const entry of state.attack){state.discard.push(entry.attack);if(entry.cover)state.discard.push(entry.cover);}
   state.attack=[];state.passed=[];
-  refillDurakHands(state,oldAttacker);checkDurakFinish(state);
+  refillDurakHands(state,oldAttacker,oldDefender);checkDurakFinish(state);
   if(state.status==="completed")return;
   state.attackerId=firstActiveFrom(state,oldDefender);
   state.defenderId=nextActivePlayer(state,state.attackerId);
-  state.maxAttackCards=Math.min(6,state.hands[state.defenderId]?.length||0);
+  state.defenderHandLimit=state.hands[state.defenderId].length;
   state.turnId=state.attackerId;state.phase="attack";state.round+=1;
 }
 function settleDurakTake(state:any){
   const oldDefender=String(state.defenderId);
   for(const entry of state.attack){state.hands[oldDefender].push(entry.attack);if(entry.cover)state.hands[oldDefender].push(entry.cover);}
   state.attack=[];state.passed=[];
-  refillDurakHands(state,String(state.attackerId));checkDurakFinish(state);
+  refillDurakHands(state,String(state.attackerId),oldDefender);checkDurakFinish(state);
   if(state.status==="completed")return;
   state.attackerId=nextActivePlayer(state,oldDefender);
   state.defenderId=nextActivePlayer(state,state.attackerId);
-  state.maxAttackCards=Math.min(6,state.hands[state.defenderId]?.length||0);
+  state.defenderHandLimit=state.hands[state.defenderId].length;
   state.turnId=state.attackerId;state.phase="attack";state.round+=1;
 }
 function applyDurakAction(state:any,actor:string,action:string,payload:any={}) {
@@ -131,7 +133,7 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={}) {
     removeDurakCard(hand,card.id);entry.cover=card;state.phase="defend";state.turnId=defender;
   } else if(action==="throw_in") {
     if(actor===defender||state.attack.length===0)throw new Error("Сейчас нельзя подкинуть карту.");
-    if(state.attack.length>=Number(state.maxAttackCards||Math.min(6,state.hands[defender].length)))throw new Error("Больше карт подкинуть нельзя.");
+    if(state.attack.length>=Math.min(6,Number(state.defenderHandLimit??state.hands[defender].length)))throw new Error("Больше карт подкинуть нельзя.");
     const card=hand.find(c=>c.id===String(payload.cardId||""));if(!card)throw new Error("Этой карты нет в твоей руке.");
     const ranks=new Set(state.attack.flatMap((x:any)=>[x.attack.rank,x.cover?.rank].filter(Boolean)));
     if(!ranks.has(card.rank))throw new Error("Подкинуть можно только карту совпадающего достоинства.");
@@ -152,7 +154,7 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={}) {
     const nextDefender=nextActivePlayer(state,defender);
     if(nextDefender===String(state.attackerId))throw new Error("В этой партии переводить некому.");
     if(state.hands[nextDefender].length<state.attack.length+1)throw new Error("У следующего игрока недостаточно карт для перевода.");
-    removeDurakCard(hand,card.id);state.attack.push({attack:card,cover:null,by:actor});state.defenderId=nextDefender;state.maxAttackCards=Math.min(6,state.hands[nextDefender].length);state.turnId=nextDefender;state.phase="defend";
+    removeDurakCard(hand,card.id);state.attack.push({attack:card,cover:null,by:actor});state.defenderId=nextDefender;state.defenderHandLimit=state.hands[nextDefender].length;state.turnId=nextDefender;state.phase="defend";
   } else {throw new Error("Неизвестное игровое действие.");}
   state.lastAction={type:action,by:actor,at:new Date().toISOString()};
   return state;
@@ -161,7 +163,7 @@ function publicDurakState(state:any,viewer:string,version:number) {
   return {tableId:state.tableId,version,status:state.status,mode:state.mode,deckSize:state.deckSize,
     players:state.players.map((p:any)=>({...p,cardCount:state.hands[String(p.telegramId)]?.length||0,handCount:state.hands[String(p.telegramId)]?.length||0})),
     myHand:state.hands[viewer]||[],yourHand:state.hands[viewer]||[],drawCount:state.drawPile.length,trumpCard:state.trumpCard,trumpSuit:state.trumpSuit,
-    attackerId:state.attackerId,defenderId:state.defenderId,maxAttackCards:state.maxAttackCards,turnId:state.turnId,phase:state.phase,attackClosed:false,
+    attackerId:state.attackerId,defenderId:state.defenderId,turnId:state.turnId,phase:state.phase,attackClosed:false,attackLimit:Math.min(6,Number(state.defenderHandLimit??0)),
     attack:state.attack.map((x:any)=>({attack:x.attack,cover:x.cover,defense:x.cover,by:x.by})),
     discardCount:state.discard.length,round:state.round,loserId:state.loserId||null,winnerIds:state.winnerIds||[],lastAction:state.lastAction||null};
 }
@@ -230,8 +232,8 @@ Deno.serve(async(req:Request)=>{
       let attacker=players[0].telegramId;let lowest=Infinity;
       for(const p of players){const trumps=hands[p.telegramId].filter(c=>c.suit===trumpCard.suit).sort((a,b)=>a.rank-b.rank);if(trumps.length&&trumps[0].rank<lowest){lowest=trumps[0].rank;attacker=p.telegramId;}}
       const defender=players[(players.findIndex(p=>p.telegramId===attacker)+1)%players.length].telegramId;
-      const state={tableId,mode:table.game_mode,deckSize:Number(table.deck_size),players,hands,drawPile:deck,trumpCard,trumpSuit:trumpCard.suit,
-        attack:[],discard:[],attackerId:attacker,defenderId:defender,maxAttackCards:Math.min(6,hands[defender].length),turnId:attacker,phase:"attack",passed:[],round:1,status:"playing",loserId:null,winnerIds:[]};
+      const state={tableId,mode:table.game_mode,deckSize:Number(table.deck_size),players,hands,drawPile:deck,trumpCard,trumpSuit:trumpCard.suit,defenderHandLimit:hands[defender].length,
+        attack:[],discard:[],attackerId:attacker,defenderId:defender,turnId:attacker,phase:"attack",passed:[],round:1,status:"playing",loserId:null,winnerIds:[]};
       const {data:version,error}=await db.rpc("fm_start_game",{p_table:tableId,p_host:telegramId,p_state:state});
       if(error) throw error;
       return response({game:publicDurakState(state,String(telegramId),Number(version??0)),version:Number(version??0)});
