@@ -401,3 +401,36 @@ body{zoom:1.06}
 @media(max-width:390px){
   .topbar .brand-area .brand{width:88px!important;height:60px!important;flex-basis:88px!important;}
 }
+
+
+/* Header refinement: align emblem with the bottom rule, move online beside it, widen balance. */
+.topbar .brand-area{
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  min-width:0;
+}
+.topbar .brand-area .brand{
+  transform:translateY(4px);
+}
+.topbar .brand-area .online-count{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  margin-top:5px;
+  white-space:nowrap;
+  flex:0 0 auto;
+}
+.topbar .top-actions .balance-pill{
+  min-width:116px;
+  justify-content:center;
+  padding-left:13px;
+  padding-right:13px;
+}
+@media(max-width:390px){
+  .topbar .brand-area{gap:5px!important;}
+  .topbar .brand-area .online-count{font-size:8px;gap:4px;}
+  .topbar .brand-area .brand{transform:translateY(4px);}
+  .topbar .top-actions .balance-pill{min-width:108px;padding-left:10px;padding-right:10px;}
+}
