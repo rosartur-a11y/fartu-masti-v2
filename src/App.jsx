@@ -15,7 +15,7 @@ function Brand() {
   return <div className="brand" aria-label="FARTU MASTI"><span>FARTU</span><b>MASTI</b></div>;
 }
 
-function Header({ user, balance, online, onProfile, onTopUp }) {
+function Header({ user, balance, online, section, onProfile, onTopUp }) {
   const [balanceOpen, setBalanceOpen] = useState(false);
   return <header className="topbar">
     <div className="brand-area"><Brand/><span className="online-count"><i/> {online == null ? "— онлайн" : `${online} онлайн`}</span></div>
@@ -118,7 +118,7 @@ export default function App() {
   const findOpponent=()=>notify('Быстрый поиск пока не подключён к игровому серверу.');
   const topUp=method=>notify(method?method+' пока не подключён.':'Пополнение и вывод подключим после настройки платёжного провайдера.');
   if(authStatus!=='ready')return <AuthGate status={authStatus} error={authError} onRetry={authenticate}/>;
-  return <div className="app-shell"><div className="app-content"><Header user={user} balance={balance} online={online} onProfile={()=>changeTab('profile')} onTopUp={topUp}/><main>
+  return <div className="app-shell"><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp}/><main>
     {active==='games'&&<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} tables={tables} loading={lobbyLoading}/>}
     {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage/>}{active==='profile'&&<ProfilePage user={user} balance={balance} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp}/>}
   </main><footer className="bottom-nav">{navItems.map(({id,label,icon:Icon})=><button key={id} onClick={()=>changeTab(id)} className={active===id?'active':''}><Icon size={18} strokeWidth={1.8}/><span>{label}</span></button>)}</footer></div>
