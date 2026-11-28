@@ -105,7 +105,7 @@ function GamePage({tableId,user,onExit,notify}) {
   </div>;
 }
 
-function RoomPage({table,user,onBack,onCopy,onLeave}) {
+function RoomPage({table,user,onBack,onCopy,onLeave,onStart}) {
   if(!table) return null;
   const isHost=String(table.hostTelegramId)===String(user?.telegramId);
   return <div className="page room-page">
@@ -124,7 +124,8 @@ function RoomPage({table,user,onBack,onCopy,onLeave}) {
         {Array.from({length:Math.max(0,table.maxPlayers-(table.players?.length||0))},(_,i)=><div className="room-player room-empty" key={`empty-${i}`}><div className="room-player-avatar"><Users size={16}/></div><div><b>Ожидание игрока</b><small>Свободное место</small></div></div>)}
       </div>
     </section>
-    <div className="room-waiting"><LoaderCircle size={17} className="spinner"/><div>{(table.players?.length||0)>=table.maxPlayers?<b>Все места заняты</b>:<b>Ожидаем игроков</b>}<p>Комната обновляется автоматически. Игровой движок подключим следующим этапом.</p></div></div>
+    <div className="room-waiting"><LoaderCircle size={17} className="spinner"/><div>{(table.players?.length||0)>=table.maxPlayers?<b>Все места заняты</b>:<b>Ожидаем игроков</b>}<p>Комната обновляется автоматически. После запуска партии карты будут розданы автоматически.</p></div></div>
+    {isHost&&(table.players?.length||0)>=2&&<button className="primary-button full room-start-button" onClick={onStart}>Начать партию</button>}
     <button className="secondary-button room-leave-button" onClick={onLeave}>{isHost?'Отменить стол':'Покинуть стол'}</button>
   </div>;
 }
