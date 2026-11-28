@@ -123,8 +123,13 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
     (selectedCard.suit===firstOpen.attack.suit&&selectedCard.power>firstOpen.attack.power||
       selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit||
       selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&selectedCard.power>firstOpen.attack.power);
+  const activePlayers=game.players.filter(player=>!player.out);
+  const defenderIndex=activePlayers.findIndex(player=>String(player.telegramId)===String(game.defenderId));
+  const nextDefender=defenderIndex>=0?activePlayers[(defenderIndex+1)%activePlayers.length]:null;
   const canTransfer=!!selectedCard&&isDefender&&game.mode==='Переводной'&&
-    !game.attack.some(pair=>pair.defense)&&ranks.has(selectedCard.rank);
+    !game.attack.some(pair=>pair.defense)&&ranks.has(selectedCard.rank)&&
+    !!nextDefender&&String(nextDefender.telegramId)!==String(game.attackerId)&&
+    Number(nextDefender.handCount)>=game.attack.length+1;
   const handleCard=card=>{
     setSelected(card.id);
     const validDefend=isDefender&&firstOpen&&(
