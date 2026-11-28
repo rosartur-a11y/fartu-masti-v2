@@ -1,0 +1,1 @@
+create unique index if not exists game_tables_private_code_open_unique on public.game_tables(invite_code) where is_private = true and status = 'open';
