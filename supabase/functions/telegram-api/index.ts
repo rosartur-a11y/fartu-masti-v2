@@ -154,7 +154,7 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={}) {
     const nextDefender=nextActivePlayer(state,defender);
     if(nextDefender===String(state.attackerId))throw new Error("В этой партии переводить некому.");
     if(state.hands[nextDefender].length<state.attack.length+1)throw new Error("У следующего игрока недостаточно карт для перевода.");
-    removeDurakCard(hand,card.id);state.attack.push({attack:card,cover:null,by:actor});state.defenderId=nextDefender;state.defenderHandLimit=state.hands[nextDefender].length;state.turnId=nextDefender;state.phase="defend";
+    removeDurakCard(hand,card.id);state.attack.push({attack:card,cover:null,by:actor});state.attackerId=actor;state.defenderId=nextDefender;state.defenderHandLimit=state.hands[nextDefender].length;state.turnId=nextDefender;state.phase="defend";
   } else {throw new Error("Неизвестное игровое действие.");}
   state.lastAction={type:action,by:actor,at:new Date().toISOString()};
   return state;
