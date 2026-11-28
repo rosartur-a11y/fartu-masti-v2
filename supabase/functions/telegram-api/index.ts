@@ -163,7 +163,7 @@ function publicDurakState(state:any,viewer:string,version:number) {
   return {tableId:state.tableId,version,status:state.status,mode:state.mode,deckSize:state.deckSize,
     players:state.players.map((p:any)=>({...p,cardCount:state.hands[String(p.telegramId)]?.length||0,handCount:state.hands[String(p.telegramId)]?.length||0})),
     myHand:state.hands[viewer]||[],yourHand:state.hands[viewer]||[],drawCount:state.drawPile.length,trumpCard:state.trumpCard,trumpSuit:state.trumpSuit,
-    attackerId:state.attackerId,defenderId:state.defenderId,turnId:state.turnId,phase:state.phase,attackClosed:false,attackLimit:Math.min(6,Number(state.defenderHandLimit??0)),
+    attackerId:state.attackerId,defenderId:state.defenderId,turnId:state.turnId,phase:state.phase,attackClosed:false,attackLimit:Math.min(6,Number(state.defenderHandLimit??0)),maxAttackCards:Math.min(6,Number(state.defenderHandLimit??0)),
     attack:state.attack.map((x:any)=>({attack:x.attack,cover:x.cover,defense:x.cover,by:x.by})),
     discardCount:state.discard.length,round:state.round,loserId:state.loserId||null,winnerIds:state.winnerIds||[],lastAction:state.lastAction||null};
 }
