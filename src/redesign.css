@@ -1845,3 +1845,209 @@ body{
  .free-case-art img{height:108%;max-height:168px}
  .soon-tag{right:9px;top:9px}
 }
+
+
+/* FARTU MASTI — black / ivory / gold / deep violet palette.
+   Keep the existing layout and the original floating oval navigation geometry. */
+:root{
+  color-scheme:dark;
+  --bg:#080808;
+  --panel:#111010;
+  --panel2:#19151c;
+  --line:rgba(255,255,255,.10);
+  --muted:#a9a3a8;
+  --accent:#d9b84f;
+  --accent2:#f0d477;
+  --blue:#6d527f;
+}
+html,body,#root,.app-shell,.auth-gate{
+  background:#080808!important;
+  color:#f7f5f2!important;
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% -18%,rgba(83,55,102,.18),transparent 42%),
+    #080808!important;
+}
+.app-content{background:transparent!important}
+.topbar{
+  background:rgba(8,8,8,.96)!important;
+  border-bottom:1px solid rgba(255,255,255,.08)!important;
+}
+.brand span,.brand b{color:#fff!important}
+.online-count,.balance-value small{color:#aaa4aa!important}
+.online-count i{background:#a9c49f!important;box-shadow:none!important}
+.balance-pill,.avatar-button{
+  background:#171419!important;
+  border-color:rgba(218,185,91,.26)!important;
+}
+.balance-value b{color:#fff!important}
+.avatar-button span{background:#35283e!important;color:#fff!important}
+.balance-menu,.modal-card,.info-sheet{
+  background:#151218!important;
+  border-color:rgba(255,255,255,.12)!important;
+}
+.currency-line{color:#c5bec7!important}
+.currency-line b{color:#fff!important}
+.menu-primary{
+  color:#fff!important;
+  background:linear-gradient(180deg,#654b78,#493357)!important;
+  border:1px solid rgba(202,177,216,.22)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 3px 0 #211827!important;
+}
+.eyebrow{color:#c6a85b!important}
+.page-heading h1,.section-title h2,.modal-head h2,.info-sheet h2,
+.game-page-head h1{color:#fff!important}
+.heading-icon{
+  color:#e4ca79!important;
+  background:#1b171d!important;
+  border-color:rgba(218,185,91,.2)!important;
+}
+.free-case-banner{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(216,184,89,.3)!important;
+  border-radius:17px!important;
+  background:linear-gradient(112deg,#171217 0%,#211829 58%,#120f13 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 24px rgba(0,0,0,.32)!important;
+}
+.free-case-banner:after{
+  content:"";
+  position:absolute;
+  right:0;top:0;bottom:0;width:34%;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(107,77,125,.12));
+}
+.free-case-banner h2{color:#fff!important}
+.free-case-banner p{color:#c2b9c5!important}
+.soon-tag{
+  border-color:rgba(218,185,91,.35)!important;
+  background:rgba(218,185,91,.08)!important;
+  color:#e5cc7d!important;
+}
+.primary-button,.game-actions .primary-button,.room-start-button{
+  color:#fff!important;
+  border:1px solid #e4c66d!important;
+  border-radius:11px!important;
+  background:linear-gradient(180deg,#d9b94f 0%,#a9822f 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 3px 0 #634a1e,0 6px 12px rgba(0,0,0,.24)!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.28)!important;
+  filter:none!important;
+}
+.secondary-button,.game-actions .secondary-button{
+  color:#fff!important;
+  border:1px solid rgba(177,145,197,.42)!important;
+  border-radius:11px!important;
+  background:linear-gradient(180deg,#60476f 0%,#3e2d49 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 3px 0 #211827,0 6px 12px rgba(0,0,0,.24)!important;
+}
+.primary-button:active,.secondary-button:active,.menu-primary:active{
+  transform:translateY(1px)!important;
+  filter:brightness(.98)!important;
+}
+.primary-button:disabled,.secondary-button:disabled{opacity:.5!important}
+.text-button{color:#e1c56f!important}
+.section-block{border-color:rgba(255,255,255,.08)!important}
+.table-empty,.settings-block,.stats-overview,.profile-identity,.profile-balance,
+.profile-panel,.profile-links,.lobby-table-card,.room-summary,.room-players,
+.room-player,.game-player,.game-status-line,.payment-method-card,.payment-notice{
+  border-color:rgba(255,255,255,.09)!important;
+  background:linear-gradient(145deg,#19161b,#100e12)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 7px 18px rgba(0,0,0,.24)!important;
+}
+.table-empty p,.store-copy p,.muted-note,.profile-identity p,
+.lobby-details,.stats-numbers div,.field-label{color:#b4adb6!important}
+.table-empty b,.lobby-stake,.stats-numbers b,.profile-balance strong,
+.room-summary strong,.store-copy h3,.store-foot b{color:#fff!important}
+.empty-mark{
+  background:#28202d!important;color:#dfc46e!important;
+  border-color:rgba(218,185,91,.22)!important;
+}
+.choice-group button,.lobby-details span,.modal-input,.profile-panel input{
+  border-color:rgba(255,255,255,.12)!important;
+  background:#0d0b0f!important;color:#f7f3f8!important;
+}
+.choice-group button.active{
+  border-color:rgba(218,185,91,.55)!important;
+  background:linear-gradient(145deg,#594267,#382a42)!important;
+  color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.store-card{
+  border-color:rgba(218,185,91,.2)!important;
+  background:linear-gradient(145deg,#211a25,#110f13)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 20px rgba(0,0,0,.3)!important;
+}
+.store-art{
+  background:radial-gradient(ellipse,rgba(111,79,128,.25),transparent 72%)!important;
+  color:#ddc8e5!important;
+}
+.store-foot span{
+  border-color:rgba(218,185,91,.26)!important;
+  background:rgba(218,185,91,.08)!important;color:#e3ca7b!important;
+}
+.win-ring{border-color:#3a303e!important;border-right-color:#d7b64e!important;box-shadow:none!important}
+.win-ring span{color:#fff!important}
+.profile-avatar,.room-player-avatar,.game-player-avatar{
+  border:1px solid rgba(218,185,91,.22)!important;
+  background:linear-gradient(145deg,#674e75,#34273c)!important;color:#fff!important;
+}
+.profile-links{background:#151218!important}
+.profile-links button{color:#f4eff5!important;border-color:rgba(255,255,255,.08)!important}
+.profile-links button svg:first-child{color:#d7b95e!important}
+.bottom-nav{
+  /* Deliberately do not override width, position, radius, padding or item geometry. */
+  background:rgba(17,14,19,.82)!important;
+  border-color:rgba(255,255,255,.13)!important;
+  box-shadow:0 7px 22px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+.bottom-nav button{color:#b9b1bc!important}
+.bottom-nav button.active{
+  color:#fff!important;
+  background:rgba(105,77,122,.32)!important;
+  box-shadow:inset 0 0 0 1px rgba(193,162,210,.17)!important;
+}
+.close-button,.sheet-close,.retry-button{
+  background:#28202e!important;color:#f1e9f4!important;
+  border-color:rgba(255,255,255,.12)!important;
+}
+.private-toggle,.payment-balance{
+  border-color:rgba(255,255,255,.1)!important;background:#100e12!important;
+}
+.payment-hero{
+  border-color:rgba(218,185,91,.28)!important;
+  background:linear-gradient(145deg,#251b2c,#131015 75%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.3)!important;
+}
+.payment-balance strong{color:#e5c76d!important}
+.payment-method-icon{
+  background:linear-gradient(145deg,#674e75,#3b2b45)!important;
+  color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.payment-soon{color:#e2c46b!important}
+.toast{
+  background:#211a25!important;color:#fff!important;
+  border-color:rgba(218,185,91,.22)!important;box-shadow:0 8px 22px rgba(0,0,0,.32)!important;
+}
+.game-board{
+  border-color:rgba(218,185,91,.18)!important;
+  background:radial-gradient(ellipse at center,#34283b 0%,#211a27 58%,#100e12 100%)!important;
+  box-shadow:inset 0 0 28px rgba(0,0,0,.28)!important;
+}
+.game-card{
+  border-color:#e4dfe6!important;
+  background:linear-gradient(145deg,#fffefa,#e7e1e9)!important;
+  color:#211b24!important;box-shadow:0 4px 9px rgba(0,0,0,.3)!important;
+}
+.game-card.red{color:#a44958!important}
+.game-card.selected{border-color:#d7b64e!important;box-shadow:0 5px 12px rgba(0,0,0,.34)!important}
+.game-chat{border-color:rgba(255,255,255,.1)!important;background:#171319!important}
+.chat-message{background:#29212f!important;border-color:rgba(255,255,255,.06)!important}
+.chat-message.own{background:#3a2a46!important;border-color:rgba(190,157,207,.2)!important}
+.chat-message b{color:#e4ce83!important}
+.turn-indicator.active{color:#fff!important}
+.turn-indicator.active i,.room-live i{background:#a9c49f!important;box-shadow:none!important}
+.room-live{color:#c3d1b4!important}
+.host-label{border-color:rgba(218,185,91,.24)!important;color:#e1ca82!important}
+@media(max-width:390px){
+  .free-case-banner{background:linear-gradient(112deg,#171217 0%,#211829 58%,#120f13 100%)!important}
+}
