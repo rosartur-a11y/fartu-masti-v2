@@ -125,3 +125,18 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
   0%,100%{filter:brightness(.52)}
   50%{filter:brightness(1)}
 }
+
+
+/* Header emblem: blend its dark image background into the page background. */
+.brand{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.brand img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  background:transparent!important;
+  mix-blend-mode:lighten;
+}
