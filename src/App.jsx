@@ -241,7 +241,7 @@ function StorePage() {
 
 function StatsPage({demo=false}) {
   const [data,setData]=useState(null);const [loading,setLoading]=useState(true);const [error,setError]=useState('');
-  useEffect(()=>{let active=true;(async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'stats',initData:telegramInitData})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить статистику');if(active)setData(d);}catch(e){if(active)setError(e.message||'Ошибка загрузки статистики');}finally{if(active)setLoading(false);}})();return()=>{active=false;};},[]);
+  useEffect(()=>{if(demo){setLoading(false);return;}let active=true;(async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'stats',initData:telegramInitData})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить статистику');if(active)setData(d);}catch(e){if(active)setError(e.message||'Ошибка загрузки статистики');}finally{if(active)setLoading(false);}})();return()=>{active=false;};},[]);
   const stats=demo?{wins:12,losses:5,draws:1,matches:18,winRate:67}:(data?.stats||{wins:0,losses:0,draws:0,matches:0,winRate:0});const history=demo?[]:(data?.history||[]);
   const resultLabel=result=>result==='win'?'Победа':result==='loss'?'Поражение':'Ничья';
   return <div className="page"><PageHeading eyebrow="ТВОИ РЕЗУЛЬТАТЫ" title="Статистика" icon={BarChart3}/>
