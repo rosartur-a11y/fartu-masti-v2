@@ -197,3 +197,8 @@
 .history-card>small{color:#7f8ea3;font-size:8px}
 
 .info-sheet{touch-action:pan-y}
+
+.inventory-count{color:#8797ad;font-size:9px}
+.inventory-empty{min-height:105px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin-top:12px;border:1px dashed #52627a66;border-radius:11px;color:#91a1b8}
+.inventory-empty b{font-size:10px;color:#cbd5e3}
+.inventory-empty p{margin:0;color:#8291a6;font-size:9px;text-align:center}
