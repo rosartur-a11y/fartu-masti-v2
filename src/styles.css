@@ -143,8 +143,8 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 }
 .brand img{
   display:block;
-  width:112px;
-  height:112px;
+  width:128px;
+  height:128px;
   max-width:none;
   max-height:none;
   object-fit:contain;
@@ -154,5 +154,5 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 }
 @media(max-width:370px){
   .brand{flex-basis:126px;width:126px;height:62px}
-  .brand img{width:98px;height:98px}
+  .brand img{width:110px;height:110px}
 }
