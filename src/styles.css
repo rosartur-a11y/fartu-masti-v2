@@ -127,23 +127,31 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 }
 
 
-/* Header emblem: remove the baked-in black canvas and give the mark more presence. */
+/* Header emblem: screen-blend the original black-backed artwork and enlarge it slightly. */
 .brand{
+  position:relative;
   width:164px;
   height:64px;
+  overflow:visible;
   isolation:auto;
   background:transparent!important;
   box-shadow:none!important;
 }
 .brand img{
+  position:absolute;
+  left:50%;
+  top:50%;
   display:block;
-  width:100%;
-  height:auto;
-  max-height:100%;
+  width:150px;
+  height:150px;
+  max-width:none;
+  max-height:none;
   object-fit:contain;
+  transform:translate(-50%,-50%);
   background:transparent!important;
   mix-blend-mode:screen;
 }
 @media(max-width:370px){
   .brand{width:136px;height:58px}
+  .brand img{width:138px;height:138px}
 }
