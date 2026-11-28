@@ -39,7 +39,7 @@ async function verifyInitData(initData: string, botToken: string) {
   return user;
 }
 function publicPlayer(row: Record<string,unknown>) {
-  return {telegramId:String(row.telegram_id),telegramUsername:row.telegram_username,firstName:row.first_name,lastName:row.last_name,photoUrl:row.photo_url,nickname:row.nickname,balanceRub:Number(row.balance_rub??0)};
+  return {telegramId:String(row.telegram_id),telegramUsername:row.telegram_username,firstName:row.first_name,lastName:row.last_name,photoUrl:row.photo_url,nickname:row.nickname,balanceRub:Number(row.balance_rub??0),reservedRub:Number(row.reserved_rub??0),availableRub:Number(row.balance_rub??0)-Number(row.reserved_rub??0)};
 }
 async function markOnline(db: ReturnType<typeof createClient>, telegramId: number) {
   const {error}=await db.from("player_presence").upsert({telegram_id:telegramId,last_seen_at:new Date().toISOString()});
@@ -193,7 +193,7 @@ Deno.serve(async(req:Request)=>{
       if(!/^[a-zA-Z0-9]{4,8}$/.test(nickname)) return response({error:"Ник должен содержать 4–8 латинских букв или цифр."},400);
       const {data,error}=await db.from("players").update({nickname,updated_at:new Date().toISOString()})
         .eq("telegram_id",telegramId)
-        .select("telegram_id,telegram_username,first_name,last_name,photo_url,nickname,balance_rub").single();
+        .select("telegram_id,telegram_username,first_name,last_name,photo_url,nickname,balance_rub,reserved_rub").single();
       if(error) {
         if(error.code==="23505") return response({error:"Этот ник уже занят. Выбери другой."},409);
         throw error;
@@ -335,7 +335,7 @@ Deno.serve(async(req:Request)=>{
       first_name:telegramUser.first_name||"",last_name:telegramUser.last_name||null,
       photo_url:telegramUser.photo_url||null,updated_at:new Date().toISOString()
     },{onConflict:"telegram_id"})
-      .select("telegram_id,telegram_username,first_name,last_name,photo_url,nickname,balance_rub").single();
+      .select("telegram_id,telegram_username,first_name,last_name,photo_url,nickname,balance_rub,reserved_rub").single();
     if(error) throw error;
     const online=await markOnline(db,telegramId);
     return response({user:publicPlayer(data),online});
