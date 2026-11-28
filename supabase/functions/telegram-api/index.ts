@@ -97,6 +97,12 @@ Deno.serve(async(req:Request)=>{
       return response({online,tables});
     }
 
+    if(action==="leave_table") {
+      const {data:result,error}=await db.rpc("fm_leave_table",{p_table:String(body.tableId||""),p_player:telegramId});
+      if(error) throw error;
+      return response({left:Boolean(result)});
+    }
+
     if(action==="join_private") {
       const inviteCode=String(body.code||"");
       if(!/^[0-9]{4}$/.test(inviteCode)) return response({error:"Введи код из четырёх цифр."},400);
