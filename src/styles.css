@@ -84,17 +84,18 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 /* Refined spiral: meteors orbit inward before the emblem resolves */
 .splash-screen .meteor-field{inset:-12%;perspective:900px}
 .splash-screen .gathering-meteor{
-  width:min(48vw,340px);height:2px;transform-origin:left center;
-  animation:fmMeteorSpiral 3.35s cubic-bezier(.18,.72,.16,1) var(--meteor-delay) both;
+  width:min(58vw,400px);height:3px;border-radius:999px;transform-origin:left center;
+  will-change:transform,opacity;filter:drop-shadow(0 0 8px currentColor);
+  animation:fmMeteorSpiral 3.85s cubic-bezier(.18,.72,.16,1) var(--meteor-delay) both;
 }
 @keyframes fmMeteorSpiral{
-  0%{opacity:0;transform:rotate(var(--meteor-angle)) translateX(62vw) rotate(0deg) scaleX(1.25)}
-  12%{opacity:1}
-  42%{opacity:.95;transform:rotate(calc(var(--meteor-angle) + 250deg)) translateX(35vw) rotate(-250deg) scaleX(.95)}
-  76%{opacity:.9;transform:rotate(calc(var(--meteor-angle) + 570deg)) translateX(10vw) rotate(-570deg) scaleX(.42)}
-  100%{opacity:0;transform:rotate(calc(var(--meteor-angle) + 760deg)) translateX(0) rotate(-760deg) scaleX(.04)}
+  0%{opacity:0;transform:rotate(var(--meteor-angle)) translateX(70vw) rotate(0deg) scaleX(1.35)}
+  10%{opacity:1}
+  38%{opacity:1;transform:rotate(calc(var(--meteor-angle) + 250deg)) translateX(42vw) rotate(-250deg) scaleX(1.05)}
+  72%{opacity:.95;transform:rotate(calc(var(--meteor-angle) + 560deg)) translateX(15vw) rotate(-560deg) scaleX(.58)}
+  100%{opacity:0;transform:rotate(calc(var(--meteor-angle) + 820deg)) translateX(0) rotate(-820deg) scaleX(.03)}
 }
-.splash-screen .splash-core{animation:fmLogoForge 4.3s cubic-bezier(.16,.76,.22,1) both}
+.splash-screen .splash-core{animation:fmLogoForge 4.8s cubic-bezier(.16,.76,.22,1) both}
 
 
 .splash-screen .splash-core img{opacity:1;transform:none;animation:none}
@@ -103,7 +104,7 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 
 /* Keep the branded entrance animation active even when the device requests reduced motion. */
 @media(prefers-reduced-motion:reduce){
-  .splash-screen .gathering-meteor{animation-duration:3.35s!important;animation-delay:var(--meteor-delay)!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
-  .splash-screen .splash-core{animation-duration:4.3s!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
-  .splash-screen .splash-core:before{animation-duration:4.3s!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
+  .splash-screen .gathering-meteor{animation-duration:3.85s!important;animation-delay:var(--meteor-delay)!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
+  .splash-screen .splash-core{animation-duration:4.8s!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
+  .splash-screen .splash-core:before{animation-duration:4.8s!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
 }
