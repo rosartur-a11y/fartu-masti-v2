@@ -15,7 +15,7 @@ const BANK_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxR
 const TABLE_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/e84ec635-0db3-43a4-9a36-e4f85e8a4b4b.jpg';
 
 function Brand() {
-  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.png" alt="FARTU MASTI"/></div>;
+  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.webp" alt="FARTU MASTI"/></div>;
 }
 
 function Header({ user, balance, online, section, onProfile, onTopUp, demo=false }) {
@@ -299,7 +299,7 @@ function SplashScreen() {
     <div className="meteor-field" aria-hidden="true">
       {Array.from({length:12},(_,i)=><span className="gathering-meteor" key={i} style={{'--meteor-angle':`${i*30}deg`,'--meteor-delay':`${i*38}ms`}} />)}
     </div>
-    <div className="splash-core"><img src="/assets/fartu-masti-emblem.png" alt="FARTU MASTI"/></div>
+    <div className="splash-core"><img src="/assets/fartu-masti-emblem.webp" alt="FARTU MASTI"/></div>
   </div>;
 }
 
