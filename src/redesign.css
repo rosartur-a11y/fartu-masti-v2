@@ -1005,3 +1005,330 @@ body{
   background:linear-gradient(145deg,#191421 0%,#141119 100%);
   border-color:rgba(151,104,207,.17);
 }
+
+
+/* =========================================================
+   FARTU MASTI — unified premium game UI, all app screens
+   Dark graphite / royal purple / warm gold. CSS-only finish;
+   existing React behavior, data and navigation stay untouched.
+   ========================================================= */
+:root{
+  --bg:#09080f;
+  --panel:#171321;
+  --panel-raised:#211a30;
+  --panel-deep:#100d17;
+  --line:rgba(185,145,235,.19);
+  --line-strong:rgba(206,171,246,.34);
+  --muted:#aaa0b8;
+  --accent:#8245c6;
+  --accent-bright:#a66be8;
+  --gold:#f2cc59;
+  --gold-soft:#dcb95f;
+  --white:#fbf8ff;
+}
+html,body,#root{background:var(--bg);color:var(--white)}
+body{
+  background:
+    radial-gradient(ellipse at 50% -18%,rgba(119,66,177,.24),transparent 47%),
+    radial-gradient(ellipse at 100% 65%,rgba(77,42,113,.12),transparent 38%),
+    linear-gradient(180deg,#100c18 0%,#09080f 58%,#0d0a13 100%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font-family:inherit}
+button{ -webkit-tap-highlight-color:transparent; }
+.app-shell{min-height:100svh}
+.app-content{
+  width:min(100%,600px);
+  padding-left:18px;padding-right:18px;
+  padding-bottom:calc(112px + env(safe-area-inset-bottom));
+}
+.topbar{
+  height:82px;
+  border-bottom:1px solid rgba(192,154,232,.16);
+  background:linear-gradient(180deg,rgba(14,10,21,.98),rgba(14,10,21,.9));
+  box-shadow:0 8px 26px rgba(0,0,0,.2);
+}
+.topbar .brand-area{gap:9px!important}
+.online-count{font-weight:800;letter-spacing:.1px;color:#c2b5d2}
+.online-count i{background:#e8c34d;box-shadow:0 0 10px rgba(232,195,77,.38)}
+.balance-pill{
+  min-height:46px;padding:0 13px;
+  border:1px solid rgba(226,192,103,.28);
+  border-radius:15px;
+  background:linear-gradient(145deg,#282032,#171321 72%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 5px 14px rgba(0,0,0,.26);
+}
+.balance-value small{font-weight:800;letter-spacing:.65px;color:#b9adc8}
+.balance-value b{font-size:13px;font-weight:900;color:var(--gold)}
+.avatar-button{
+  width:42px;height:42px;padding:2px;
+  border:1px solid rgba(222,190,110,.58);
+  background:linear-gradient(145deg,#76519a,#21162d);
+  box-shadow:0 4px 12px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.avatar-button img,.avatar-button span{border-radius:50%}
+.page{padding-top:25px}
+.page-heading{margin-bottom:20px}
+.eyebrow{font-size:9px;font-weight:900;letter-spacing:1.55px;color:#c2a0e4}
+.page-heading h1,.game-page-head h1,.match-heading h1{
+  font-size:27px;font-weight:900;letter-spacing:-.9px;color:#fff9ff;
+  text-shadow:0 2px 0 rgba(0,0,0,.25);
+}
+.heading-icon{
+  width:44px;height:44px;border-radius:15px;
+  border:1px solid rgba(190,145,236,.3);
+  background:linear-gradient(145deg,#39244e,#1a1324);
+  color:#e4c5ff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 7px 15px rgba(0,0,0,.25);
+}
+.free-case-banner{
+  min-height:148px;margin-top:3px;padding:21px;
+  border:1px solid rgba(190,145,236,.38);border-radius:21px;
+  background:
+    radial-gradient(ellipse at 85% 0%,rgba(164,102,221,.35),transparent 48%),
+    linear-gradient(130deg,#38204d 0%,#21162e 54%,#17121f 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 13px 28px rgba(0,0,0,.28);
+}
+.free-case-banner h2{font-size:22px;font-weight:900;color:#fff8e9}
+.free-case-banner p{font-size:11px;color:#d0c0dc}
+.soon-tag,.store-foot span,.host-label{
+  border-radius:9px;border-color:rgba(242,204,89,.46);
+  background:linear-gradient(180deg,rgba(242,204,89,.12),rgba(160,115,40,.06));
+  color:#f5d879;font-weight:900;
+}
+.game-actions{gap:10px;margin-top:14px}
+.primary-button,.menu-primary,.choice-group button.active{
+  min-height:47px;border-radius:13px;
+  background:linear-gradient(180deg,#a16bd5 0%,#7942b2 48%,#60318f 100%)!important;
+  border:1px solid rgba(218,185,247,.55)!important;
+  color:#fff!important;font-size:11px;font-weight:900;letter-spacing:.15px;
+  text-shadow:0 1px 1px rgba(0,0,0,.24);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.24),inset 0 -3px 0 rgba(37,15,58,.28),0 7px 0 #38204f,0 11px 20px rgba(0,0,0,.3)!important;
+  transform:translateY(-2px);
+  transition:transform .14s ease,filter .14s ease,box-shadow .14s ease;
+}
+.primary-button:active,.menu-primary:active,.choice-group button.active:active{
+  transform:translateY(3px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.16),0 2px 0 #38204f,0 5px 10px rgba(0,0,0,.25)!important;
+}
+.secondary-button,.payment-option,.close-button,.sheet-close,.retry-button,
+.room-leave-button,.match-actions button,.game-actions-row button{
+  min-height:43px;border-radius:12px;
+  border:1px solid rgba(191,157,225,.23)!important;
+  background:linear-gradient(180deg,#292136 0%,#1b1625 100%)!important;
+  color:#f5effb!important;font-size:10px;font-weight:850;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.22),0 5px 12px rgba(0,0,0,.2)!important;
+}
+.secondary-button:active,.payment-option:active,.room-leave-button:active{transform:translateY(1px)}
+.text-button{font-size:10px;font-weight:850;color:#d0adf1}
+.section-block{margin-top:30px}
+.section-title{margin-bottom:15px}
+.section-title h2{font-size:18px;font-weight:900;letter-spacing:-.35px;color:#fff9ff}
+.tables-carousel{gap:12px;padding:3px 2px 13px}
+.lobby-table-card{
+  flex-basis:min(78%,260px);padding:16px;border-radius:18px;
+  border:1px solid rgba(189,151,226,.25);
+  background:linear-gradient(145deg,#282035 0%,#1b1625 64%,#15111d 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 9px 20px rgba(0,0,0,.25);
+}
+.lobby-card-top{font-weight:900;letter-spacing:1px;color:#c8b7d8}
+.table-open-dot{color:#f0d477}
+.lobby-stake,.match-stake{font-size:25px;font-weight:950;color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.24)}
+.lobby-details span{
+  border-radius:8px;background:#120f18;border-color:rgba(190,151,226,.15);
+  color:#d0c4dc;font-weight:750;
+}
+.settings-block,.table-empty,.room-summary,.room-players,.game-chat,
+.profile-balance,.profile-panel,.profile-identity,.stats-overview,
+.store-card,.history-card,.profile-links{
+  border:1px solid rgba(185,145,225,.2);
+  border-radius:17px;
+  background:linear-gradient(145deg,#211a2d 0%,#17131f 72%,#14101a 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.065),0 9px 20px rgba(0,0,0,.19);
+}
+.settings-block{padding:17px}
+.choice-row{font-size:11px;font-weight:800;color:#d2c5df}
+.choice-group{gap:7px}
+.choice-group button{
+  min-height:36px;border-radius:9px;padding:8px 12px;
+  border:1px solid rgba(190,151,226,.18);
+  background:#15111d;color:#c9bdd5;font-size:10px;font-weight:850;
+}
+.choice-group button.active{min-height:36px;transform:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)!important}
+.table-empty{min-height:142px;padding:22px}
+.empty-mark{
+  width:48px;height:48px;border-radius:16px;
+  border:1px solid rgba(235,195,91,.25);
+  background:linear-gradient(145deg,#493052,#21172b);
+  color:#f1d16b;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 12px rgba(0,0,0,.25);
+}
+.table-empty b{font-size:13px;font-weight:900;color:#fff}
+.table-empty p{font-size:10px;color:#b5a8c2}
+.store-grid{gap:13px;margin-top:22px}
+.store-card{
+  overflow:hidden;border-radius:18px;
+  background:linear-gradient(145deg,#282036,#191421 72%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 9px 20px rgba(0,0,0,.25);
+}
+.store-art{
+  height:138px;
+  background:radial-gradient(ellipse at 50% 70%,rgba(149,93,196,.38),transparent 67%),linear-gradient(145deg,#31213f,#17121f);
+  color:#e5c7ff;
+}
+.store-card:first-child .store-art{min-height:150px}
+.store-art>svg{filter:drop-shadow(0 7px 6px rgba(0,0,0,.4))}
+.card-fan i{
+  border:1px solid #e8d7f6;border-radius:7px;
+  background:linear-gradient(145deg,#fff,#bca4d4 58%,#654a83);
+  box-shadow:0 8px 13px rgba(0,0,0,.38),inset 0 1px 0 #fff;
+}
+.table-preview{
+  border:5px solid #b18b54;border-radius:17px;
+  background:radial-gradient(ellipse,#65447e,#24182f 70%);
+  box-shadow:0 9px 0 #493322,0 14px 18px rgba(0,0,0,.4),inset 0 3px 8px rgba(255,255,255,.12);
+}
+.store-copy h3{font-size:13px;font-weight:900;color:#fff}
+.store-copy p{color:#b4a7c1}
+.store-foot b{font-size:12px;font-weight:950;color:var(--gold)}
+.stats-overview{padding:19px}
+.win-ring{
+  border-color:#49345e;border-right-color:#e2bf60;
+  background:radial-gradient(circle,#241a30 52%,transparent 54%);
+  box-shadow:0 0 0 4px rgba(215,183,101,.05),inset 0 0 14px rgba(0,0,0,.3);
+}
+.win-ring span{font-size:24px;font-weight:950;color:#fff}
+.win-ring small{font-weight:800;color:#c2b4d0}
+.stats-numbers div{font-weight:750;color:#c7b9d4}
+.stats-numbers b{font-weight:950;color:#f5d777}
+.stats-history{margin-top:22px}
+.history-card{padding:14px;margin-top:9px}
+.profile-identity{padding:17px}
+.profile-avatar,.room-player-avatar,.game-player-avatar{
+  border:1px solid rgba(219,184,105,.34);
+  background:linear-gradient(145deg,#62457c,#241a31);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 5px 10px rgba(0,0,0,.25);
+}
+.profile-identity h2{font-size:17px;font-weight:950;color:#fff}
+.profile-identity p{color:#b7a9c5}
+.profile-balance,.profile-panel{padding:16px}
+.profile-balance strong{font-size:23px;font-weight:950;color:var(--gold)}
+.profile-links{overflow:hidden}
+.profile-links button{
+  min-height:49px;padding:14px 15px;
+  color:#f0e9f7;font-size:11px;font-weight:850;
+  border-bottom-color:rgba(185,145,225,.13);
+}
+.profile-links button svg:first-child{color:#d7b4f1}
+.room-summary{padding:15px}
+.room-summary strong{font-size:21px;font-weight:950;color:var(--gold)}
+.room-summary b{font-weight:900;color:#f5effb}
+.private-code-card{
+  border:1px solid rgba(220,183,94,.28);border-radius:16px;
+  background:linear-gradient(145deg,#30253a,#1a1521);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 18px rgba(0,0,0,.2);
+}
+.room-player{padding:13px}
+.room-player b{font-weight:900;color:#fff}
+.room-player small{color:#b3a5c1}
+.room-waiting{
+  border:1px solid rgba(189,151,226,.2);border-radius:15px;
+  background:linear-gradient(145deg,#292036,#1a1522);
+}
+.room-waiting b{font-weight:900;color:#fff}
+.room-waiting p{color:#b9adc5}
+.game-board{
+  min-height:240px;padding:16px;border-radius:22px;
+  border:1px solid rgba(201,165,239,.3);
+  background:
+    radial-gradient(ellipse at 50% 40%,rgba(115,72,148,.42),transparent 65%),
+    linear-gradient(145deg,#2c2039,#171321 78%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.09),inset 0 -12px 25px rgba(0,0,0,.24),0 12px 25px rgba(0,0,0,.28);
+}
+.game-player{
+  border:1px solid rgba(190,151,226,.18);border-radius:13px;
+  background:linear-gradient(145deg,#261e31,#17131f);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 5px 12px rgba(0,0,0,.16);
+}
+.game-player.whose-turn,.match-player.is-attacker{
+  border-color:rgba(242,204,89,.62);
+  background:linear-gradient(145deg,#3b2b35,#211a27);
+  box-shadow:0 0 0 1px rgba(242,204,89,.12),0 0 18px rgba(242,204,89,.09);
+}
+.game-player-meta b{font-weight:900}
+.game-player-meta small{color:#b7a8c4}
+.game-card{
+  border:1px solid #e8e0ee!important;border-radius:9px!important;
+  background:linear-gradient(145deg,#fff 0%,#f4eff9 62%,#d8cde4 100%)!important;
+  color:#271d32!important;
+  box-shadow:0 7px 0 #887a94,0 10px 15px rgba(0,0,0,.4),inset 0 1px 0 #fff!important;
+  text-shadow:none!important;
+}
+.game-card.red{color:#c53d56!important}
+.game-card.selected{
+  border:2px solid #f2cc59!important;
+  transform:translateY(-12px);
+  box-shadow:0 8px 0 #9c7836,0 14px 18px rgba(0,0,0,.4),0 0 0 3px rgba(242,204,89,.18)!important;
+}
+.game-chat{overflow:hidden}
+.game-chat-head{font-weight:900;color:#fff}
+.game-chat-list{color:#e8dfef}
+.game-chat-form input,.profile-panel input,.modal-input{
+  border:1px solid rgba(190,151,226,.25);border-radius:11px;
+  background:#100d17;color:#fff;font-weight:700;
+}
+.modal-backdrop,.sheet-backdrop{background:rgba(4,3,7,.78);backdrop-filter:blur(10px)}
+.modal-card,.info-sheet{
+  border:1px solid rgba(198,158,236,.32);border-radius:22px;
+  background:linear-gradient(145deg,#292035,#17131f 76%);
+  box-shadow:0 22px 65px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.modal-head h2,.info-sheet h2{font-weight:950;color:#fff}
+.field-label{font-weight:850;color:#c8b6d8}
+.toast{
+  border:1px solid rgba(221,185,98,.32);border-radius:13px;
+  background:linear-gradient(145deg,#30243a,#1a1522);
+  color:#fff;font-weight:800;box-shadow:0 12px 28px rgba(0,0,0,.42);
+}
+.bottom-nav{
+  bottom:calc(10px + env(safe-area-inset-bottom));
+  width:min(calc(100% - 28px),560px);
+  padding:7px 8px;
+  border:1px solid rgba(196,157,231,.28);
+  border-radius:22px;
+  background:linear-gradient(180deg,rgba(39,29,51,.97),rgba(20,16,27,.98));
+  box-shadow:0 12px 30px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter:blur(20px);
+}
+.bottom-nav button{
+  min-height:46px;border-radius:15px;
+  color:#b9aec5;font-size:10px;font-weight:850;letter-spacing:.1px;
+}
+.bottom-nav button.active{
+  background:linear-gradient(145deg,#583879,#332342);
+  color:#f5d779;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 4px 10px rgba(0,0,0,.24);
+}
+.demo-banner{
+  border:1px solid rgba(221,185,98,.25);border-radius:13px;
+  background:linear-gradient(145deg,#30253a,#1b1523);color:#e8d7f5;
+}
+.auth-gate{background:radial-gradient(ellipse at 50% 38%,#281a38,#09080f 68%)}
+.auth-gate h1{font-weight:950;color:#fff}
+.auth-gate p{color:#c0b3ce}
+.splash-screen{background:#09080f}
+/* Keep the uploaded splash emblem exactly as supplied. */
+.splash-emblem{object-fit:contain;filter:none!important}
+@media(max-width:390px){
+  .app-content{padding-left:14px;padding-right:14px}
+  .topbar{height:76px}
+  .page{padding-top:21px}
+  .page-heading h1,.game-page-head h1,.match-heading h1{font-size:24px}
+  .free-case-banner{min-height:136px;padding:17px}
+  .bottom-nav{width:calc(100% - 22px);bottom:calc(8px + env(safe-area-inset-bottom))}
+  .bottom-nav button{min-height:43px;font-size:9px}
+  .store-art{height:120px}
+}
+@media(prefers-reduced-motion:reduce){
+  .primary-button,.secondary-button,.bottom-nav button,.game-card{transition:none!important}
+}
