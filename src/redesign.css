@@ -1463,3 +1463,171 @@ body h1,body h2,body h3,body h4,body h5,body h6{font-weight:950!important}
   font-weight: 900 !important;
   -webkit-text-stroke: .38px currentColor !important;
 }
+
+
+/* CRASHINO-inspired visual skin — visual-only pass.
+   Preserve the existing component tree, positions, dimensions and interactions. */
+:root{
+  --bg:#090610;
+  --panel:#160d24;
+  --panel2:#211032;
+  --line:rgba(177,105,255,.22);
+  --muted:#a897bb;
+  --accent:#a94cff;
+  --accent2:#d36cff;
+  --blue:#8e42d4;
+}
+html,body,#root{background:#090610!important}
+body{
+  background:
+    radial-gradient(ellipse at 50% -18%,rgba(144,48,235,.28),transparent 48%),
+    radial-gradient(ellipse at 100% 38%,rgba(79,24,128,.15),transparent 42%),
+    #090610!important;
+}
+.app-shell{background:transparent!important;color:#f8f2ff}
+.topbar{
+  border-bottom:1px solid rgba(177,105,255,.2)!important;
+  background:rgba(10,6,17,.94)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.24);
+}
+.brand span{color:#fff!important}
+.brand b{color:#d16bff!important;text-shadow:0 0 16px rgba(194,83,255,.55)}
+.online-count{color:#b6a2c9!important}
+.online-count i{background:#bdff79!important;box-shadow:0 0 10px #bdff79a0!important}
+.balance-pill,.avatar-button{
+  border-color:rgba(186,112,255,.36)!important;
+  background:linear-gradient(145deg,#241333,#140b20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 5px 16px rgba(0,0,0,.25);
+}
+.balance-value small{color:#b9a2ce!important}
+.balance-value b{color:#fff!important}
+.avatar-button{border-radius:13px!important}
+.avatar-button span{background:linear-gradient(145deg,#a84cf0,#54218a)!important;color:#fff!important}
+.balance-menu,.modal-card{
+  border:1px solid rgba(191,115,255,.34)!important;
+  background:linear-gradient(145deg,#241333,#130b1d 78%)!important;
+  box-shadow:0 22px 65px rgba(0,0,0,.62),0 0 28px rgba(145,52,220,.12)!important;
+}
+.currency-line{color:#c6b5d5!important}
+.currency-line b{color:#fff!important}
+.page-heading h1{color:#fff!important;text-shadow:0 3px 20px rgba(179,77,255,.16)}
+.eyebrow{color:#bd91e5!important;letter-spacing:1.15px!important}
+.heading-icon,.empty-mark{
+  border-color:rgba(184,103,255,.32)!important;
+  background:linear-gradient(145deg,#39204f,#1d102b)!important;
+  color:#e0b5ff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 7px 20px rgba(0,0,0,.25);
+}
+.free-case-banner{
+  position:relative!important;isolation:isolate;overflow:hidden;
+  border:1px solid rgba(207,133,255,.55)!important;
+  border-radius:19px!important;
+  background:
+    radial-gradient(ellipse at 86% 50%,rgba(217,95,255,.32),transparent 37%),
+    radial-gradient(ellipse at 8% 0%,rgba(130,53,219,.48),transparent 56%),
+    linear-gradient(112deg,#351052 0%,#21102f 52%,#130b20 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 30px rgba(0,0,0,.34),0 0 25px rgba(160,63,240,.12)!important;
+}
+.free-case-banner:after{
+  content:"";position:absolute;z-index:-1;right:13%;top:50%;width:112px;height:112px;
+  transform:translateY(-50%) rotate(18deg);border:1px solid rgba(236,190,255,.2);
+  border-radius:27px;background:linear-gradient(145deg,rgba(217,150,255,.16),rgba(92,30,143,.05));
+  box-shadow:0 0 32px rgba(196,92,255,.22),inset 0 0 24px rgba(255,255,255,.06);
+}
+.free-case-banner h2{color:#fff!important;font-size:21px!important;font-weight:900!important;text-shadow:0 2px 14px rgba(203,112,255,.35)}
+.free-case-banner p{color:#d3bee2!important}
+.soon-tag{
+  position:relative;z-index:1;border-color:rgba(255,214,105,.48)!important;
+  background:linear-gradient(180deg,#ffdf79,#c98a24)!important;color:#29152d!important;
+  box-shadow:0 4px 14px rgba(255,190,65,.2),inset 0 1px 0 rgba(255,255,255,.5);
+}
+.primary-button,.secondary-button,.menu-primary,.payment-option{
+  border-radius:12px!important;font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+  font-weight:800!important;letter-spacing:.05px!important;
+  transition:filter .16s ease,box-shadow .16s ease,transform .16s ease!important;
+}
+.primary-button,.menu-primary{
+  border:1px solid rgba(229,177,255,.55)!important;
+  background:linear-gradient(180deg,#d36bff 0%,#a13be9 48%,#7424bd 100%)!important;
+  color:#fff!important;text-shadow:0 1px 2px rgba(50,12,76,.35)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 5px 0 #4b1676,0 9px 20px rgba(128,36,190,.34)!important;
+}
+.secondary-button{
+  border:1px solid rgba(185,119,255,.48)!important;
+  background:linear-gradient(180deg,#38204e 0%,#241333 100%)!important;
+  color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 5px 0 #12091d,0 8px 17px rgba(0,0,0,.28)!important;
+}
+.primary-button:active,.secondary-button:active,.menu-primary:active{
+  transform:translateY(2px)!important;filter:brightness(1.08)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 #32104f,0 5px 12px rgba(0,0,0,.25)!important;
+}
+.primary-button:disabled,.secondary-button:disabled{filter:saturate(.45);opacity:.55}
+.text-button{color:#d7a8ff!important}
+.section-title h2,.table-empty b{color:#fff!important}
+.table-empty,.settings-block,.stats-overview,.profile-identity,.profile-balance,.profile-panel,.profile-links,
+.lobby-table-card,.room-summary,.room-players,.room-player,.game-player,.game-status-line,
+.game-board,.payment-method-card,.payment-notice{
+  border-color:rgba(174,102,238,.24)!important;
+  background:linear-gradient(145deg,rgba(39,23,55,.96),rgba(18,10,28,.98))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 9px 22px rgba(0,0,0,.2)!important;
+}
+.table-empty p,.store-copy p,.muted-note,.profile-identity p{color:#b09cbe!important}
+.lobby-card-top,.lobby-details,.stats-numbers div,.field-label{color:#c0adcf!important}
+.lobby-stake,.stats-numbers b,.profile-balance strong,.room-summary strong{color:#fff!important}
+.lobby-details span,.choice-group button,.modal-input,.profile-panel input{
+  border-color:rgba(177,105,255,.22)!important;background:#130b1e!important;color:#f5eaff!important;
+}
+.choice-group button.active{
+  border-color:#d28aff!important;background:linear-gradient(145deg,#7433a7,#4c226e)!important;
+  color:#fff!important;box-shadow:0 0 15px rgba(183,85,255,.22)!important;
+}
+.store-card{
+  border-color:rgba(181,104,245,.3)!important;border-radius:17px!important;
+  background:linear-gradient(145deg,#29163b,#150d21)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 24px rgba(0,0,0,.28)!important;
+}
+.store-art{
+  background:radial-gradient(ellipse,rgba(157,67,221,.34),transparent 72%)!important;
+  color:#e2baff!important;
+}
+.store-copy h3,.store-foot b{color:#fff!important}
+.store-foot span{border-color:rgba(255,210,107,.35)!important;background:rgba(255,190,65,.1)!important;color:#ffd36b!important}
+.win-ring{border-color:#4b2864!important;border-right-color:#d56dff!important;box-shadow:0 0 20px rgba(174,70,255,.16)}
+.win-ring span{color:#fff!important}
+.profile-avatar,.room-player-avatar,.game-player-avatar{
+  border:1px solid rgba(193,124,255,.35)!important;
+  background:linear-gradient(145deg,#7735a7,#32184c)!important;color:#fff!important;
+}
+.profile-links button{color:#eee2f7!important;border-color:rgba(174,102,238,.2)!important}
+.bottom-nav{
+  border:1px solid rgba(175,102,241,.24)!important;border-bottom:0!important;
+  border-radius:18px 18px 0 0!important;
+  background:rgba(15,8,23,.97)!important;
+  box-shadow:0 -8px 30px rgba(0,0,0,.28),0 0 24px rgba(134,49,194,.08)!important;
+}
+.bottom-nav button{color:#a18caf!important;font-weight:800!important}
+.bottom-nav button.active{
+  background:linear-gradient(180deg,rgba(143,62,194,.32),rgba(91,37,128,.18))!important;
+  color:#fff!important;box-shadow:inset 0 0 0 1px rgba(201,133,255,.2),0 0 16px rgba(161,62,218,.12)!important;
+}
+.bottom-nav button,.bottom-nav button span{
+  font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+  font-weight:800!important;-webkit-text-stroke:.12px currentColor!important;
+}
+.modal-head h2,.info-sheet h2{color:#fff!important}
+.close-button,.sheet-close{
+  border-color:rgba(185,115,255,.25)!important;background:#29183a!important;color:#e8caff!important;
+}
+.private-toggle,.payment-balance{border-color:rgba(177,105,255,.24)!important;background:rgba(12,7,19,.45)!important}
+.payment-hero{
+  border-color:rgba(190,115,255,.36)!important;
+  background:radial-gradient(ellipse at 85% 0%,rgba(194,85,255,.28),transparent 42%),linear-gradient(145deg,#32164a,#170d25 72%,#100919)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 15px 32px rgba(0,0,0,.32)!important;
+}
+.payment-balance strong{color:#ffda79!important}
+.toast{border-color:rgba(185,115,255,.32)!important;background:#241333!important;color:#fff!important}
+@media(max-width:390px){
+  .free-case-banner:after{right:7%;width:88px;height:88px}
+  .primary-button,.secondary-button{letter-spacing:0!important}
+}
