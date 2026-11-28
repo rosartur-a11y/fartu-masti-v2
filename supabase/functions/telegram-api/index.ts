@@ -83,8 +83,9 @@ function canBeatDurak(attack:DurakCard,defense:DurakCard,trumpSuit:string){
 function refillDurakHands(state:any,attackerId:string,defenderId:string){
   const players=state.players;const attackerIndex=players.findIndex((p:any)=>String(p.telegramId)===String(attackerId));
   const defenderIndex=players.findIndex((p:any)=>String(p.telegramId)===String(defenderId));
-  const afterDefender=players.slice(defenderIndex+1).concat(players.slice(0,defenderIndex));
-  const order=[players[attackerIndex],...afterDefender.filter((p:any)=>String(p.telegramId)!==String(attackerId)),players[defenderIndex]];
+  const afterAttacker=players.slice(attackerIndex+1).concat(players.slice(0,attackerIndex));
+  const order=[players[attackerIndex],...afterAttacker.filter((p:any)=>String(p.telegramId)!==String(defenderId))];
+  if(defenderIndex>=0)order.push(players[defenderIndex]);
   for(const p of order){if(!p||p.out)continue;const id=String(p.telegramId);while(state.hands[id].length<6&&state.drawPile.length>0)state.hands[id].push(state.drawPile.pop());}
 }
 function checkDurakFinish(state:any){
