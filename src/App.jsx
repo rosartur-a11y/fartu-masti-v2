@@ -127,7 +127,7 @@ function PrivateJoinModal({onClose,onJoin}) {
 
 function CreateTableModal({onClose,onCreate,balance}) {
   const [stake,setStake]=useState('50');const [mode,setMode]=useState('Подкидной');const [deck,setDeck]=useState(36);const [players,setPlayers]=useState(2);const [privateRoom,setPrivateRoom]=useState(false);const [code,setCode]=useState('');
-  const maxPlayers=deck===24?4:6;
+  const maxPlayers=deck===24?3:deck===36?5:6;
   return <div className="modal-backdrop" onClick={onClose}><div className="modal-card" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">НОВАЯ ПАРТИЯ</span><h2>Создать стол</h2></div><button className="close-button" onClick={onClose}><X/></button></div>
     <label className="field-label">Ставка, ₽</label><input className="modal-input" type="number" min="50" step="1" max={balance??0} value={stake} onChange={e=>setStake(e.target.value)}/>
     <label className="field-label">Режим игры</label><div className="choice-group full-choice">{['Подкидной','Переводной'].map(v=><button key={v} className={mode===v?'active':''} onClick={()=>setMode(v)}>{v}</button>)}</div>
