@@ -195,3 +195,5 @@
 .history-card>b{font-size:15px}
 .history-card>span{color:#aab7ca;font-size:9px}
 .history-card>small{color:#7f8ea3;font-size:8px}
+
+.info-sheet{touch-action:pan-y}
