@@ -97,5 +97,5 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 .splash-screen .splash-core{animation:fmLogoForge 4.3s cubic-bezier(.16,.76,.22,1) both}
 
 
-.splash-screen .splash-core img{animation:none}
+.splash-screen .splash-core img{opacity:1;transform:none;animation:none}
 
