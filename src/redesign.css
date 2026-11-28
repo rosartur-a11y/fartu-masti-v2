@@ -185,7 +185,7 @@
 .voice-status-line{margin:6px 0 0;text-align:right;color:#8797ad;font-size:8px}
 
 .win-ring{position:relative;border:0;background:conic-gradient(#8b9dbd var(--win-percent,0%),#34445c 0);isolation:isolate}
-.win-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#141f2d;z-index:-1}
+.win-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#141f2d;z-index:0}.win-ring span,.win-ring small{position:relative;z-index:1}
 .stats-history{display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 2px 8px;scrollbar-width:none}
 .stats-history::-webkit-scrollbar{display:none}
 .history-card{flex:0 0 170px;display:flex;flex-direction:column;gap:7px;padding:13px;border:1px solid var(--line);border-radius:13px;background:#141f2d}
