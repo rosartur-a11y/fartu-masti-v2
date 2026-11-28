@@ -251,7 +251,7 @@ function StatsPage() {
 function ProfilePage({user,balance,onSaveNickname,saving,onTopUp}) {
   const [nickname,setNickname]=useState(user?.nickname||'');
   const [editing,setEditing]=useState(!user?.nickname);
-  const [infoOpen,setInfoOpen]=useState(false);
+  const [infoOpen,setInfoOpen]=useState(false);const sheetTouch=useRef(null);
   useEffect(()=>setNickname(user?.nickname||''),[user?.nickname]);
   return <div className="page"><PageHeading eyebrow="ТВОЙ АККАУНТ" title="Профиль" icon={UserRound}/>
     <section className="profile-identity"><div className="profile-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.firstName||'FM').slice(0,1).toUpperCase()}</div><div><span className="eyebrow">TELEGRAM</span><h2>{user?.nickname||user?.firstName||'Игрок'}</h2><p>Профиль привязан к Telegram</p></div></section>
@@ -259,7 +259,7 @@ function ProfilePage({user,balance,onSaveNickname,saving,onTopUp}) {
     <section className="profile-panel"><span className="eyebrow">ИГРОВОЕ ИМЯ</span>{editing?<form onSubmit={async e=>{e.preventDefault();if(await onSaveNickname(nickname))setEditing(false);}}><input value={nickname} onChange={e=>setNickname(e.target.value.replace(/[^a-zA-Z0-9]/g,'').slice(0,8))} minLength={4} maxLength={8} placeholder="4–8 латинских символов" required/><button className="primary-button" disabled={saving}>{saving?'Сохраняю…':'Сохранить'}</button></form>:<div className="nickname-line"><b>{user?.nickname}</b><button className="text-button" onClick={()=>setEditing(true)}>Изменить</button></div>}</section>
     <section className="profile-panel"><span className="eyebrow">ПРОМОКОД</span><form onSubmit={e=>{e.preventDefault();}}><input placeholder="Введи промокод"/><button className="secondary-button" type="submit">Активировать</button></form></section>
     <div className="profile-links"><button onClick={()=>{}}><Users/> Приглашать друзей <ChevronRight/></button><button onClick={()=>setInfoOpen(true)}><CircleHelp/> Правила игры <ChevronRight/></button><button onClick={()=>setInfoOpen(true)}><Headphones/> Поддержка <ChevronRight/></button><button onClick={()=>setInfoOpen(true)}><Settings/> Документы и информация <ChevronRight/></button></div>
-    {infoOpen&&<div className="sheet-backdrop" onClick={()=>setInfoOpen(false)}><div className="info-sheet" onClick={e=>e.stopPropagation()}><div className="sheet-handle"/><button className="sheet-close" onClick={()=>setInfoOpen(false)}><X/></button><h2>Информация</h2><p>Пользовательское соглашение</p><p>Политика конфиденциальности</p><p>Контакты и поддержка</p></div></div>}
+    {infoOpen&&<div className="sheet-backdrop" onClick={()=>setInfoOpen(false)}><div className="info-sheet" onClick={e=>e.stopPropagation()} onTouchStart={e=>{sheetTouch.current=e.touches[0].clientY;}} onTouchEnd={e=>{if(sheetTouch.current!==null&&e.changedTouches[0].clientY-sheetTouch.current>60)setInfoOpen(false);sheetTouch.current=null;}}><div className="sheet-handle"/><button className="sheet-close" onClick={()=>setInfoOpen(false)}><X/></button><h2>Информация</h2><p>Пользовательское соглашение</p><p>Политика конфиденциальности</p><p>Контакты и поддержка</p></div></div>}
   </div>;
 }
 
