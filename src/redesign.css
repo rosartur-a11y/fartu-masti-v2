@@ -1449,18 +1449,17 @@ body h1,body h2,body h3,body h4,body h5,body h6{font-weight:950!important}
 }
 
 
-/* Navigation labels: use the heaviest available Manrope face and reinforce
-   the glyph strokes so the four tab names read clearly on iPhone. */
+/* Extra-bold navigation labels: roughly 3x the previous stroke thickness. */
 .app-shell .bottom-nav button,
 .app-shell .bottom-nav button span {
-  font-family: Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-family: "Arial Black", Arial, -apple-system, BlinkMacSystemFont, sans-serif !important;
   font-weight: 900 !important;
-  -webkit-text-stroke: .32px currentColor !important;
-  letter-spacing: .12px !important;
+  -webkit-text-stroke: 1px currentColor !important;
+  letter-spacing: .18px !important;
   opacity: 1 !important;
 }
 .app-shell .bottom-nav button.active,
 .app-shell .bottom-nav button.active span {
   font-weight: 900 !important;
-  -webkit-text-stroke: .38px currentColor !important;
+  -webkit-text-stroke: 1.15px currentColor !important;
 }
