@@ -629,3 +629,23 @@ footer.bottom-nav.bottom-nav{
   .balance-pill{width:72px!important;max-width:72px!important;flex-basis:72px!important}
   .avatar-button{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;flex-basis:38px!important}
 }
+
+
+/* Navigation interaction: soft neutral bubble only, no blue outline or blue accent. */
+.app-shell footer.bottom-nav button.active{
+  color:#fff!important;
+  background:rgba(245,248,252,.22)!important;
+  border:1px solid rgba(235,240,247,.28)!important;
+  outline:0!important;
+  box-shadow:0 0 0 4px rgba(235,240,247,.06),inset 0 1px 0 rgba(255,255,255,.16)!important;
+}
+.app-shell footer.bottom-nav button:focus-visible{
+  outline:0!important;
+  box-shadow:0 0 0 4px rgba(235,240,247,.08)!important;
+}
+.app-shell footer.bottom-nav button:active{
+  outline:0!important;
+  border-color:rgba(235,240,247,.35)!important;
+  background:rgba(245,248,252,.27)!important;
+  box-shadow:0 0 0 5px rgba(235,240,247,.08),inset 0 1px 8px rgba(255,255,255,.12)!important;
+}
