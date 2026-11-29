@@ -677,3 +677,153 @@ footer.bottom-nav.bottom-nav{
   outline:0!important;
   box-shadow:0 0 0 4px rgba(235,238,243,.07),inset 0 1px 7px rgba(255,255,255,.10)!important;
 }
+
+
+
+
+/* Brand asset: tightly crop the original high-resolution wordmark inside its square canvas */
+.topbar .brand-area { display:flex!important; align-items:center!important; min-width:0!important; gap:7px!important; }
+.topbar .brand-area .brand {
+  display:flex!important; align-items:center!important; justify-content:flex-start!important;
+  flex:0 0 124px!important; width:124px!important; min-width:124px!important; max-width:124px!important;
+  height:66px!important; overflow:visible!important; background:transparent!important;
+}
+.topbar .brand-area .brand img {
+  display:block!important; width:124px!important; height:66px!important;
+  max-width:124px!important; max-height:66px!important;
+  object-fit:contain!important; object-position:center!important;
+  background:transparent!important; mix-blend-mode:normal!important; filter:none!important;
+  border-radius:0!important; image-rendering:auto!important;
+}
+.topbar .brand-area .online-count { white-space:nowrap!important; flex:0 1 auto!important; min-width:0!important; }
+@media(max-width:390px) {
+  .topbar .brand-area { gap:5px!important; }
+  .topbar .brand-area .brand {
+    flex:0 0 116px!important; width:116px!important; min-width:116px!important; max-width:116px!important; height:64px!important;
+  }
+  .topbar .brand-area .brand img {
+    width:116px!important; height:64px!important; max-width:116px!important; max-height:64px!important;
+  }
+}
+@media(max-width:370px) {
+  .topbar .brand-area .brand {
+    flex:0 0 108px!important; width:108px!important; min-width:108px!important; max-width:108px!important; height:60px!important;
+  }
+  .topbar .brand-area .brand img {
+    width:108px!important; height:60px!important; max-width:108px!important; max-height:60px!important;
+  }
+}
+.home-hero {
+  position:relative!important; isolation:isolate!important; width:100%!important;
+  height:auto!important; min-height:0!important; max-height:none!important;
+  aspect-ratio:52 / 29!important; overflow:hidden!important; padding:0!important;
+  border-radius:18px!important; background:#05070c!important;
+}
+.home-hero:before,.home-hero-shade,.home-hero-copy,.home-hero-art,.home-hero-label,.home-hero-dots { display:none!important; }
+.home-hero-image {
+  position:absolute!important; top:-12%!important; left:-6%!important; display:block!important;
+  width:112%!important; height:119%!important; max-width:none!important; max-height:none!important;
+  aspect-ratio:auto!important; object-fit:fill!important; object-position:center!important;
+  transform:none!important; border-radius:inherit!important;
+}
+.home-hero-cta {
+  position:absolute!important; z-index:40!important;
+  right:3%!important; bottom:5%!important;
+  width:34%!important; height:15%!important; min-height:0!important;
+  display:flex!important; align-items:center!important; justify-content:center!important;
+  padding:0!important; border:0!important; border-radius:999px!important;
+  background:transparent!important; color:#fff!important;
+  font-size:clamp(16px,4.6vw,20px)!important; font-weight:900!important;
+  line-height:1!important; text-shadow:none!important;
+  box-shadow:none!important;
+  white-space:nowrap!important;
+}
+
+
+/* Header emblem: compact iPhone sizing; preserve the 1080px source asset. */
+.topbar .brand-area .brand{flex:0 0 140px!important;width:140px!important;min-width:140px!important;max-width:140px!important;height:58px!important;overflow:visible!important}
+.topbar .brand-area .brand img{width:140px!important;height:58px!important;max-width:140px!important;max-height:58px!important;object-fit:contain!important;image-rendering:auto!important;filter:none!important}
+@media(max-width:390px){.topbar .brand-area .brand{flex-basis:112px!important;width:112px!important;min-width:112px!important;max-width:112px!important;height:46px!important}.topbar .brand-area .brand img{width:112px!important;height:46px!important;max-width:112px!important;max-height:46px!important}}
+@media(max-width:370px){.topbar .brand-area .brand{flex-basis:112px!important;width:112px!important;min-width:112px!important;max-width:112px!important;height:46px!important}.topbar .brand-area .brand img{width:112px!important;height:46px!important;max-width:112px!important;max-height:46px!important}}
+
+
+/* Bottom navigation: translucent main-background glass with bright white labels and a soft blue active pill. */
+.app-shell footer.bottom-nav{
+  background:rgba(11,14,20,.78)!important;
+  background-color:rgba(11,14,20,.78)!important;
+  background-image:none!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.05)!important;
+  backdrop-filter:blur(18px) saturate(115%)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(115%)!important;
+}
+.app-shell footer.bottom-nav button,
+.app-shell footer.bottom-nav button span{
+  color:#fff!important;
+  font-weight:900!important;
+}
+.app-shell footer.bottom-nav button{
+  border:1px solid transparent!important;
+  border-radius:999px!important;
+  outline:0!important;
+  transition:background-color .16s ease,box-shadow .16s ease,transform .16s ease!important;
+}
+.app-shell footer.bottom-nav button.active{
+  color:#fff!important;
+  background:rgba(37,99,235,.30)!important;
+  border:1px solid rgba(59,130,246,.48)!important;
+  box-shadow:0 0 12px rgba(37,99,235,.22),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.app-shell footer.bottom-nav button:active{
+  color:#fff!important;
+  background:rgba(37,99,235,.42)!important;
+  border-color:rgba(96,165,250,.62)!important;
+  box-shadow:0 0 15px rgba(37,99,235,.28),inset 0 1px 5px rgba(255,255,255,.12)!important;
+  transform:scale(.96)!important;
+}
+.app-shell footer.bottom-nav button:focus-visible{
+  outline:0!important;
+  box-shadow:0 0 0 2px rgba(59,130,246,.22)!important;
+}
+
+
+/* FINAL bottom navigation override — match the app background, retain translucency, white labels, blue active pill. */
+footer.bottom-nav,
+.app-shell footer.bottom-nav {
+  background: rgba(11,14,20,.82) !important;
+  background-color: rgba(11,14,20,.82) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255,255,255,.10) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 26px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.05) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+footer.bottom-nav button,
+footer.bottom-nav button span,
+.app-shell footer.bottom-nav button,
+.app-shell footer.bottom-nav button span {
+  color: #fff !important;
+  font-weight: 900 !important;
+}
+footer.bottom-nav button,
+.app-shell footer.bottom-nav button {
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  outline: none !important;
+}
+footer.bottom-nav button.active,
+.app-shell footer.bottom-nav button.active {
+  color: #fff !important;
+  background: rgba(37,99,235,.30) !important;
+  border: 1px solid rgba(59,130,246,.32) !important;
+  box-shadow: 0 2px 12px rgba(37,99,235,.16), inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+footer.bottom-nav button:active,
+.app-shell footer.bottom-nav button:active {
+  color: #fff !important;
+  background: rgba(37,99,235,.38) !important;
+  border-color: rgba(96,165,250,.40) !important;
+  box-shadow: 0 2px 14px rgba(37,99,235,.20) !important;
+  transform: scale(.97) !important;
+}

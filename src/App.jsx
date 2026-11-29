@@ -15,7 +15,7 @@ const BANK_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxR
 const TABLE_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/e84ec635-0db3-43a4-9a36-e4f85e8a4b4b.jpg';
 
 function Brand() {
-  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.png" alt="FARTU MASTI"/></div>;
+  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem-header-embedded.svg?v=20261129l" alt="FARTU MASTI"/></div>;
 }
 
 function Header({ user, balance, online, section, onProfile, onTopUp, onNavigate, demo=false }) {
@@ -48,7 +48,7 @@ function PageHeading({eyebrow, title}) {
   return <div className="page-heading"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1></div></div>;
 }
 
-function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,tables,loading,demo=false,notify}) {
+function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,onOpenCases,tables,loading,demo=false,notify}) {
   const [mode,setMode]=useState('Подкидной');
   const [deck,setDeck]=useState(36);
   const [showAll,setShowAll]=useState(false);
@@ -62,7 +62,7 @@ function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,tables,loading,demo=fal
         <p>Найди соперника и сыграй партию в Дурака</p>
         <div className="home-hero-meta"><span><Users size={14}/> {tables.length} столов в лобби</span><span className="home-meta-dot"/></div>
       </div>
-      <div className="home-hero-art" aria-hidden="true"><img src="/assets/free-case-art.svg" alt=""/></div>
+      <img className="home-hero-image" src="/assets/fm-home-banner.webp?v=20261129c" alt="Бесплатный кейс — открывай каждые 24 часа"/><button type="button" className="home-hero-cta" onClick={onOpenCases}>Перейти</button>
       <div className="home-hero-label">PLAY<br/>SMART</div>
       <div className="home-hero-dots" aria-label="Слайд 1 из 1"><i className="active"/><i/><i/></div>
     </section>
@@ -335,7 +335,7 @@ function CreateTableModal({onClose,onCreate,balance}) {
 
 function SplashScreen() {
   return <div className="splash-screen" aria-label="FARTU MASTI">
-    <img className="splash-emblem" src="https://doop.design/a/9BZ9KYsck4.png" alt="FARTU MASTI"/>
+    <img className="splash-emblem" src="/assets/fartu-masti-emblem-upload.png?v=20261129f" alt="FARTU MASTI"/>
   </div>;
 }
 
@@ -370,7 +370,7 @@ export default function App() {
   if(authStatus==='loading'||authStatus==='guest')return <AuthGate status={authStatus==='guest'?'guest':authStatus} error={authError} onRetry={authenticate}/>;
   return <div className={`app-shell ${isDemo?'demo-mode':''}`}><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp} onNavigate={changeTab} demo={isDemo}/><main>
      {paymentPanel?<PaymentPage type={paymentPanel} balance={balance} onBack={()=>setPaymentPanel(null)}/>:<>
-       {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} notify={notify} onExit={()=>{setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)} onCopy={value=>{navigator.clipboard?.writeText(value).then(()=>notify('Код скопирован')).catch(()=>notify('Не удалось скопировать код'));}}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} tables={tables} loading={lobbyLoading} demo={isDemo}/>)}
+       {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} notify={notify} onExit={()=>{setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)} onCopy={value=>{navigator.clipboard?.writeText(value).then(()=>notify('Код скопирован')).catch(()=>notify('Не удалось скопировать код'));}}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} onOpenCases={()=>setActive("cases")} tables={tables} loading={lobbyLoading} demo={isDemo}/>)}
        {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage demo={isDemo}/>}{active==='profile'&&<ProfilePage user={user} balance={balance} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp} demo={isDemo}/>}
      </>}
    
