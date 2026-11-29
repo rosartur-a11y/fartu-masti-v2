@@ -18,7 +18,7 @@ const SPLASH_IMAGE = 'https://d2jqrm6oza8nb6.cloudfront.net/datasets/0d3e307e-41
 const FREE_CASE_BANNER = 'https://d2jqrm6oza8nb6.cloudfront.net/datasets/b66a211b-1780-4023-8646-ab120156ee0f.jpeg?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiMDQzNzJkNmVlZDEzOWNkMSIsImJ1Y2tldCI6InJ1bndheS1kYXRhc2V0cyIsImV4cCI6MTc5NjA0NjU3NH0.zYvA-TO1xGXxDA5DcmXJXxVatV3pZdxSrlyB27zHRTk';
 
 function Brand() {
-  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.png" alt="FARTU MASTI"/></div>;
+  return <div className="brand" aria-label="FARTU MASTI"><img src={BRAND_EMBLEM} alt="FARTU MASTI"/></div>;
 }
 
 function Header({ user, balance, online, section, onProfile, onTopUp, onNavigate, demo=false }) {
