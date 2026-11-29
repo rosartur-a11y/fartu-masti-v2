@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Activity, ArrowDown, ArrowLeft, ArrowRight, BarChart3, ChevronRight, CircleHelp, Coins, Gift, Gamepad2, History, LockKeyhole, Plus, Settings, ShieldCheck, ShoppingBag, Spade, Trophy, Users, X, LogIn, LoaderCircle, Wallet, UserRound, Copy, Headphones, Mic, MicOff } from 'lucide-react';
+import { Activity, ArrowDown, ArrowLeft, ArrowRight, BarChart3, ChevronRight, CircleHelp, Coins, Gift, Gamepad2, History, LockKeyhole, Plus, Settings, ShieldCheck, ShoppingBag, Spade, Trophy, Users, X, LogIn, LoaderCircle, Wallet, UserRound, Headphones, Mic, MicOff } from 'lucide-react';
 
 const API_URL = 'https://irhaiqclqemogghhylrf.supabase.co/functions/v1/telegram-api';
 let telegramInitData = '';
@@ -94,7 +94,7 @@ function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,onOpenCases,tables,load
     </section>
   </div>;
 }
-function RoomPage({table,user,onBack,onCopy,onLeave,onStart}) {
+function RoomPage({table,user,onBack,onLeave,onStart}) {
   if(!table) return null;
   const isHost=String(table.hostTelegramId)===String(user?.telegramId);
   return <div className="page room-page">
@@ -106,7 +106,7 @@ function RoomPage({table,user,onBack,onCopy,onLeave,onStart}) {
       <div><span className="eyebrow">КОЛОДА</span><b>{table.deck} карт</b></div>
       <div><span className="eyebrow">ИГРОКИ</span><b>{table.players?.length||0}/{table.maxPlayers}</b></div>
     </section>
-    {table.isPrivate&&table.inviteCode&&<section className="private-code-card"><div><span className="eyebrow">КОД ПРИВАТНОГО СТОЛА</span><strong>{table.inviteCode}</strong></div><button className="secondary-button" onClick={()=>onCopy(table.inviteCode)}><Copy size={15}/> Копировать</button></section>}
+    {table.isPrivate&&table.inviteCode&&<section className="private-code-card"><div><span className="eyebrow">КОД ПРИВАТНОГО СТОЛА</span><strong>{table.inviteCode}</strong></div></section>}
     <section className="section-block">
       <div className="section-title"><div><span className="eyebrow">УЧАСТНИКИ</span><h2>За столом</h2></div><span className="room-live"><i/> Обновляется</span></div>
       <div className="room-players">{(table.players||[]).map(player=><div className="room-player" key={player.telegramId}><div className="room-player-avatar">{player.photoUrl?<img src={player.photoUrl} alt=""/>:player.nickname.slice(0,1).toUpperCase()}</div><div><b>{player.nickname}</b><small>{String(table.hostTelegramId)===String(player.telegramId)?'Создатель стола':`Место ${player.seat}`}</small></div>{String(table.hostTelegramId)===String(player.telegramId)&&<span className="host-label">ХОСТ</span>}</div>)}
@@ -397,7 +397,7 @@ export default function App() {
   if(authStatus==='loading'||authStatus==='guest')return <AuthGate status={authStatus==='guest'?'guest':authStatus} error={authError} onRetry={authenticate}/>;
   return <div className={`app-shell ${isDemo?'demo-mode':''}`}><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp} onNavigate={changeTab} unlimitedBalance={Boolean(user?.unlimitedBalance)} demo={isDemo}/><main>
      {paymentPanel?<PaymentPage type={paymentPanel} balance={balance} onBack={()=>setPaymentPanel(null)}/>:<>
-       {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} notify={notify} onExit={()=>{setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)} onCopy={value=>{navigator.clipboard?.writeText(value).then(()=>notify('Код скопирован')).catch(()=>notify('Не удалось скопировать код'));}}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} onOpenCases={()=>setActive("cases")} tables={tables} loading={lobbyLoading} demo={isDemo}/>)}
+       {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} notify={notify} onExit={()=>{setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} onOpenCases={()=>setActive("cases")} tables={tables} loading={lobbyLoading} demo={isDemo}/>)}
        {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage demo={isDemo}/>}{active==='profile'&&<ProfilePage user={user} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp} demo={isDemo}/>}
      </>}
    
