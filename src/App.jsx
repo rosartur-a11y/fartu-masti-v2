@@ -5,10 +5,10 @@ const API_URL = 'https://irhaiqclqemogghhylrf.supabase.co/functions/v1/telegram-
 let telegramInitData = '';
 
 const navItems = [
-  { id: 'games', label: 'Игра' },
-  { id: 'cases', label: 'Магазин' },
-  { id: 'earnings', label: 'Статистика' },
-  { id: 'profile', label: 'Профиль' },
+  { id: 'games', label: 'Игра', icon: Gamepad2 },
+  { id: 'cases', label: 'Магазин', icon: ShoppingBag },
+  { id: 'earnings', label: 'Статистика', icon: BarChart3 },
+  { id: 'profile', label: 'Профиль', icon: UserRound },
 ];
 
 const BANK_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/d7de464f-98ee-4d61-b9ad-c4eb7f2b3bc6.jpg';
@@ -18,19 +18,25 @@ function Brand() {
   return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.png" alt="FARTU MASTI"/></div>;
 }
 
-function Header({ user, balance, online, section, onProfile, onTopUp, demo=false }) {
+function Header({ user, balance, online, section, onProfile, onTopUp, onNavigate, demo=false }) {
   const [balanceOpen, setBalanceOpen] = useState(false);
   useEffect(()=>setBalanceOpen(false),[section]);
   return <header className="topbar">
-    <div className="brand-area"><Brand/><span className="online-count"><i/> {online == null ? "— онлайн" : `${online} онлайн`}</span></div>
-    <div className="top-actions">
-      <button className={`balance-pill ${balanceOpen ? 'is-open' : ''}`} onClick={()=>setBalanceOpen(v=>!v)} aria-expanded={balanceOpen}>
-        <span className="balance-value"><small>{demo?'DEMO · БАЛАНС':'Баланс'}</small><b>{balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></span><ArrowDown size={14}/>
-      </button>
-      <button className="avatar-button" onClick={onProfile} aria-label="Открыть профиль">
-        {user?.photoUrl ? <img src={user.photoUrl} alt=""/> : <span>{(user?.nickname || user?.firstName || 'FM').slice(0,1).toUpperCase()}</span>}
-      </button>
+    <div className="header-main-row">
+      <div className="brand-area"><Brand/><span className="online-count"><i/> {online == null ? "— онлайн" : `${online} онлайн`}</span></div>
+      <div className="top-actions">
+        <button className={`balance-pill ${balanceOpen ? 'is-open' : ''}`} onClick={()=>setBalanceOpen(v=>!v)} aria-expanded={balanceOpen}>
+          <span className="balance-value"><small>{demo?'DEMO · БАЛАНС':'Баланс'}</small><b>{balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></span><ArrowDown size={14}/>
+        </button>
+        <button className="avatar-button" onClick={onProfile} aria-label="Открыть профиль">
+          {user?.photoUrl ? <img src={user.photoUrl} alt=""/> : <span>{(user?.nickname || user?.firstName || 'FM').slice(0,1).toUpperCase()}</span>}
+        </button>
+      </div>
     </div>
+    {demo&&<div className="header-auth-actions">
+      <a className="header-login" href="https://t.me/Fartumastiibot"><LogIn size={15}/> Войти</a>
+      <a className="header-register" href="https://t.me/Fartumastiibot"><UserRound size={15}/> Регистрация</a>
+    </div>}
     {balanceOpen && <div className="balance-menu">
       <div className="currency-line"><span>{demo?'Демо-рубли':'Рубли'}</span><b>{balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></div>
       {demo ? <p className="demo-lock-note">Демо-баланс нельзя пополнить или вывести. Войди через Telegram, чтобы использовать свой аккаунт.</p> : <><div className="currency-line"><span>Доллары</span><b>— $</b></div><button className="menu-primary" onClick={()=>{setBalanceOpen(false);onTopUp();}}>Пополнить</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Wallet size={16}/> СБП</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Coins size={16}/> USDT</button></>}
@@ -38,8 +44,8 @@ function Header({ user, balance, online, section, onProfile, onTopUp, demo=false
   </header>;
 }
 
-function PageHeading({eyebrow, title, icon:Icon}) {
-  return <div className="page-heading"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1></div>{Icon&&<span className="heading-icon"><Icon size={20}/></span>}</div>;
+function PageHeading({eyebrow, title}) {
+  return <div className="page-heading"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1></div></div>;
 }
 
 function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,tables,loading,demo=false,notify}) {
@@ -47,33 +53,39 @@ function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,tables,loading,demo=fal
   const [deck,setDeck]=useState(36);
   const [showAll,setShowAll]=useState(false);
   const visibleTables=showAll?tables:tables.slice(0,3);
-  return <div className="page games-page">
-    <section className="free-case-banner">
-      <div className="free-case-copy">
-        <span className="eyebrow"><i className="case-live-mark"/> КАЖДЫЕ 24 ЧАСА</span>
-        <h2>Бесплатный кейс</h2>
-        <p>Забирай ежедневную награду и пополняй коллекцию</p>
-        <span className="case-banner-note">ЕЖЕДНЕВНАЯ КОЛЛЕКЦИЯ</span>
+  return <div className="page games-page home-v2">
+    <section className="home-hero">
+      <div className="home-hero-shade"/>
+      <div className="home-hero-copy">
+        <span className="home-kicker"><i/> FARTU MASTI · ОНЛАЙН</span>
+        <h1>ТВОЙ ХОД.<br/><em>ТВОЯ МАСТЬ.</em></h1>
+        <p>Найди соперника и сыграй партию в Дурака</p>
+        <div className="home-hero-meta"><span><Users size={14}/> {tables.length} столов в лобби</span><span className="home-meta-dot"/></div>
       </div>
-      <div className="free-case-art" aria-hidden="true"><img src="/assets/free-case-art.svg" alt=""/></div>
-      <span className="soon-tag">СКОРО</span>
+      <div className="home-hero-art" aria-hidden="true"><img src="/assets/free-case-art.svg" alt=""/></div>
+      <div className="home-hero-label">PLAY<br/>SMART</div>
+      <div className="home-hero-dots" aria-label="Слайд 1 из 1"><i className="active"/><i/><i/></div>
     </section>
-    <div className="game-actions">
-      <button className="primary-button" disabled={demo} onClick={()=>onCreate(mode,deck)}><Plus size={18}/> Создать стол</button>
-      <button className="secondary-button" disabled={demo} onClick={()=>onFind(mode,deck)}><Users size={18}/> Быстрый поиск</button>
+
+    <section className="home-quick-card home-quick-card-wide" aria-label="Быстрый старт">
+      <button type="button" className="home-quick-start" onClick={()=>onFind(mode,deck)} disabled={demo}>
+        <span className="home-quick-icon"><Gamepad2 size={22}/></span>
+        <span className="home-quick-copy"><b>Быстрый старт</b></span>
+        <ArrowRight size={21}/>
+      </button>
+    </section>
+
+    <div className="home-secondary-actions">
+      <button type="button" className="home-create-link" onClick={()=>onCreate(mode,deck)} disabled={demo}><Plus size={15}/> Создать стол</button>
+      <button type="button" className="home-private-link" onClick={onJoinPrivate}>Войти по коду <ArrowRight size={14}/></button>
     </div>
-    <section className="section-block">
-      <div className="section-title"><div><span className="eyebrow">ИГРОВОЕ ЛОББИ</span><h2>Столы</h2></div><button className="text-button" onClick={()=>setShowAll(v=>!v)}>{showAll?'Свернуть':'Все столы'} <ArrowRight size={15}/></button></div>
-      {loading?<div className="table-empty"><LoaderCircle className="spinner"/><b>Загружаем столы</b></div>:visibleTables.length===0?<div className="table-empty"><div className="empty-mark"><Spade size={22}/></div><b>Пока нет открытых столов</b><p>Создай свой стол или попробуй быстрый поиск соперника.</p></div>:<div className="tables-carousel">{visibleTables.map((table,index)=><article className="lobby-table-card" key={table.id}><div className="lobby-card-top"><span>СТОЛ #{String(table.id).slice(0,6).toUpperCase()}</span><span className="table-open-dot">ОТКРЫТ</span></div><div className="lobby-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div><div className="lobby-details"><span><Users size={13}/> {table.players}/{table.maxPlayers}</span><span>{table.deck} карт</span><span>{table.mode}</span></div><button className="secondary-button" disabled={demo||table.players>=table.maxPlayers} onClick={()=>onJoin(table)}>{demo?'Только просмотр':'Войти за стол'}</button></article>)}</div>}
-    </section>
-    <section className="section-block settings-block">
-      <div className="section-title"><div><span className="eyebrow">ПАРАМЕТРЫ</span><h2>Быстрый старт</h2></div></div>
-      <div className="choice-row"><span>Режим</span><div className="choice-group">{['Подкидной','Переводной'].map(v=><button key={v} className={mode===v?'active':''} onClick={()=>setMode(v)}>{v}</button>)}</div></div>
-      <div className="choice-row"><span>Колода</span><div className="choice-group">{[24,36,52].map(v=><button key={v} className={deck===v?'active':''} onClick={()=>setDeck(v)}>{v}</button>)}</div></div>
+
+    <section className="home-lobby-section">
+      <div className="home-section-head"><div><span className="home-overline">ИГРАЙ С ДРУГИМИ</span><h2>Открытые столы</h2></div><button className="home-see-all" onClick={()=>setShowAll(v=>!v)}>{showAll?'Свернуть':'Все'} <ArrowRight size={15}/></button></div>
+      {loading?<div className="table-empty"><LoaderCircle className="spinner"/><b>Загружаем столы</b></div>:visibleTables.length===0?<div className="table-empty"><div className="empty-mark"><Spade size={22}/></div><b>Пока нет открытых столов</b><p>Создай свой стол или попробуй быстрый поиск соперника.</p></div>:<div className="tables-carousel">{visibleTables.map(table=><article className="lobby-table-card" key={table.id}><div className="lobby-card-top"><span>СТОЛ #{String(table.id).slice(0,6).toUpperCase()}</span><span className="table-open-dot">ОТКРЫТ</span></div><div className="lobby-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div><div className="lobby-details"><span><Users size={13}/> {table.players}/{table.maxPlayers}</span><span>{table.deck} карт</span><span>{table.mode}</span></div><button className="secondary-button" disabled={demo||table.players>=table.maxPlayers} onClick={()=>onJoin(table)}>{demo?'Только просмотр':'Войти за стол'}</button></article>)}</div>}
     </section>
   </div>;
 }
-
 function RoomPage({table,user,onBack,onCopy,onLeave,onStart}) {
   if(!table) return null;
   const isHost=String(table.hostTelegramId)===String(user?.telegramId);
@@ -244,7 +256,7 @@ function StorePage() {
     {title:'Банковские карты',price:'399 ₽',desc:'Коллекция оформления карт',kind:'cards',image:BANK_CASE_IMAGE},
     {title:'Оформление стола',price:'270 ₽',desc:'Новые игровые поверхности',kind:'table',image:TABLE_CASE_IMAGE}
   ];
-  return <div className="page"><PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин" icon={ShoppingBag}/><div className="store-grid">{items.map(item=><article className={`store-card ${item.kind}-case-card`} key={item.kind}><div className={`store-art ${item.kind}`}>{item.image?<img src={item.image} alt={item.title}/>:<div className="free-case-art"><Gift size={34}/><span>FARTU MASTI</span></div>}</div><div className="store-copy"><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b><span>СКОРО</span></div></div></article>)}</div><p className="muted-note">Открытие кейсов и покупка предметов скоро появятся.</p></div>;
+  return <div className="page"><PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин"/><div className="store-grid store-list">{items.map(item=><article className={`store-card store-list-card ${item.kind}-case-card`} key={item.kind}><div className={`store-art ${item.kind}`}>{item.image?<img src={item.image} alt={item.title}/>:<div className="free-case-art"><Gift size={34}/><span>FARTU MASTI</span></div>}</div><div className="store-copy"><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b><span>СКОРО</span></div></div></article>)}</div><p className="muted-note">Открытие кейсов и покупка предметов скоро появятся.</p></div>;
 }
 
 function StatsPage({demo=false}) {
@@ -252,7 +264,7 @@ function StatsPage({demo=false}) {
   useEffect(()=>{if(demo){setLoading(false);return;}let active=true;(async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'stats',initData:telegramInitData})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить статистику');if(active)setData(d);}catch(e){if(active)setError(e.message||'Ошибка загрузки статистики');}finally{if(active)setLoading(false);}})();return()=>{active=false;};},[]);
   const stats=demo?{wins:12,losses:5,draws:1,matches:18,winRate:67}:(data?.stats||{wins:0,losses:0,draws:0,matches:0,winRate:0});const history=demo?[]:(data?.history||[]);
   const resultLabel=result=>result==='win'?'Победа':result==='loss'?'Поражение':'Ничья';
-  return <div className="page"><PageHeading eyebrow="ТВОИ РЕЗУЛЬТАТЫ" title="Статистика" icon={BarChart3}/>
+  return <div className="page"><PageHeading eyebrow="ТВОИ РЕЗУЛЬТАТЫ" title="Статистика"/>
     <section className="stats-overview"><div className="win-ring" style={{'--win-percent':loading?'0%':`${stats.winRate}%`}}><span>{loading?'—':`${stats.winRate}%`}</span><small>Победы</small></div><div className="stats-numbers"><div><b>{loading?'—':stats.wins}</b><span>Побед</span></div><div><b>{loading?'—':stats.losses}</b><span>Поражений</span></div><div><b>{loading?'—':stats.matches}</b><span>Матчей</span></div>{stats.draws>0&&<div><b>{stats.draws}</b><span>Ничьих</span></div>}</div></section>
     <section className="section-block"><div className="section-title"><div><span className="eyebrow">ПОСЛЕДНИЕ ПАРТИИ</span><h2>История матчей</h2></div><History size={18}/></div>
       {loading?<div className="table-empty"><LoaderCircle className="spinner"/><b>Загружаем результаты</b></div>:error?<div className="table-empty"><b>Не удалось загрузить статистику</b><p>{error}</p></div>:history.length===0?<div className="table-empty"><div className="empty-mark"><Trophy size={21}/></div><b>Матчей пока нет</b><p>Здесь появятся результаты завершённых игр.</p></div>:<div className="stats-history">{history.map((item,i)=><article className="history-card" key={item.table_id||i}><div className={`history-result ${item.result}`}>{resultLabel(item.result)}</div><b>{Number(item.stake_rub).toLocaleString('ru-RU')} ₽</b><span>{item.game_mode} · {item.deck_size} карт</span><small>{new Date(item.created_at).toLocaleDateString('ru-RU')} · {item.players_count} игроков</small></article>)}</div>}
@@ -265,7 +277,7 @@ function ProfilePage({user,balance,onSaveNickname,saving,onTopUp,demo=false}) {
   const [editing,setEditing]=useState(!user?.nickname);
   const [infoOpen,setInfoOpen]=useState(false);const sheetTouch=useRef(null);
   useEffect(()=>setNickname(user?.nickname||''),[user?.nickname]);
-  return <div className="page"><PageHeading eyebrow="ТВОЙ АККАУНТ" title="Профиль" icon={UserRound}/>
+  return <div className="page"><PageHeading eyebrow="ТВОЙ АККАУНТ" title="Профиль"/>
     <section className="profile-identity"><div className="profile-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.firstName||'FM').slice(0,1).toUpperCase()}</div><div><span className="eyebrow">{demo?'ГОСТЕВОЙ РЕЖИМ':'TELEGRAM'}</span><h2>{user?.nickname||user?.firstName||'Игрок'}</h2><p>{demo?'Демо-профиль · прогресс не сохраняется':'Профиль привязан к Telegram'}</p></div></section>
     <section className="profile-balance"><div><span className="eyebrow">{demo?'ДЕМО-БАЛАНС':'БАЛАНС'}</span><strong>{balance==null?'—':`${Number(balance).toLocaleString('ru-RU')} ₽`}</strong></div><div><button className="primary-button" disabled={demo} onClick={()=>onTopUp()}>Пополнить</button><button className="secondary-button" disabled={demo} onClick={()=>onTopUp('withdraw')}>Вывести</button></div></section>{demo&&<div className="demo-banner">Ты смотришь демоверсию. Финансовые операции и игровые действия доступны после входа через Telegram.</div>}
     <section className="profile-panel"><span className="eyebrow">ИГРОВОЕ ИМЯ</span>{demo?<div className="nickname-line"><b>Гость</b><span className="muted-note">Доступно после входа</span></div>:editing?<form onSubmit={async e=>{e.preventDefault();if(await onSaveNickname(nickname))setEditing(false);}}><input value={nickname} onChange={e=>setNickname(e.target.value.replace(/[^a-zA-Z0-9]/g,'').slice(0,8))} minLength={4} maxLength={8} placeholder="4–8 латинских символов" required/><button className="primary-button" disabled={saving}>{saving?'Сохраняю…':'Сохранить'}</button></form>:<div className="nickname-line"><b>{user?.nickname}</b><button className="text-button" onClick={()=>setEditing(true)}>Изменить</button></div>}</section>
@@ -317,7 +329,7 @@ function CreateTableModal({onClose,onCreate,balance}) {
     <label className="field-label">Игроков</label><div className="choice-group">{Array.from({length:maxPlayers-1},(_,i)=>i+2).map(v=><button key={v} className={players===v?'active':''} onClick={()=>setPlayers(v)}>{v}</button>)}</div>
     <button className={`private-toggle ${privateRoom?'on':''}`} onClick={()=>setPrivateRoom(v=>!v)}><span><LockKeyhole size={16}/> Приватный стол</span><i/></button>
     {privateRoom&&<input className="modal-input" inputMode="numeric" maxLength={4} placeholder="Код из 4 цифр" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,4))}/>}
-    <button className="primary-button full" disabled={Number(stake)<50||Number(stake)>Number(balance??0)||(privateRoom&&code.length!==4)} onClick={()=>onCreate({stake:Number(stake),mode,deck,players,privateRoom,code})}>Создать стол</button>
+    <button className="primary-button full create-table-submit" disabled={Number(stake)<50||Number(stake)>Number(balance??0)||(privateRoom&&code.length!==4)} onClick={()=>onCreate({stake:Number(stake),mode,deck,players,privateRoom,code})}>Создать стол</button>
   </div></div>;
 }
 
@@ -356,13 +368,13 @@ export default function App() {
   const isDemo=authStatus==='demo';
   const topUp=(type='deposit')=>{if(isDemo){notify('Пополнение и вывод доступны после входа через Telegram.');return;}setPaymentPanel(type==='withdraw'?'withdraw':'deposit');window.scrollTo({top:0,behavior:'smooth'});};
   if(authStatus==='loading'||authStatus==='guest')return <AuthGate status={authStatus==='guest'?'guest':authStatus} error={authError} onRetry={authenticate}/>;
-  return <div className={`app-shell ${isDemo?'demo-mode':''}`}><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp} demo={isDemo}/><main>
+  return <div className={`app-shell ${isDemo?'demo-mode':''}`}><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp} onNavigate={changeTab} demo={isDemo}/><main>
      {paymentPanel?<PaymentPage type={paymentPanel} balance={balance} onBack={()=>setPaymentPanel(null)}/>:<>
        {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} notify={notify} onExit={()=>{setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)} onCopy={value=>{navigator.clipboard?.writeText(value).then(()=>notify('Код скопирован')).catch(()=>notify('Не удалось скопировать код'));}}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} tables={tables} loading={lobbyLoading} demo={isDemo}/>)}
        {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage demo={isDemo}/>}{active==='profile'&&<ProfilePage user={user} balance={balance} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp} demo={isDemo}/>}
      </>}
    
-  </main><footer className="bottom-nav">{navItems.map(({id,label})=><button key={id} onClick={()=>changeTab(id)} className={active===id?'active':''}><span>{label}</span></button>)}</footer></div>
+  </main><footer className="bottom-nav">{navItems.map(({id,label})=><button type="button" key={id} onClick={()=>changeTab(id)} className={active===id?'active':''} aria-current={active===id?'page':undefined}><span>{label}</span></button>)}</footer></div>
     {modal&&<CreateTableModal onClose={()=>setModal(false)} onCreate={createTable} balance={balance}/>} 
     {privateJoinOpen&&<PrivateJoinModal onClose={()=>setPrivateJoinOpen(false)} onJoin={joinPrivate}/>}
     {toast&&<div className="toast"><ShieldCheck size={16}/>{toast}</div>}
