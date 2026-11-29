@@ -832,3 +832,32 @@ footer.bottom-nav.bottom-nav{
 .topbar .brand img,.splash-screen .splash-emblem{image-rendering:auto!important;object-fit:contain!important}
 .home-hero{aspect-ratio:1681 / 936!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important}
 .home-hero-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important;transform:none!important}
+
+
+/* Use the user-uploaded PNG directly. Its dark canvas blends into the header. */
+.topbar .brand img{
+  object-fit:contain!important;
+  mix-blend-mode:screen!important;
+}
+.splash-screen .splash-emblem{
+  object-fit:contain!important;
+  object-position:center!important;
+  background:#000!important;
+}
+.home-hero{
+  aspect-ratio:1681 / 936!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:hidden!important;
+}
+.home-hero-image{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  transform:none!important;
+}

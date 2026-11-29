@@ -15,7 +15,7 @@ const BANK_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxR
 const TABLE_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/e84ec635-0db3-43a4-9a36-e4f85e8a4b4b.jpg';
 
 function Brand() {
-  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem-original.webp?v=20261129e" alt="FARTU MASTI"/></div>;
+  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem-upload.png?v=20261129f" alt="FARTU MASTI"/></div>;
 }
 
 function Header({ user, balance, online, section, onProfile, onTopUp, onNavigate, demo=false }) {
@@ -335,7 +335,7 @@ function CreateTableModal({onClose,onCreate,balance}) {
 
 function SplashScreen() {
   return <div className="splash-screen" aria-label="FARTU MASTI">
-    <img className="splash-emblem" src="/assets/fartu-masti-emblem-original.webp?v=20261129e" alt="FARTU MASTI"/>
+    <img className="splash-emblem" src="/assets/fartu-masti-emblem-upload.png?v=20261129f" alt="FARTU MASTI"/>
   </div>;
 }
 
