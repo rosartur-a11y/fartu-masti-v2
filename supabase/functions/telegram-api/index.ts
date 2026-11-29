@@ -38,8 +38,13 @@ async function verifyInitData(initData: string, botToken: string) {
   if(!user?.id||!Number.isSafeInteger(Number(user.id))) throw new Error("В Telegram-профиле отсутствует ID.");
   return user;
 }
-function publicPlayer(row: Record<string,unknown>) {
-  return {telegramId:String(row.telegram_id),telegramUsername:row.telegram_username,firstName:row.first_name,lastName:row.last_name,photoUrl:row.photo_url,nickname:row.nickname,balanceRub:Number(row.balance_rub??0)};
+async function hasUnlimitedBalance(db: ReturnType<typeof createClient>, telegramId: number) {
+  const {data,error}=await db.from("player_entitlements").select("unlimited_balance").eq("telegram_id",telegramId).maybeSingle();
+  if(error) throw error;
+  return data?.unlimited_balance===true;
+}
+function publicPlayer(row: Record<string,unknown>, unlimitedBalance=false) {
+  return {telegramId:String(row.telegram_id),telegramUsername:row.telegram_username,firstName:row.first_name,lastName:row.last_name,photoUrl:row.photo_url,nickname:row.nickname,balanceRub:Number(row.balance_rub??0),unlimitedBalance};
 }
 async function markOnline(db: ReturnType<typeof createClient>, telegramId: number) {
   const {error}=await db.from("player_presence").upsert({telegram_id:telegramId,last_seen_at:new Date().toISOString()});
@@ -195,7 +200,8 @@ Deno.serve(async(req:Request)=>{
         if(error.code==="23505") return response({error:"Этот ник уже занят. Выбери другой."},409);
         throw error;
       }
-      return response({user:publicPlayer(data)});
+      const unlimitedBalance=await hasUnlimitedBalance(db,telegramId);
+      return response({user:publicPlayer(data,unlimitedBalance)});
     }
 
     if(action==="presence") {
@@ -409,8 +415,9 @@ Deno.serve(async(req:Request)=>{
     },{onConflict:"telegram_id"})
       .select("telegram_id,telegram_username,first_name,last_name,photo_url,nickname,balance_rub").single();
     if(error) throw error;
+    const unlimitedBalance=await hasUnlimitedBalance(db,telegramId);
     const online=await markOnline(db,telegramId);
-    return response({user:publicPlayer(data),online});
+    return response({user:publicPlayer(data,unlimitedBalance),online});
   } catch(error) {
     const message=error instanceof Error?error.message:(typeof error==="object"&&error!==null&&"message" in error?String((error as {message:unknown}).message):"Внутренняя ошибка сервера.");
     const authError=/Telegram|подпись|Данные|профиль|Ник/.test(message);

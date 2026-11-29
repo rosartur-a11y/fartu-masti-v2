@@ -13,12 +13,20 @@ const navItems = [
 
 const BANK_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/d7de464f-98ee-4d61-b9ad-c4eb7f2b3bc6.jpg';
 const TABLE_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/e84ec635-0db3-43a4-9a36-e4f85e8a4b4b.jpg';
+const CRITICAL_IMAGE_URLS = ['/assets/fartu-masti-emblem-header-embedded.svg?v=20261129l','/assets/fm-home-banner.webp?v=20261129c','/assets/fartu-masti-emblem-upload.png?v=20261129f',BANK_CASE_IMAGE,TABLE_CASE_IMAGE];
+function preloadCriticalImages() {
+  return Promise.all(CRITICAL_IMAGE_URLS.map(src => new Promise(resolve => {
+    const image = new Image(); image.fetchPriority='high';
+    image.onload=()=>resolve(true); image.onerror=()=>resolve(false); image.src=src;
+    if(image.complete) resolve(image.naturalWidth>0);
+  })));
+}
 
 function Brand() {
   return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem-header-embedded.svg?v=20261129l" alt="FARTU MASTI"/></div>;
 }
 
-function Header({ user, balance, online, section, onProfile, onTopUp, onNavigate, demo=false }) {
+function Header({ user, balance, unlimitedBalance=false, online, section, onProfile, onTopUp, onNavigate, demo=false }) {
   const [balanceOpen, setBalanceOpen] = useState(false);
   useEffect(()=>setBalanceOpen(false),[section]);
   return <header className="topbar">
@@ -26,7 +34,7 @@ function Header({ user, balance, online, section, onProfile, onTopUp, onNavigate
       <div className="brand-area"><Brand/><span className="online-count"><i/> {online == null ? "— онлайн" : `${online} онлайн`}</span></div>
       <div className="top-actions">
         <button className={`balance-pill ${balanceOpen ? 'is-open' : ''}`} onClick={()=>setBalanceOpen(v=>!v)} aria-expanded={balanceOpen}>
-          <span className="balance-value"><small>{demo?'DEMO · БАЛАНС':'Баланс'}</small><b>{balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></span><ArrowDown size={14}/>
+          <span className="balance-value"><small>{demo?'DEMO · БАЛАНС':'Баланс'}</small><b>{unlimitedBalance ? '∞ ₽' : balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></span><ArrowDown size={14}/>
         </button>
         <button className="avatar-button" onClick={onProfile} aria-label="Открыть профиль">
           {user?.photoUrl ? <img src={user.photoUrl} alt=""/> : <span>{(user?.nickname || user?.firstName || 'FM').slice(0,1).toUpperCase()}</span>}
@@ -38,7 +46,7 @@ function Header({ user, balance, online, section, onProfile, onTopUp, onNavigate
       <a className="header-register" href="https://t.me/Fartumastiibot"><UserRound size={15}/> Регистрация</a>
     </div>}
     {balanceOpen && <div className="balance-menu">
-      <div className="currency-line"><span>{demo?'Демо-рубли':'Рубли'}</span><b>{balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></div>
+      <div className="currency-line"><span>{demo?'Демо-рубли':'Рубли'}</span><b>{unlimitedBalance ? '∞ ₽' : balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></div>
       {demo ? <p className="demo-lock-note">Демо-баланс нельзя пополнить или вывести. Войди через Telegram, чтобы использовать свой аккаунт.</p> : <><div className="currency-line"><span>Доллары</span><b>— $</b></div><button className="menu-primary" onClick={()=>{setBalanceOpen(false);onTopUp();}}>Пополнить</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Wallet size={16}/> СБП</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Coins size={16}/> USDT</button></>}
     </div>}
   </header>;
@@ -272,14 +280,14 @@ function StatsPage({demo=false}) {
   </div>;
 }
 
-function ProfilePage({user,balance,onSaveNickname,saving,onTopUp,demo=false}) {
+function ProfilePage({user,balance,unlimitedBalance=false,onSaveNickname,saving,onTopUp,demo=false}) {
   const [nickname,setNickname]=useState(user?.nickname||'');
   const [editing,setEditing]=useState(!user?.nickname);
   const [infoOpen,setInfoOpen]=useState(false);const sheetTouch=useRef(null);
   useEffect(()=>setNickname(user?.nickname||''),[user?.nickname]);
   return <div className="page"><PageHeading eyebrow="ТВОЙ АККАУНТ" title="Профиль"/>
     <section className="profile-identity"><div className="profile-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.firstName||'FM').slice(0,1).toUpperCase()}</div><div><span className="eyebrow">{demo?'ГОСТЕВОЙ РЕЖИМ':'TELEGRAM'}</span><h2>{user?.nickname||user?.firstName||'Игрок'}</h2><p>{demo?'Демо-профиль · прогресс не сохраняется':'Профиль привязан к Telegram'}</p></div></section>
-    <section className="profile-balance"><div><span className="eyebrow">{demo?'ДЕМО-БАЛАНС':'БАЛАНС'}</span><strong>{balance==null?'—':`${Number(balance).toLocaleString('ru-RU')} ₽`}</strong></div><div><button className="primary-button" disabled={demo} onClick={()=>onTopUp()}>Пополнить</button><button className="secondary-button" disabled={demo} onClick={()=>onTopUp('withdraw')}>Вывести</button></div></section>{demo&&<div className="demo-banner">Ты смотришь демоверсию. Финансовые операции и игровые действия доступны после входа через Telegram.</div>}
+    <section className="profile-balance"><div><span className="eyebrow">{demo?'ДЕМО-БАЛАНС':'БАЛАНС'}</span><strong>{unlimitedBalance?'∞ ₽':balance==null?'—':`${Number(balance).toLocaleString('ru-RU')} ₽`}</strong></div><div><button className="primary-button" disabled={demo} onClick={()=>onTopUp()}>Пополнить</button><button className="secondary-button" disabled={demo} onClick={()=>onTopUp('withdraw')}>Вывести</button></div></section>{demo&&<div className="demo-banner">Ты смотришь демоверсию. Финансовые операции и игровые действия доступны после входа через Telegram.</div>}
     <section className="profile-panel"><span className="eyebrow">ИГРОВОЕ ИМЯ</span>{demo?<div className="nickname-line"><b>Гость</b><span className="muted-note">Доступно после входа</span></div>:editing?<form onSubmit={async e=>{e.preventDefault();if(await onSaveNickname(nickname))setEditing(false);}}><input value={nickname} onChange={e=>setNickname(e.target.value.replace(/[^a-zA-Z0-9]/g,'').slice(0,8))} minLength={4} maxLength={8} placeholder="4–8 латинских символов" required/><button className="primary-button" disabled={saving}>{saving?'Сохраняю…':'Сохранить'}</button></form>:<div className="nickname-line"><b>{user?.nickname}</b><button className="text-button" onClick={()=>setEditing(true)}>Изменить</button></div>}</section>
     <section className="profile-panel"><span className="eyebrow">ПРОМОКОД</span><form onSubmit={e=>{e.preventDefault();}}><input placeholder="Введи промокод" disabled={demo}/><button className="secondary-button" type="submit" disabled={demo}>Активировать</button></form></section>
     <section className="profile-panel inventory-panel"><div className="section-title"><div><span className="eyebrow">ТВОИ ПРЕДМЕТЫ</span><h2>Инвентарь</h2></div><span className="inventory-count">0 предметов</span></div><div className="inventory-empty"><Gift size={20}/><b>Пока пусто</b><p>Предметы появятся здесь после включения кейсов.</p></div></section>
@@ -319,17 +327,17 @@ function PrivateJoinModal({onClose,onJoin}) {
   </div></div>;
 }
 
-function CreateTableModal({onClose,onCreate,balance}) {
+function CreateTableModal({onClose,onCreate,balance,unlimitedBalance=false}) {
   const [stake,setStake]=useState('50');const [mode,setMode]=useState('Подкидной');const [deck,setDeck]=useState(36);const [players,setPlayers]=useState(2);const [privateRoom,setPrivateRoom]=useState(false);const [code,setCode]=useState('');
   const maxPlayers=deck===24?3:deck===36?5:6;
   return <div className="modal-backdrop" onClick={onClose}><div className="modal-card" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">НОВАЯ ПАРТИЯ</span><h2>Создать стол</h2></div><button className="close-button" onClick={onClose}><X/></button></div>
-    <label className="field-label">Ставка, ₽</label><input className="modal-input" type="number" min="50" step="1" max={balance??0} value={stake} onChange={e=>setStake(e.target.value)}/>
+    <label className="field-label">Ставка, ₽</label><input className="modal-input" type="number" min="50" step="1" max={unlimitedBalance?undefined:(balance??0)} value={stake} onChange={e=>setStake(e.target.value)}/>
     <label className="field-label">Режим игры</label><div className="choice-group full-choice">{['Подкидной','Переводной'].map(v=><button key={v} className={mode===v?'active':''} onClick={()=>setMode(v)}>{v}</button>)}</div>
     <label className="field-label">Колода</label><div className="choice-group">{[24,36,52].map(v=><button key={v} className={deck===v?'active':''} onClick={()=>{setDeck(v);setPlayers(p=>Math.min(p,v===24?3:v===36?5:6));}}>{v}</button>)}</div>
     <label className="field-label">Игроков</label><div className="choice-group">{Array.from({length:maxPlayers-1},(_,i)=>i+2).map(v=><button key={v} className={players===v?'active':''} onClick={()=>setPlayers(v)}>{v}</button>)}</div>
     <button className={`private-toggle ${privateRoom?'on':''}`} onClick={()=>setPrivateRoom(v=>!v)}><span><LockKeyhole size={16}/> Приватный стол</span><i/></button>
     {privateRoom&&<input className="modal-input" inputMode="numeric" maxLength={4} placeholder="Код из 4 цифр" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,4))}/>}
-    <button className="primary-button full create-table-submit" disabled={Number(stake)<50||Number(stake)>Number(balance??0)||(privateRoom&&code.length!==4)} onClick={()=>onCreate({stake:Number(stake),mode,deck,players,privateRoom,code})}>Создать стол</button>
+    <button className="primary-button full create-table-submit" disabled={Number(stake)<50||(!unlimitedBalance&&Number(stake)>Number(balance??0))||(privateRoom&&code.length!==4)} onClick={()=>onCreate({stake:Number(stake),mode,deck,players,privateRoom,code})}>Создать стол</button>
   </div></div>;
 }
 
@@ -351,8 +359,27 @@ export default function App() {
   const loadLobby=async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'lobby',initData:telegramInitData})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить столы');setOnline(Number(d.online??0));setTables(Array.isArray(d.tables)?d.tables:[]);}catch(e){console.error('Lobby refresh:',e); }finally{setLobbyLoading(false);}};
   const loadGameState=async(tableId)=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'get_game',initData:telegramInitData,tableId})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось обновить партию');setGameVersion(current=>Math.max(current,Number(d.version)||0));setGameState(current=>!current||Number(d.version)>=Number(current.version??-1)?d.game:current);return d.game;}catch(e){console.error('Game state refresh:',e);return null;}};
   const loadRoom=async(tableId)=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'table_details',initData:telegramInitData,tableId})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить комнату');setCurrentRoom(d.table);if(d.table.status==='in_progress'||d.table.status==='completed')await loadGameState(tableId);else{setGameState(null);setGameVersion(0);}return d.table;}catch(e){notify(e.message||'Ошибка загрузки комнаты');return null;}};
-  const authenticate=async()=>{const loadingStarted=Date.now();const keepSplashVisible=()=>new Promise(resolve=>window.setTimeout(resolve,Math.max(0,5000-(Date.now()-loadingStarted))));setAuthStatus('loading');setAuthError('');try{const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();const initData=tg?.initData;telegramInitData=initData||'';if(!initData){await keepSplashVisible();setUser({telegramId:'demo-guest',firstName:'Гость',nickname:'Гость'});setBalance(25000);setOnline(128);setTables([{id:'demo-01',stakeRub:500,players:1,maxPlayers:2,deck:36,mode:'Подкидной'},{id:'demo-02',stakeRub:1000,players:2,maxPlayers:4,deck:52,mode:'Переводной'},{id:'demo-03',stakeRub:200,players:1,maxPlayers:2,deck:24,mode:'Подкидной'}]);setLobbyLoading(false);await keepSplashVisible();setAuthStatus('demo');return;}const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'auth',initData})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось подтвердить Telegram-аккаунт.');setUser(data.user);setBalance(data.user.balanceRub??null);setOnline(Number(data.online??0));await keepSplashVisible();setAuthStatus('ready');}catch(error){await keepSplashVisible();setAuthStatus('guest');setAuthError(error.message||'Ошибка подключения. Попробуй ещё раз.');}};
+  const authenticate=async()=>{const loadingStarted=Date.now();const keepSplashVisible=()=>new Promise(resolve=>window.setTimeout(resolve,Math.max(0,5000-(Date.now()-loadingStarted))));setAuthStatus('loading');setAuthError('');const imageWarmup=preloadCriticalImages();try{const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();const initData=tg?.initData;telegramInitData=initData||'';if(!initData){await Promise.all([keepSplashVisible(),imageWarmup]);setUser({telegramId:'demo-guest',firstName:'Гость',nickname:'Гость'});setBalance(25000);setOnline(128);setTables([{id:'demo-01',stakeRub:500,players:1,maxPlayers:2,deck:36,mode:'Подкидной'},{id:'demo-02',stakeRub:1000,players:2,maxPlayers:4,deck:52,mode:'Переводной'},{id:'demo-03',stakeRub:200,players:1,maxPlayers:2,deck:24,mode:'Подкидной'}]);setLobbyLoading(false);setAuthStatus('demo');return;}const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'auth',initData})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось подтвердить Telegram-аккаунт.');setUser(data.user);setBalance(data.user.balanceRub??null);setOnline(Number(data.online??0));await Promise.all([keepSplashVisible(),imageWarmup]);setAuthStatus('ready');}catch(error){await Promise.all([keepSplashVisible(),imageWarmup]);setAuthStatus('guest');setAuthError(error.message||'Ошибка подключения. Попробуй ещё раз.');}};
   useEffect(()=>{authenticate();},[]);
+  useEffect(()=>{
+    const isEditable=target=>target instanceof Element&&Boolean(target.closest('input,textarea,[contenteditable="true"]'));
+    const stopGesture=event=>{if(event.touches?.length>1)event.preventDefault();};
+    const stopNativeGesture=event=>event.preventDefault();
+    const stopCopy=event=>{if(!isEditable(event.target))event.preventDefault();};
+    const stopContextMenu=event=>{if(!isEditable(event.target))event.preventDefault();};
+    document.addEventListener('touchmove',stopGesture,{passive:false});
+    document.addEventListener('gesturestart',stopNativeGesture,{passive:false});
+    document.addEventListener('gesturechange',stopNativeGesture,{passive:false});
+    document.addEventListener('copy',stopCopy,true);document.addEventListener('cut',stopCopy,true);
+    document.addEventListener('contextmenu',stopContextMenu,true);
+    return ()=>{
+      document.removeEventListener('touchmove',stopGesture);
+      document.removeEventListener('gesturestart',stopNativeGesture);
+      document.removeEventListener('gesturechange',stopNativeGesture);
+      document.removeEventListener('copy',stopCopy,true);document.removeEventListener('cut',stopCopy,true);
+      document.removeEventListener('contextmenu',stopContextMenu,true);
+    };
+  },[]);
   useEffect(()=>{if(authStatus!=='ready')return;loadLobby();const timer=window.setInterval(loadLobby,12000);return()=>window.clearInterval(timer);},[authStatus]);
   useEffect(()=>{if(authStatus!=='ready'||!gameState||!currentRoom||active!=='games')return;const timer=window.setInterval(()=>loadGameState(currentRoom.id),1800);return()=>window.clearInterval(timer);},[authStatus,Boolean(gameState),currentRoom?.id,active]);
   useEffect(()=>{if(authStatus!=='ready'||!currentRoom||active!=='games')return;const timer=window.setInterval(()=>loadRoom(currentRoom.id),4000);return()=>window.clearInterval(timer);},[authStatus,currentRoom?.id,active]);
@@ -368,14 +395,14 @@ export default function App() {
   const isDemo=authStatus==='demo';
   const topUp=(type='deposit')=>{if(isDemo){notify('Пополнение и вывод доступны после входа через Telegram.');return;}setPaymentPanel(type==='withdraw'?'withdraw':'deposit');window.scrollTo({top:0,behavior:'smooth'});};
   if(authStatus==='loading'||authStatus==='guest')return <AuthGate status={authStatus==='guest'?'guest':authStatus} error={authError} onRetry={authenticate}/>;
-  return <div className={`app-shell ${isDemo?'demo-mode':''}`}><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp} onNavigate={changeTab} demo={isDemo}/><main>
+  return <div className={`app-shell ${isDemo?'demo-mode':''}`}><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp} onNavigate={changeTab} unlimitedBalance={Boolean(user?.unlimitedBalance)} demo={isDemo}/><main>
      {paymentPanel?<PaymentPage type={paymentPanel} balance={balance} onBack={()=>setPaymentPanel(null)}/>:<>
        {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} notify={notify} onExit={()=>{setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)} onCopy={value=>{navigator.clipboard?.writeText(value).then(()=>notify('Код скопирован')).catch(()=>notify('Не удалось скопировать код'));}}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} onOpenCases={()=>setActive("cases")} tables={tables} loading={lobbyLoading} demo={isDemo}/>)}
-       {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage demo={isDemo}/>}{active==='profile'&&<ProfilePage user={user} balance={balance} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp} demo={isDemo}/>}
+       {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage demo={isDemo}/>}{active==='profile'&&<ProfilePage user={user} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp} demo={isDemo}/>}
      </>}
    
   </main><footer className="bottom-nav">{navItems.map(({id,label})=><button type="button" key={id} onClick={()=>changeTab(id)} className={active===id?'active':''} aria-current={active===id?'page':undefined}><span>{label}</span></button>)}</footer></div>
-    {modal&&<CreateTableModal onClose={()=>setModal(false)} onCreate={createTable} balance={balance}/>} 
+    {modal&&<CreateTableModal onClose={()=>setModal(false)} onCreate={createTable} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)}/>} 
     {privateJoinOpen&&<PrivateJoinModal onClose={()=>setPrivateJoinOpen(false)} onJoin={joinPrivate}/>}
     {toast&&<div className="toast"><ShieldCheck size={16}/>{toast}</div>}
   </div>;

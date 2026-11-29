@@ -60,7 +60,7 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
   100%{opacity:0;transform:translate(30%,-50%) rotate(-24deg)}
 }
 @media(prefers-reduced-motion:reduce){
-  .splash-screen img,.splash-screen::before,.splash-screen::after{animation:none!important;opacity:1!important;transform:none!important}
+  .splash-screen img,.splash-screen::before,.splash-screen::after{animation:fm-emblem-breathe 2.35s ease-in-out infinite!important;opacity:1!important;transform:none!important}
 }
 
 
@@ -162,8 +162,8 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 .splash-screen{background:#000!important}
 .splash-screen .splash-emblem{
   width:min(92vw,520px)!important;height:auto!important;max-height:88svh!important;
-  aspect-ratio:1!important;object-fit:contain!important;animation:none!important;
-  filter:none!important;
+  aspect-ratio:1!important;object-fit:contain!important;animation:fm-emblem-breathe 2.35s ease-in-out infinite!important;
+  filter:brightness(1);
 }
 .brand{flex:0 0 154px!important;width:154px!important;height:52px!important;overflow:visible!important}
 .brand img{width:154px!important;height:auto!important;max-width:154px!important;max-height:52px!important;object-fit:contain!important}
@@ -175,7 +175,7 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 
 /* Supplied full black splash artwork and compact transparent header emblem. */
 .splash-screen{background:#000!important}
-.splash-screen .splash-emblem{width:min(92vw,520px)!important;height:auto!important;max-height:88svh!important;aspect-ratio:1!important;object-fit:contain!important;animation:none!important;filter:none!important}
+.splash-screen .splash-emblem{width:min(92vw,520px)!important;height:auto!important;max-height:88svh!important;aspect-ratio:1!important;object-fit:contain!important;animation:fm-emblem-breathe 2.35s ease-in-out infinite!important;filter:none!important}
 .brand{flex:0 0 154px!important;width:154px!important;height:52px!important;overflow:visible!important}
 .brand img{width:154px!important;height:58px!important;max-width:154px!important;max-height:58px!important;object-fit:contain!important}
 @media(max-width:370px){.brand{flex-basis:128px!important;width:128px!important;height:46px!important}.brand img{width:128px!important;height:48px!important;max-width:128px!important;max-height:48px!important}}
@@ -217,3 +217,12 @@ a:active {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+
+/* Touch-first app shell: prevent accidental text selection/copy without affecting form editing. */
+html,body,#root,.app-shell,.app-content{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* Original emblem softly shifts from white to silver-grey and back. */
+.splash-screen .splash-emblem{animation:fm-emblem-breathe 2.35s ease-in-out infinite!important;will-change:filter}
+@keyframes fm-emblem-breathe{0%,100%{filter:brightness(.64)}50%{filter:brightness(1)}}
