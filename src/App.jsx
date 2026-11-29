@@ -250,6 +250,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
       if(Number(current.drawCount)<Number(previous.drawCount)){
         const before=new Map((previous.players||[]).map(p=>[String(p.telegramId),Number(p.handCount)||0]));
         (current.players||[]).forEach(player=>{
+          if(action==='take'&&String(player.telegramId)===String(current.defenderId))return;
           const delta=Math.max(0,(Number(player.handCount)||0)-(before.get(String(player.telegramId))||0));
           if(!delta)return;
           let added=[];
