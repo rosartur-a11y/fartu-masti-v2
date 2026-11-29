@@ -731,8 +731,8 @@ footer.bottom-nav.bottom-nav{
 }
 
 
-/* Header emblem: restore the larger display size while keeping the original high-resolution PNG source. */
-.topbar .brand-area .brand{flex:0 0 166px!important;width:166px!important;min-width:166px!important;max-width:166px!important;height:68px!important;overflow:visible!important}
-.topbar .brand-area .brand img{width:166px!important;height:68px!important;max-width:166px!important;max-height:68px!important;object-fit:contain!important;image-rendering:auto!important;filter:none!important}
-@media(max-width:390px){.topbar .brand-area .brand{flex-basis:154px!important;width:154px!important;min-width:154px!important;max-width:154px!important;height:64px!important}.topbar .brand-area .brand img{width:154px!important;height:64px!important;max-width:154px!important;max-height:64px!important}}
-@media(max-width:370px){.topbar .brand-area .brand{flex-basis:144px!important;width:144px!important;min-width:144px!important;max-width:144px!important;height:60px!important}.topbar .brand-area .brand img{width:144px!important;height:60px!important;max-width:144px!important;max-height:60px!important}}
+/* Header emblem: reduce the displayed wordmark without changing the source image quality. */
+.topbar .brand-area .brand{flex:0 0 140px!important;width:140px!important;min-width:140px!important;max-width:140px!important;height:58px!important;overflow:visible!important}
+.topbar .brand-area .brand img{width:140px!important;height:58px!important;max-width:140px!important;max-height:58px!important;object-fit:contain!important;image-rendering:auto!important;filter:none!important}
+@media(max-width:390px){.topbar .brand-area .brand{flex-basis:132px!important;width:132px!important;min-width:132px!important;max-width:132px!important;height:54px!important}.topbar .brand-area .brand img{width:132px!important;height:54px!important;max-width:132px!important;max-height:54px!important}}
+@media(max-width:370px){.topbar .brand-area .brand{flex-basis:124px!important;width:124px!important;min-width:124px!important;max-width:124px!important;height:50px!important}.topbar .brand-area .brand img{width:124px!important;height:50px!important;max-width:124px!important;max-height:50px!important}}
