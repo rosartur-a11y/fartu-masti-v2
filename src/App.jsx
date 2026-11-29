@@ -15,7 +15,7 @@ const BANK_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxR
 const TABLE_CASE_IMAGE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MWF034nYTxReShE3JhD0z1Ku0A/e84ec635-0db3-43a4-9a36-e4f85e8a4b4b.jpg';
 
 function Brand() {
-  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.webp?v=20261129b" alt="FARTU MASTI"/></div>;
+  return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem.png?v=20261129c" alt="FARTU MASTI"/></div>;
 }
 
 function Header({ user, balance, online, section, onProfile, onTopUp, onNavigate, demo=false }) {
@@ -62,7 +62,7 @@ function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,onOpenCases,tables,load
         <p>Найди соперника и сыграй партию в Дурака</p>
         <div className="home-hero-meta"><span><Users size={14}/> {tables.length} столов в лобби</span><span className="home-meta-dot"/></div>
       </div>
-      <img className="home-hero-image" src="/assets/fm-home-banner.webp" alt="Бесплатный кейс — открывай каждые 24 часа"/><button type="button" className="home-hero-cta" onClick={onOpenCases}>Перейти</button>
+      <img className="home-hero-image" src="/assets/fm-home-banner.webp?v=20261129c" alt="Бесплатный кейс — открывай каждые 24 часа"/><button type="button" className="home-hero-cta" onClick={onOpenCases}>Перейти</button>
       <div className="home-hero-label">PLAY<br/>SMART</div>
       <div className="home-hero-dots" aria-label="Слайд 1 из 1"><i className="active"/><i/><i/></div>
     </section>
@@ -335,7 +335,7 @@ function CreateTableModal({onClose,onCreate,balance}) {
 
 function SplashScreen() {
   return <div className="splash-screen" aria-label="FARTU MASTI">
-    <img className="splash-emblem" src="/assets/fm-splash.webp?v=20261129b" alt="FARTU MASTI"/>
+    <img className="splash-emblem" src="/assets/fm-splash.webp?v=20261129c" alt="FARTU MASTI"/>
   </div>;
 }
 
