@@ -699,3 +699,20 @@ footer.bottom-nav.bottom-nav{
 }
 .home-hero-cta:active{transform:scale(.97)}
 @media(max-width:370px){.home-hero{aspect-ratio:1.82/1!important}.home-hero-cta{font-size:12px}}
+
+
+/* Supplied free-case banner artwork — preserve the entire image and overlay the future CTA. */
+.home-hero{
+  position:relative!important;height:auto!important;min-height:0!important;max-height:none!important;
+  aspect-ratio:1.79/1!important;overflow:hidden!important;background:#05070c!important;
+  border:0!important;border-radius:18px!important;
+}
+.home-hero:before,.home-hero-shade,.home-hero-copy,.home-hero-art,.home-hero-label,.home-hero-dots{display:none!important}
+.home-hero-image{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
+.home-hero-cta{
+  position:absolute!important;z-index:5!important;right:4.7%!important;bottom:10.8%!important;
+  width:35.5%!important;height:18%!important;padding:0!important;border:0!important;border-radius:999px!important;
+  background:transparent!important;color:#fff!important;font-size:clamp(12px,3.2vw,17px)!important;
+  font-weight:900!important;letter-spacing:.1px!important;text-shadow:0 1px 5px #0008!important;
+}
+.home-hero-cta:active{transform:scale(.97)}
