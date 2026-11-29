@@ -721,19 +721,19 @@ footer.bottom-nav.bottom-nav{
 }
 .home-hero:before,.home-hero-shade,.home-hero-copy,.home-hero-art,.home-hero-label,.home-hero-dots { display:none!important; }
 .home-hero-image {
-  position:absolute!important; inset:0!important; display:block!important;
-  width:100%!important; height:100%!important; max-width:100%!important; max-height:100%!important;
+  position:absolute!important; inset:-6%!important; display:block!important;
+  width:112%!important; height:112%!important; max-width:none!important; max-height:none!important;
   aspect-ratio:52 / 29!important; object-fit:cover!important; object-position:center!important;
   transform:none!important; border-radius:inherit!important;
 }
 .home-hero-cta {
   position:absolute!important; z-index:40!important;
-  right:5.8%!important; bottom:7%!important;
-  width:34%!important; height:16%!important; min-height:0!important;
+  right:4.5%!important; bottom:5%!important;
+  width:38%!important; height:20%!important; min-height:0!important;
   display:flex!important; align-items:center!important; justify-content:center!important;
   padding:0!important; border:0!important; border-radius:999px!important;
   background:transparent!important; color:#fff!important;
-  font-size:clamp(9px,2.4vw,13px)!important; font-weight:900!important;
+  font-size:clamp(10px,2.7vw,14px)!important; font-weight:900!important;
   line-height:1!important; box-shadow:none!important;
   white-space:nowrap!important;
 }
