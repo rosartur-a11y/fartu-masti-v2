@@ -680,121 +680,44 @@ footer.bottom-nav.bottom-nav{
 
 
 
-/* Final mobile correction: make the supplied emblem readable and render the banner at its native ratio. */
-.topbar .brand-area .brand{
-  display:block!important;position:relative!important;
-  flex:0 0 96px!important;width:96px!important;height:38px!important;
-  min-width:96px!important;max-width:96px!important;overflow:hidden!important;
-}
-.topbar .brand-area .brand img{
-  display:block!important;width:96px!important;height:96px!important;
-  max-width:none!important;max-height:none!important;
-  object-fit:cover!important;object-position:center center!important;
-  background:transparent!important;mix-blend-mode:screen!important;
-}
-@media(max-width:390px){
-  .topbar .brand-area .brand{flex-basis:88px!important;width:88px!important;min-width:88px!important;max-width:88px!important}
-  .topbar .brand-area .brand img{width:88px!important;height:88px!important}
-}
-.splash-screen{background:#000!important}
-.splash-screen .splash-emblem{
-  display:block!important;width:min(88vw,520px)!important;height:auto!important;
-  max-height:82svh!important;object-fit:contain!important;object-position:center!important;
-  opacity:1!important;transform:none!important;filter:none!important;animation:none!important;
-}
-/* The source banner is 520×290. Keep its natural ratio in normal flow so no parent-height crop can occur. */
-.home-hero{
-  position:relative!important;isolation:isolate!important;width:100%!important;
-  height:auto!important;min-height:0!important;max-height:none!important;
-  aspect-ratio:auto!important;overflow:hidden!important;padding:0!important;
-  border:0!important;border-radius:18px!important;background:#05070c!important;box-shadow:none!important;
-}
-.home-hero:before,.home-hero-shade,.home-hero-copy,.home-hero-art,.home-hero-label,.home-hero-dots{display:none!important}
-.home-hero-image{
-  display:block!important;position:relative!important;inset:auto!important;
-  width:100%!important;height:auto!important;max-width:100%!important;
-  aspect-ratio:52 / 29!important;object-fit:contain!important;object-position:center!important;
-  transform:none!important;border-radius:inherit!important;image-rendering:auto!important;
-}
-.home-hero-cta{
-  position:absolute!important;z-index:30!important;right:5.2%!important;bottom:8.2%!important;
-  width:34%!important;height:16%!important;min-height:30px!important;max-height:54px!important;
-  padding:0 8px!important;display:flex!important;align-items:center!important;justify-content:center!important;
-  border:2px solid rgba(226,237,255,.94)!important;border-radius:999px!important;
-  background:rgba(9,17,31,.90)!important;color:#fff!important;
-  font-size:clamp(11px,3.2vw,16px)!important;line-height:1!important;font-weight:900!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 4px 14px rgba(0,0,0,.46)!important;
-}
-.home-hero-cta:active{transform:scale(.97)!important}
 
-
-/* 29 Nov: restore the complete header mark and zoom the artwork to fill the promo. */
-.topbar .brand-area .brand{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  flex:0 0 48px!important;width:48px!important;height:48px!important;
-  min-width:48px!important;max-width:48px!important;overflow:visible!important;
-  background:transparent!important;
+/* Brand asset + promo banner final rules */
+.topbar .brand-area { display:flex!important; align-items:center!important; min-width:0!important; gap:10px!important; }
+.topbar .brand-area .brand {
+  display:flex!important; align-items:center!important; justify-content:flex-start!important;
+  flex:0 1 112px!important; width:112px!important; min-width:0!important; max-width:112px!important;
+  height:44px!important; overflow:visible!important; background:transparent!important;
 }
-.topbar .brand-area .brand img{
-  display:block!important;width:48px!important;height:48px!important;
-  max-width:48px!important;max-height:48px!important;
-  object-fit:contain!important;object-position:center!important;
-  background:transparent!important;
-  mix-blend-mode:screen!important;
-  filter:grayscale(1) brightness(1.65) contrast(1.35)!important;
+.topbar .brand-area .brand img {
+  display:block!important; width:112px!important; height:44px!important;
+  max-width:112px!important; max-height:44px!important;
+  object-fit:contain!important; object-position:left center!important;
+  background:transparent!important; mix-blend-mode:normal!important; filter:none!important;
+  border-radius:0!important;
 }
-@media(max-width:390px){
-  .topbar .brand-area .brand{
-    flex:0 0 44px!important;width:44px!important;height:44px!important;
-    min-width:44px!important;max-width:44px!important;
+.topbar .brand-area .online-count { white-space:nowrap!important; flex:0 0 auto!important; }
+@media(max-width:390px) {
+  .topbar .brand-area { gap:6px!important; }
+  .topbar .brand-area .brand {
+    flex-basis:94px!important; width:94px!important; max-width:94px!important; height:40px!important;
   }
-  .topbar .brand-area .brand img{width:44px!important;height:44px!important;max-width:44px!important;max-height:44px!important}
-}
-.topbar .brand-area{align-items:center!important;min-width:0!important}
-.topbar .brand-area .brand img{border-radius:0!important}
-
-/* Fill the whole promo with the central artwork: zoom in, crop only the outer edges. */
-.home-hero{
-  position:relative!important;width:100%!important;
-  aspect-ratio:52 / 29!important;height:auto!important;min-height:0!important;
-  max-height:none!important;overflow:hidden!important;padding:0!important;
-  border-radius:18px!important;background:#05070c!important;
-}
-.home-hero-image{
-  position:absolute!important;inset:0!important;display:block!important;
-  width:100%!important;height:100%!important;max-width:none!important;
-  aspect-ratio:auto!important;object-fit:cover!important;object-position:50% 50%!important;
-  transform:scale(1.22)!important;transform-origin:center center!important;
-  border-radius:inherit!important;
-}
-.home-hero-cta{
-  right:5%!important;bottom:7%!important;z-index:40!important;
-}
-
-
-/* 29 Nov follow-up: enlarge the positioned mark, blend its dark backdrop into the header,
-   and ease back the promo crop after user review. */
-.topbar .brand-area .brand{
-  flex:0 0 62px!important;width:62px!important;min-width:62px!important;
-  max-width:62px!important;height:48px!important;overflow:visible!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  background:transparent!important;
-}
-.topbar .brand-area .brand img{
-  width:62px!important;height:62px!important;max-width:62px!important;max-height:62px!important;
-  object-fit:contain!important;object-position:center!important;
-  mix-blend-mode:lighten!important;filter:none!important;background:transparent!important;
-}
-@media(max-width:390px){
-  .topbar .brand-area .brand{
-    flex:0 0 58px!important;width:58px!important;min-width:58px!important;
-    max-width:58px!important;height:46px!important;
-  }
-  .topbar .brand-area .brand img{
-    width:58px!important;height:58px!important;max-width:58px!important;max-height:58px!important;
+  .topbar .brand-area .brand img {
+    width:94px!important; height:40px!important; max-width:94px!important; max-height:40px!important;
   }
 }
-.home-hero-image{
-  transform:scale(1.08)!important;
-  object-fit:cover!important;object-position:50% 50%!important;
+.home-hero {
+  position:relative!important; isolation:isolate!important; width:100%!important;
+  height:auto!important; min-height:0!important; max-height:none!important;
+  aspect-ratio:52 / 29!important; overflow:hidden!important; padding:0!important;
+  border-radius:18px!important; background:#05070c!important;
+}
+.home-hero:before,.home-hero-shade,.home-hero-copy,.home-hero-art,.home-hero-label,.home-hero-dots { display:none!important; }
+.home-hero-image {
+  position:absolute!important; inset:0!important; display:block!important;
+  width:100%!important; height:100%!important; max-width:100%!important; max-height:100%!important;
+  aspect-ratio:52 / 29!important; object-fit:contain!important; object-position:center!important;
+  transform:none!important; border-radius:inherit!important;
+}
+.home-hero-cta {
+  position:absolute!important; z-index:40!important; right:5%!important; bottom:7%!important;
 }
