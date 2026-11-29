@@ -265,6 +265,8 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
       {isDefender&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<button className="take" onClick={()=>onAction('take')}><ArrowDown size={16}/> Взять карты</button>}
       {canTransfer&&<button className="transfer" onClick={()=>{onAction('transfer',selected);setSelected(null);}}>Перевести</button>}
       {isAttacker&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<button className="beat" onClick={()=>onAction('finish_attack')}><Check size={17}/> Бито</button>}
+      {!isDefender&&game.attack.length>0&&!game.attackClosed&&!(game.passed||[]).includes(me)&&<button className="pass" onClick={()=>onAction('pass')}>Хватит</button>}
+      {!isDefender&&(game.passed||[]).includes(me)&&<span className="fm-hint">Ты сказал «Хватит»</span>}
       {isAttacker&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<span className="fm-hint">Можно подкинуть карту подходящего достоинства</span>}
       {isDefender&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<span className="fm-hint">Все карты отбиты · ожидаем завершения атаки</span>}
     </div>}
