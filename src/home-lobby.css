@@ -460,3 +460,75 @@ button,.header-login,.header-register{font-weight:600}
   align-items:center!important;justify-content:center!important;flex-shrink:0!important;
   border-radius:50%!important;
 }
+
+/* User-requested visual corrections: no purple, clear CTAs, clean header and blue tab outline. */
+.header-main-row{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:6px!important;width:100%!important;min-width:0!important;
+}
+.brand-area{flex:1 1 0!important;min-width:0!important;gap:6px!important}
+.brand{flex:0 0 38px!important;width:38px!important;min-width:38px!important;overflow:hidden!important}
+.brand img{width:38px!important;height:38px!important}
+.online-count{
+  flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+  gap:4px!important;font-size:clamp(9px,2.7vw,11px)!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:clip!important;
+}
+.top-actions{flex:0 0 auto!important;gap:6px!important}
+.balance-pill{min-width:84px!important;padding-left:8px!important;padding-right:8px!important}
+.avatar-button{
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+  flex-basis:40px!important;border:2px solid #fff!important;padding:2px!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.18)!important;
+}
+.avatar-button img,.avatar-button span{border-radius:50%!important}
+.profile-avatar{border:2px solid #fff!important;box-shadow:0 0 0 1px rgba(255,255,255,.18)!important}
+
+/* Main actions must read as strong, unmistakable buttons. */
+.home-quick-card-wide{
+  border:1px solid #5b8cff!important;border-radius:14px!important;
+  background:#2563EB!important;box-shadow:0 5px 16px rgba(37,99,235,.28)!important;
+}
+.home-quick-card-wide .home-quick-start{
+  border:1px solid rgba(255,255,255,.18)!important;border-radius:14px!important;
+  background:#2563EB!important;color:#fff!important;
+  font-weight:800!important;text-shadow:0 1px 1px rgba(0,0,0,.18)!important;
+}
+.home-quick-card-wide .home-quick-copy b{font-size:15px!important;font-weight:900!important}
+.home-quick-card-wide .home-quick-icon{
+  background:rgba(255,255,255,.2)!important;border:1px solid rgba(255,255,255,.3)!important;
+}
+.home-create-link{
+  border:1px solid #4ade80!important;border-radius:14px!important;
+  background:#22C55E!important;color:#fff!important;
+  box-shadow:0 5px 16px rgba(34,197,94,.24)!important;
+  font-size:14px!important;font-weight:900!important;text-shadow:0 1px 1px rgba(0,0,0,.15)!important;
+}
+.home-create-link svg{color:#fff!important}
+.home-quick-start:disabled,.home-create-link:disabled{opacity:1!important;filter:none!important}
+
+/* Neutral gray floating navigation; purple is explicitly forbidden here. */
+.bottom-nav{
+  background:#303640!important;background-color:#303640!important;background-image:none!important;
+  border:1px solid #4b5563!important;border-radius:24px!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.38)!important;
+}
+.bottom-nav button{
+  color:#d1d5db!important;background:transparent!important;
+  border:1px solid transparent!important;border-radius:14px!important;
+}
+.bottom-nav button svg{color:inherit!important}
+.bottom-nav button.active{
+  color:#fff!important;background:transparent!important;
+  border:1px solid #3b82f6!important;box-shadow:inset 0 0 0 1px rgba(59,130,246,.12)!important;
+}
+.bottom-nav button.active svg,.bottom-nav button.active span{color:#fff!important}
+.bottom-nav button:focus-visible,.bottom-nav button:active{
+  outline:2px solid #3b82f6!important;outline-offset:1px!important;
+}
+
+/* Page headings remain text-only: hide any legacy decorative heading symbols. */
+.page-heading .heading-icon,.page-heading svg,.page-heading .emoji,.page-heading .icon{
+  display:none!important;
+}
+
