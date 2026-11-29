@@ -745,3 +745,43 @@ footer.bottom-nav.bottom-nav{
 .topbar .brand-area .brand img{width:140px!important;height:58px!important;max-width:140px!important;max-height:58px!important;object-fit:contain!important;image-rendering:auto!important;filter:none!important}
 @media(max-width:390px){.topbar .brand-area .brand{flex-basis:112px!important;width:112px!important;min-width:112px!important;max-width:112px!important;height:46px!important}.topbar .brand-area .brand img{width:112px!important;height:46px!important;max-width:112px!important;max-height:46px!important}}
 @media(max-width:370px){.topbar .brand-area .brand{flex-basis:112px!important;width:112px!important;min-width:112px!important;max-width:112px!important;height:46px!important}.topbar .brand-area .brand img{width:112px!important;height:46px!important;max-width:112px!important;max-height:46px!important}}
+
+
+/* Bottom navigation: translucent main-background glass with bright white labels and a soft blue active pill. */
+.app-shell footer.bottom-nav{
+  background:rgba(11,14,20,.78)!important;
+  background-color:rgba(11,14,20,.78)!important;
+  background-image:none!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.05)!important;
+  backdrop-filter:blur(18px) saturate(115%)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(115%)!important;
+}
+.app-shell footer.bottom-nav button,
+.app-shell footer.bottom-nav button span{
+  color:#fff!important;
+  font-weight:900!important;
+}
+.app-shell footer.bottom-nav button{
+  border:1px solid transparent!important;
+  border-radius:999px!important;
+  outline:0!important;
+  transition:background-color .16s ease,box-shadow .16s ease,transform .16s ease!important;
+}
+.app-shell footer.bottom-nav button.active{
+  color:#fff!important;
+  background:rgba(37,99,235,.30)!important;
+  border:1px solid rgba(59,130,246,.48)!important;
+  box-shadow:0 0 12px rgba(37,99,235,.22),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.app-shell footer.bottom-nav button:active{
+  color:#fff!important;
+  background:rgba(37,99,235,.42)!important;
+  border-color:rgba(96,165,250,.62)!important;
+  box-shadow:0 0 15px rgba(37,99,235,.28),inset 0 1px 5px rgba(255,255,255,.12)!important;
+  transform:scale(.96)!important;
+}
+.app-shell footer.bottom-nav button:focus-visible{
+  outline:0!important;
+  box-shadow:0 0 0 2px rgba(59,130,246,.22)!important;
+}
