@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Activity, ArrowDown, ArrowLeft, ArrowRight, BarChart3, ChevronRight, CircleHelp, Coins, Gift, Gamepad2, History, LockKeyhole, Plus, Settings, ShieldCheck, ShoppingBag, Spade, Trophy, Users, X, LogIn, LoaderCircle, Wallet, UserRound, Headphones, Mic, MicOff } from 'lucide-react';
+import { Activity, ArrowDown, ArrowLeft, ArrowRight, BarChart3, ChevronRight, CircleHelp, Coins, Gift, Gamepad2, History, LockKeyhole, Plus, Settings, ShieldCheck, ShoppingBag, Spade, Trophy, Users, X, LogIn, LoaderCircle, Wallet, UserRound, Headphones, Mic, MicOff, MessageCircle, LogOut } from 'lucide-react';
 
 const API_URL = 'https://irhaiqclqemogghhylrf.supabase.co/functions/v1/telegram-api';
 let telegramInitData = '';
@@ -121,11 +121,17 @@ function RoomPage({table,user,onBack,onLeave,onStart}) {
 }
 
 
-function GameCard({card,selected=false,onClick,compact=false}) {
+function GameCard({card,selected=false,onClick,compact=false,onSwipe}) {
+  const pointerStart=useRef(null);
+  const swiped=useRef(false);
   if(!card)return null;
   const suit={hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'}[card.suit]||'♠';
   const red=card.suit==='hearts'||card.suit==='diamonds';
-  return <button type="button" className={`game-card ${red?'red':''} ${selected?'selected':''} ${compact?'compact':''}`} onClick={onClick}>
+  return <button type="button" className={`game-card ${red?'red':''} ${selected?'selected':''} ${compact?'compact':''}`}
+    onPointerDown={e=>{pointerStart.current={x:e.clientX,y:e.clientY};swiped.current=false;}}
+    onPointerUp={e=>{if(!pointerStart.current)return;const dy=pointerStart.current.y-e.clientY;const dx=Math.abs(pointerStart.current.x-e.clientX);if(dy>28&&dy>dx*.7&&onSwipe){swiped.current=true;onSwipe(card);}pointerStart.current=null;}}
+    onPointerCancel={()=>{pointerStart.current=null;}}
+    onClick={()=>{if(swiped.current){swiped.current=false;return;}onClick?.();}}>
     <b>{card.label||card.rank}</b><span>{suit}</span><small>{suit}</small>
   </button>;
 }
@@ -134,6 +140,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   const [chatMessages,setChatMessages]=useState([]);
   const [chatText,setChatText]=useState('');
   const [chatSending,setChatSending]=useState(false);
+  const [chatOpen,setChatOpen]=useState(false);
   const [voiceOn,setVoiceOn]=useState(false);
   const [voiceBusy,setVoiceBusy]=useState(false);
   const [voiceStatus,setVoiceStatus]=useState('Микрофон выключен');
@@ -208,54 +215,61 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   const firstOpen=(game.attack||[]).find(pair=>!pair.defense);
   const ranks=new Set((game.attack||[]).flatMap(pair=>[pair.attack.rank,...(pair.defense?[pair.defense.rank]:[])]));
   const defender=game.players.find(p=>String(p.telegramId)===String(game.defenderId));
-  const canAttack=!!selectedCard&&!game.attackClosed&&!isDefender&&
-    ((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(selectedCard.rank)))&&
-    game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
-  const canDefend=!!selectedCard&&isDefender&&!!firstOpen&&
-    (selectedCard.suit===firstOpen.attack.suit&&selectedCard.power>firstOpen.attack.power||
-      selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit||
-      selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&selectedCard.power>firstOpen.attack.power);
+  const canAttack=!!selectedCard&&!game.attackClosed&&!isDefender&&((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(selectedCard.rank)))&&game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
+  const canDefend=!!selectedCard&&isDefender&&!!firstOpen&&(selectedCard.suit===firstOpen.attack.suit&&selectedCard.power>firstOpen.attack.power||selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit||selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&selectedCard.power>firstOpen.attack.power);
   const activePlayers=game.players.filter(player=>!player.out);
   const defenderIndex=activePlayers.findIndex(player=>String(player.telegramId)===String(game.defenderId));
   const nextDefender=defenderIndex>=0?activePlayers[(defenderIndex+1)%activePlayers.length]:null;
-  const canTransfer=!!selectedCard&&isDefender&&game.mode==='Переводной'&&
-    !game.attack.some(pair=>pair.defense)&&ranks.has(selectedCard.rank)&&
-    !!nextDefender&&String(nextDefender.telegramId)!==String(game.attackerId)&&
-    Number(nextDefender.handCount)>=game.attack.length+1;
+  const canTransfer=!!selectedCard&&isDefender&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&ranks.has(selectedCard.rank)&&!!nextDefender&&String(nextDefender.telegramId)!==String(game.attackerId)&&Number(nextDefender.handCount)>=game.attack.length+1;
   const handleCard=card=>{
     setSelected(card.id);
-    const validDefend=isDefender&&firstOpen&&(
-      (card.suit===firstOpen.attack.suit&&card.power>firstOpen.attack.power)||
-      (card.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit)||
-      (card.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&card.power>firstOpen.attack.power)
-    );
+    const validDefend=isDefender&&firstOpen&&((card.suit===firstOpen.attack.suit&&card.power>firstOpen.attack.power)||(card.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit)||(card.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&card.power>firstOpen.attack.power));
     if(validDefend){onAction('defend',card.id);setSelected(null);return;}
-    const validAttack=!game.attackClosed&&!isDefender&&
-      ((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(card.rank)))&&
-      game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
+    const validAttack=!game.attackClosed&&!isDefender&&((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(card.rank)))&&game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
     if(validAttack){onAction(game.attack.length?'throw_in':'attack',card.id);setSelected(null);}
   };
   const suitName={hearts:'черви',diamonds:'бубны',clubs:'трефы',spades:'пики'}[game.trumpSuit]||'козыри';
-  return <div className="page match-page">
-    <div className="match-heading"><div><span className="eyebrow">ПАРТИЯ В ПРОЦЕССЕ</span><h1>Стол #{String(table.id).slice(0,6).toUpperCase()}</h1></div><div className="match-heading-tools"><div className="match-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div><button className={voiceOn?'voice-toggle on':'voice-toggle'} disabled={voiceBusy} onClick={toggleVoice}>{voiceOn?<Mic size={15}/>:<MicOff size={15}/>}<span>{voiceBusy?'…':voiceOn?'Микрофон включён':'Включить микрофон'}</span></button></div></div>
-    <div className="match-opponents">{game.players.filter(p=>String(p.telegramId)!==me).map(p=><div className={`match-player ${String(p.telegramId)===String(game.attackerId)?'is-attacker':''} ${String(p.telegramId)===String(game.defenderId)?'is-defender':''}`} key={p.telegramId}><span className="match-seat">{p.photoUrl?<img src={p.photoUrl} alt=""/>:p.seat}</span><b>{p.nickname|| (String(p.telegramId)===String(table.hostTelegramId)?'Создатель':`Игрок ${p.seat}`)}</b><small>{p.handCount} карт</small>{String(p.telegramId)===String(game.attackerId)&&<em>Атакует</em>}{String(p.telegramId)===String(game.defenderId)&&<em>Защищается</em>}</div>)}</div>
-    <section className="game-board">
-      <div className="board-topline"><span>РАУНД {game.round}</span><span>{game.drawCount} карт в колоде</span></div>
-      <div className="board-deck-stack" aria-label={`Колода: ${game.drawCount} карт. Козырь: ${suitName}`}><div className="deck-back deck-back-one"/><div className="deck-back deck-back-two"/><div className="deck-back deck-back-three"/><div className="board-trump"><span>КОЗЫРЬ · {suitName}</span><GameCard card={game.trumpCard} compact/></div><small className="deck-count">{game.drawCount} в колоде</small></div>
-      <div className="attack-area">
-        {game.attack.length===0?<div className="board-empty"><Spade size={25}/><span>Стол свободен</span><small>{isAttacker?'Твой ход — начни атаку':'Ожидаем первый ход'}</small></div>:game.attack.map((pair,index)=><div className="attack-pair" key={pair.attack.id}><GameCard card={pair.attack} compact/><div className="defense-slot">{pair.defense?<GameCard card={pair.defense} compact/>:<span>—</span>}</div></div>)}
+  const statusText=game.status==='completed'?(String(game.loserId)===me?'Ты остался с картами — дурак.':'Партия завершена'):game.attack.length===0?(isAttacker?'Твой ход — начни атаку':'Ожидаем первый ход'):isDefender?'Твой ход — отбивайся или бери карты':isAttacker?'Ты атакующий':'Ожидаем ход игроков';
+  const opponents=game.players.filter(p=>String(p.telegramId)!==me);
+  return <div className="page match-page fm-match">
+    <header className="fm-match-top">
+      <button className="fm-icon-btn" onClick={onExit} aria-label="Выйти из партии"><LogOut size={18}/></button>
+      <div className="fm-match-title"><b>FARTU MASTI</b><span>СТОЛ #{String(table.id).slice(0,6).toUpperCase()} · {game.mode}</span></div>
+      <div className="fm-top-actions">
+        <span className="fm-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</span>
+        <button className={voiceOn?'fm-icon-btn active':'fm-icon-btn'} onClick={toggleVoice} disabled={voiceBusy} aria-label={voiceOn?'Выключить микрофон':'Включить микрофон'}>{voiceOn?<Mic size={18}/>:<MicOff size={18}/>}</button>
+        <button className={chatOpen?'fm-icon-btn active':'fm-icon-btn'} onClick={()=>setChatOpen(v=>!v)} aria-label="Открыть чат"><MessageCircle size={18}/><i>{chatMessages.length>9?'9+':chatMessages.length}</i></button>
       </div>
-      <div className="board-status">{game.status==='completed'?(String(game.loserId)===me?'Ты остался с картами — дурак.':'Партия завершена'):game.attack.length===0?(isAttacker?'Твой ход — начни атаку':'Ожидаем первый ход'):isDefender?'Твой ход — отбивайся или бери карты':isAttacker?'Ты атакующий':'Ожидаем ход игроков'}</div>
+    </header>
+    <div className="fm-opponents">
+      {opponents.map(p=><div className={`fm-opponent ${String(p.telegramId)===String(game.attackerId)?'attacking':''} ${String(p.telegramId)===String(game.defenderId)?'defending':''}`} key={p.telegramId}>
+        <div className="fm-op-avatar">{p.photoUrl?<img src={p.photoUrl} alt=""/>:(p.nickname||'И').slice(0,1).toUpperCase()}</div>
+        <div className="fm-op-meta"><b>{p.nickname||'Игрок'}</b><span>{p.handCount} карт</span></div>
+        <span className="fm-role">{String(p.telegramId)===String(game.attackerId)?'Атака':String(p.telegramId)===String(game.defenderId)?'Защита':'Играет'}</span>
+      </div>)}
+    </div>
+    <section className="fm-table">
+      <div className="fm-table-info"><span>РАУНД {game.round}</span><span>{game.drawCount} В КОЛОДЕ</span></div>
+      <div className="fm-deck" aria-label={`Колода: ${game.drawCount} карт`}>
+        <div className="fm-deck-card one"/><div className="fm-deck-card two"/><div className="fm-deck-card three"/>
+        <div className="fm-trump"><small>КОЗЫРЬ</small><GameCard card={game.trumpCard} compact/></div>
+      </div>
+      <div className="fm-play-area">
+        {game.attack.length===0?<div className="fm-empty-table"><Spade size={27}/><b>СТОЛ СВОБОДЕН</b><span>{statusText}</span></div>:game.attack.map((pair,index)=><div className="fm-card-pair" key={pair.attack.id}><GameCard card={pair.attack} compact/><div className="fm-cover-slot">{pair.defense?<GameCard card={pair.defense} compact/>:<span>?</span>}</div></div>)}
+      </div>
+      <div className="fm-table-status">{statusText}</div>
     </section>
-    <div className="match-hand-head"><span className="match-self-label"><i/> {user?.nickname||user?.firstName||"Ты"} · ТВОИ КАРТЫ</span><span>{myHand.length} карт</span></div>
-    <div className="game-hand">{myHand.map((card,index)=><GameCard key={card.id} card={card} selected={selected===card.id} onClick={()=>handleCard(card)} />)}</div>
-    {game.status==='completed'?<div className="game-result"><b>{String(game.loserId)===me?'Ты проиграл эту партию':'Партия завершена'}</b><span>Результат сохранён после завершения матча.</span><button className="secondary-button" onClick={onExit}>Вернуться в лобби</button></div>:<div className="match-actions">
-      {isDefender&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<button className="secondary-button take-button" onClick={()=>onAction('take')}>Взять карты</button>}
-      {canTransfer&&<button className="secondary-button" onClick={()=>{onAction('transfer',selected);setSelected(null);}}>Перевести</button>}
-      {isAttacker&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<button className="primary-button" onClick={()=>onAction('finish_attack')}>Завершить раунд</button>}
-      {selectedCard&&!canAttack&&!canDefend&&!canTransfer&&<span className="muted-note">Выбери карту для допустимого хода</span>}
+    <div className="fm-my-seat"><div className="fm-my-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.nickname||user?.firstName||'Я').slice(0,1).toUpperCase()}</div><div><b>{user?.nickname||user?.firstName||'Ты'}</b><span>ТВОИ КАРТЫ · {myHand.length}</span></div><span className="fm-my-role">{isAttacker?'АТАКА':isDefender?'ЗАЩИТА':'ОЖИДАНИЕ'}</span></div>
+    <div className="fm-hand-wrap"><div className="fm-hand" aria-label="Твои карты">{myHand.map(card=><GameCard key={card.id} card={card} selected={selected===card.id} onClick={()=>handleCard(card)} onSwipe={handleCard}/>)}</div></div>
+    {game.status==='completed'?<div className="fm-actions result"><b>{String(game.loserId)===me?'Ты проиграл эту партию':'Партия завершена'}</b><button onClick={onExit}>В лобби</button></div>:<div className="fm-actions">
+      {isDefender&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<button className="take" onClick={()=>onAction('take')}><ArrowDown size={16}/> Взять карты</button>}
+      {canTransfer&&<button className="transfer" onClick={()=>{onAction('transfer',selected);setSelected(null);}}>Перевести</button>}
+      {isAttacker&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<button className="beat" onClick={()=>onAction('finish_attack')}><Check size={17}/> Бито</button>}
+      {isAttacker&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<span className="fm-hint">Можно подкинуть карту подходящего достоинства</span>}
+      {isDefender&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<span className="fm-hint">Все карты отбиты · ожидаем завершения атаки</span>}
     </div>}
-    <div className="voice-status-line">{voiceStatus}</div><section className="game-chat"><div className="game-chat-head"><div><span className="eyebrow">ОБЩЕНИЕ</span><h2>Чат стола</h2></div><span>{chatMessages.length} сообщений</span></div><div className="game-chat-list">{chatMessages.length===0?<p className="chat-empty">Сообщений пока нет. Начни общение за столом.</p>:chatMessages.map(message=><div className={String(message.telegram_id)===me?'chat-message own':'chat-message'} key={message.id}><b>{String(message.telegram_id)===me?'Ты':message.nickname||'Игрок'}</b><span>{message.message}</span><small>{new Date(message.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div><form className="game-chat-form" onSubmit={sendChat}><input value={chatText} onChange={e=>setChatText(e.target.value.slice(0,500))} maxLength={500} placeholder="Написать сообщение…"/><button className="primary-button" disabled={!chatText.trim()||chatSending}>{chatSending?'…':'Отправить'}</button></form></section>
+    <div className="fm-mic-status">{voiceStatus}</div>
+    {chatOpen&&<div className="fm-chat-backdrop" onClick={()=>setChatOpen(false)}><section className="fm-chat-panel" onClick={e=>e.stopPropagation()}><div className="fm-chat-head"><b>Чат стола</b><button onClick={()=>setChatOpen(false)} aria-label="Закрыть чат"><X size={18}/></button></div><div className="fm-chat-list">{chatMessages.length===0?<p className="chat-empty">Сообщений пока нет</p>:chatMessages.map(message=><div className={String(message.telegram_id)===me?'chat-message own':'chat-message'} key={message.id}><b>{String(message.telegram_id)===me?'Ты':message.nickname||'Игрок'}</b><span>{message.message}</span><small>{new Date(message.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div><form className="fm-chat-form" onSubmit={sendChat}><input value={chatText} onChange={e=>setChatText(e.target.value.slice(0,500))} maxLength={500} placeholder="Сообщение…"/><button disabled={!chatText.trim()||chatSending}>{chatSending?'…':'➤'}</button></form></section></div>}
   </div>;
 }
 
