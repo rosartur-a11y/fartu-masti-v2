@@ -129,8 +129,9 @@ function GameCard({card,selected=false,onClick,compact=false,onSwipe}) {
   const red=card.suit==='hearts'||card.suit==='diamonds';
   return <button type="button" className={`game-card ${red?'red':''} ${selected?'selected':''} ${compact?'compact':''}`}
     onPointerDown={e=>{if(compact)return;pointerStart.current={x:e.clientX,y:e.clientY};swiped.current=false;e.currentTarget.setPointerCapture?.(e.pointerId);}}
-    onPointerUp={e=>{if(!pointerStart.current)return;const dx=e.clientX-pointerStart.current.x;const dy=e.clientY-pointerStart.current.y;const distance=Math.hypot(dx,dy);if(distance>24&&onSwipe){swiped.current=true;onSwipe(card,{x:dx,y:dy});}pointerStart.current=null;}}
-    onPointerCancel={()=>{pointerStart.current=null;}}
+    onPointerMove={e=>{if(!pointerStart.current)return;const dx=e.clientX-pointerStart.current.x;const dy=e.clientY-pointerStart.current.y;e.currentTarget.style.setProperty('--drag-x',`${dx}px`);e.currentTarget.style.setProperty('--drag-y',`${dy}px`);}}
+    onPointerUp={e=>{if(!pointerStart.current)return;const dx=e.clientX-pointerStart.current.x;const dy=e.clientY-pointerStart.current.y;const distance=Math.hypot(dx,dy);e.currentTarget.style.removeProperty('--drag-x');e.currentTarget.style.removeProperty('--drag-y');if(distance>24&&onSwipe){swiped.current=true;onSwipe(card,{x:dx,y:dy});}pointerStart.current=null;}}
+    onPointerCancel={e=>{pointerStart.current=null;e.currentTarget.style.removeProperty('--drag-x');e.currentTarget.style.removeProperty('--drag-y');}}
     onClick={()=>{if(swiped.current){swiped.current=false;return;}onClick?.();}}>
     <b>{card.label||card.rank}</b><span>{suit}</span><small>{suit}</small>
   </button>;
