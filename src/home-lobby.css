@@ -685,13 +685,13 @@ footer.bottom-nav.bottom-nav{
 .topbar .brand-area { display:flex!important; align-items:center!important; min-width:0!important; gap:10px!important; }
 .topbar .brand-area .brand {
   display:flex!important; align-items:center!important; justify-content:flex-start!important;
-  flex:0 1 112px!important; width:112px!important; min-width:0!important; max-width:112px!important;
-  height:44px!important; overflow:visible!important; background:transparent!important;
+  flex:0 0 48px!important; width:48px!important; min-width:48px!important; max-width:48px!important;
+  height:48px!important; overflow:visible!important; background:transparent!important;
 }
 .topbar .brand-area .brand img {
-  display:block!important; width:112px!important; height:44px!important;
-  max-width:112px!important; max-height:44px!important;
-  object-fit:contain!important; object-position:left center!important;
+  display:block!important; width:48px!important; height:48px!important;
+  max-width:48px!important; max-height:48px!important;
+  object-fit:contain!important; object-position:center!important;
   background:transparent!important; mix-blend-mode:normal!important; filter:none!important;
   border-radius:0!important;
 }
