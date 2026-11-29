@@ -298,7 +298,7 @@ function ProfilePage({user,balance,unlimitedBalance=false,onSaveNickname,saving,
 }
 
 
-function PaymentPage({type,balance,onBack}) {
+function PaymentPage({type,balance,unlimitedBalance=false,onBack}) {
   const isWithdraw=type==='withdraw';
   return <div className="page payment-page">
     <button className="text-button payment-back" onClick={onBack}><ArrowLeft size={17}/> Назад</button>
@@ -306,7 +306,7 @@ function PaymentPage({type,balance,onBack}) {
       <span className="eyebrow">FARTU MASTI · КОШЕЛЁК</span>
       <h1>{isWithdraw?'Вывод средств':'Пополнение баланса'}</h1>
       <p>{isWithdraw?'Здесь будет оформление заявки на вывод.':'Выбери удобный способ пополнения баланса.'}</p>
-      <div className="payment-balance"><span>ТЕКУЩИЙ БАЛАНС</span><strong>{balance==null?'—':`${Number(balance).toLocaleString('ru-RU')} ₽`}</strong></div>
+      <div className="payment-balance"><span>ТЕКУЩИЙ БАЛАНС</span><strong>{unlimitedBalance?'∞ ₽':balance==null?'—':`${Number(balance).toLocaleString('ru-RU')} ₽`}</strong></div>
     </div>
     <section className="payment-methods">
       <span className="eyebrow">{isWithdraw?'СПОСОБ ВЫВОДА':'СПОСОБ ПОПОЛНЕНИЯ'}</span>
@@ -397,7 +397,7 @@ export default function App() {
   const topUp=(type='deposit')=>{if(isDemo){notify('Пополнение и вывод доступны после входа через Telegram.');return;}setPaymentPanel(type==='withdraw'?'withdraw':'deposit');window.scrollTo({top:0,behavior:'smooth'});};
   if(authStatus==='loading'||authStatus==='guest')return <AuthGate status={authStatus==='guest'?'guest':authStatus} error={authError} onRetry={authenticate}/>;
   return <div className={`app-shell ${isDemo?'demo-mode':''}`}><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp} onNavigate={changeTab} unlimitedBalance={Boolean(user?.unlimitedBalance)} demo={isDemo}/><main>
-     {paymentPanel?<PaymentPage type={paymentPanel} balance={balance} onBack={()=>setPaymentPanel(null)}/>:<>
+     {paymentPanel?<PaymentPage type={paymentPanel} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)} onBack={()=>setPaymentPanel(null)}/>:<>
        {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} notify={notify} onExit={()=>{setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} onOpenCases={()=>setActive("cases")} tables={tables} loading={lobbyLoading} demo={isDemo}/>)}
        {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage demo={isDemo}/>}{active==='profile'&&<ProfilePage user={user} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp} demo={isDemo}/>}
      </>}
