@@ -255,6 +255,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
       </div>)}
     </div>
     <section className="fm-table">
+      <div className="fm-table-brand" aria-hidden="true">FARTU MASTI</div>
       <div className="fm-table-info"><span>РАУНД {game.round}</span><span>{game.drawCount} В КОЛОДЕ</span></div>
       <div className="fm-deck" aria-label={`Колода: ${game.drawCount} карт`}>
         <div className="fm-deck-card one"/><div className="fm-deck-card two"/><div className="fm-deck-card three"/>
