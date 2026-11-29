@@ -2117,3 +2117,5 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
   .playing-mode .match-player{min-height:44px}
   .playing-mode .game-chat{margin-top:0}
 }
+
+.playing-mode .app-content{width:100%;max-width:none;margin:0;padding:0}
