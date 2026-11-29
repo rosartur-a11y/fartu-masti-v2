@@ -113,7 +113,7 @@ function settleDurakSuccess(state:any){
 function settleDurakTake(state:any){
   const oldDefender=String(state.defenderId);
   for(const entry of state.attack){state.hands[oldDefender].push(entry.attack);if(entry.cover)state.hands[oldDefender].push(entry.cover);}
-  state.attack=[];state.passed=[];
+  state.attack=[];state.passed=[];state.attackClosed=false;
   refillDurakHands(state,String(state.attackerId),oldDefender);checkDurakFinish(state);
   if(state.status==="completed")return;
   state.attackerId=nextActivePlayer(state,oldDefender);
