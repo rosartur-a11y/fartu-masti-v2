@@ -168,7 +168,6 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={}) {
     const ranks=new Set(state.attack.map((x:any)=>x.attack.rank));
     if(!ranks.has(card.rank))throw new Error("Для перевода нужна карта того же достоинства.");
     const nextDefender=nextActivePlayer(state,defender);
-    if(nextDefender===String(state.attackerId))throw new Error("В этой партии переводить некому.");
     if(state.hands[nextDefender].length<state.attack.length+1)throw new Error("У следующего игрока недостаточно карт для перевода.");
     removeDurakCard(hand,card.id);state.attack.push({attack:card,cover:null,by:actor});state.attackerId=actor;state.defenderId=nextDefender;state.defenderHandLimit=state.hands[nextDefender].length;state.turnId=nextDefender;state.phase="defend";state.passed=[];state.attackClosed=false;
   } else {throw new Error("Неизвестное игровое действие.");}
