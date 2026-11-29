@@ -2302,3 +2302,32 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
 .fm-stay{background:#26384b;color:#fff}
 .fm-surrender{background:#d64c5d;color:#fff}
 .fm-confirm-card>small{display:block;margin-top:12px;color:#8292a3;font-size:9px}
+
+
+/* True full-screen table: the entire match viewport is the playing surface. */
+.playing-mode .fm-match{
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(48,112,75,.72) 0%,rgba(24,78,52,.92) 48%,#103728 100%)!important;
+}
+.playing-mode .fm-table{
+  position:static!important;
+  width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;
+  min-height:0!important;aspect-ratio:auto!important;flex:1 1 0!important;align-self:stretch!important;
+  margin:0!important;padding:8px 10px 8px 58px!important;
+  border:0!important;border-radius:0!important;outline:0!important;
+  background:transparent!important;box-shadow:none!important;overflow:visible!important;
+}
+.playing-mode .fm-table:before{display:none!important;content:none!important}
+.playing-mode .fm-table-brand{
+  position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+  z-index:0!important;display:block!important;pointer-events:none!important;user-select:none!important;
+  color:rgba(255,255,255,.105)!important;font-size:clamp(23px,6vw,48px)!important;
+  line-height:1!important;letter-spacing:clamp(3px,1vw,8px)!important;font-weight:1000!important;
+  white-space:nowrap!important;text-align:center!important;text-shadow:0 2px 12px rgba(0,0,0,.12)!important;
+}
+.playing-mode .fm-table-info,.playing-mode .fm-play-area,.playing-mode .fm-table-status{position:relative;z-index:2}
+.playing-mode .fm-deck{z-index:3}
+.playing-mode .fm-match>*:not(.fm-confirm-overlay):not(.fm-result-overlay):not(.fm-chat-backdrop){position:relative;z-index:1}
+.playing-mode .fm-match>.fm-table-brand{position:absolute!important;z-index:0!important}
+@media(max-height:700px){.playing-mode .fm-table{width:100%!important;max-height:none!important}}
+@media(min-width:700px){.playing-mode .fm-table{width:100%!important;max-height:none!important}}
