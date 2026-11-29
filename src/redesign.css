@@ -2045,3 +2045,75 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
 @media(max-width:390px){
   .free-case-banner{background:linear-gradient(112deg,#12324b 0%,#10273c 58%,#0b1b2c 100%)!important}
 }
+
+
+/* Full-screen flat Durak table */
+.playing-mode .topbar,
+.playing-mode .bottom-nav{display:none!important}
+.playing-mode .app-content{min-height:100dvh}
+.playing-mode main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+.playing-mode .match-page{
+  width:100%;max-width:none;min-height:100dvh;margin:0;padding:
+  max(env(safe-area-inset-top),12px) 12px max(env(safe-area-inset-bottom),16px);
+  display:flex;flex-direction:column;gap:10px;box-sizing:border-box
+}
+.playing-mode .match-heading{align-items:center;margin:0;flex:0 0 auto}
+.playing-mode .match-heading h1{font-size:18px}
+.playing-mode .match-heading-tools{gap:5px}
+.playing-mode .match-stake{padding:6px 9px;font-size:11px}
+.playing-mode .voice-toggle{min-height:30px;font-size:8px}
+.playing-mode .match-opponents{justify-content:center;gap:9px;padding:0 0 2px;flex:0 0 auto}
+.playing-mode .match-player{min-width:110px;min-height:52px;padding:8px 10px 7px 42px;justify-content:center}
+.playing-mode .match-seat{top:9px;left:9px;right:auto;width:27px;height:27px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#263b4b;font-size:10px}
+.playing-mode .match-player b{font-size:10px}
+.playing-mode .match-player small{font-size:9px}
+.playing-mode .game-board{
+  position:relative;width:min(100%,min(520px,calc(100dvh - 340px)));max-width:520px;
+  min-height:0;aspect-ratio:1/1;flex:0 0 auto;align-self:center;
+  padding:12px;border:1px solid #477087;border-radius:14px;
+  background:#15394d!important;box-shadow:none!important;overflow:hidden
+}
+.playing-mode .board-topline{font-size:8px;color:#c0d3de}
+.playing-mode .attack-area{min-height:0;flex:1;padding:32px 12px 18px 62px;gap:8px;align-content:center}
+.playing-mode .attack-pair{min-width:48px;min-height:76px}
+.playing-mode .attack-pair>.game-card{width:42px;height:61px}
+.playing-mode .defense-slot{top:15px;left:17px;width:39px;height:57px}
+.playing-mode .defense-slot .game-card{width:39px;height:57px}
+.playing-mode .board-empty{padding-left:42px;text-align:center}
+.playing-mode .board-status{font-size:9px;color:#d5e2e9}
+.board-deck-stack{position:absolute;z-index:3;left:10px;top:50%;width:48px;height:118px;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start}
+.deck-back{position:absolute;left:0;width:34px;height:49px;border:1px solid #d5e2e9;border-radius:5px;background:#1d2936;box-shadow:none}
+.deck-back:after{content:"";position:absolute;inset:4px;border:1px solid #9db5c4;border-radius:2px;background:repeating-linear-gradient(45deg,transparent 0 4px,#6f8796 4px 5px)}
+.deck-back-one{top:0;left:0;transform:rotate(-8deg)}
+.deck-back-two{top:3px;left:5px;transform:rotate(-2deg)}
+.deck-back-three{top:6px;left:9px;transform:rotate(5deg)}
+.board-trump{position:absolute;top:51px;left:5px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.board-trump>span{font-size:6px;line-height:1;font-weight:900;color:#d6e4eb;white-space:nowrap}
+.board-trump .game-card{width:32px;height:45px;border-radius:4px}
+.deck-count{position:absolute;top:105px;left:0;width:48px;text-align:center;font-size:7px;color:#c4d5de;white-space:nowrap}
+.playing-mode .match-hand-head{margin:0;min-height:18px;font-size:9px;flex:0 0 auto}
+.match-self-label{display:flex;align-items:center;gap:6px;color:#e5edf2;font-weight:850;letter-spacing:.35px}
+.match-self-label i{width:7px;height:7px;border-radius:50%;background:#62d4a0;box-shadow:0 0 8px #62d4a055}
+.playing-mode .game-hand{min-height:84px;max-height:102px;padding:5px 2px 2px;flex:0 0 auto;justify-content:center;overflow-x:auto;overscroll-behavior-x:contain}
+.playing-mode .game-hand .game-card{width:48px;height:69px;margin-left:-12px;border-radius:6px;box-shadow:0 2px 4px #0002!important;transform:none}
+.playing-mode .game-hand .game-card:first-child{margin-left:0}
+.playing-mode .game-hand .game-card.selected{transform:translateY(-9px);z-index:4}
+.playing-mode .match-actions{margin:0;flex:0 0 auto}
+.playing-mode .match-actions button{min-height:38px}
+.playing-mode .voice-status-line{margin:0;font-size:8px}
+.playing-mode .game-chat{margin-top:4px;flex:0 0 auto}
+.playing-mode .game-chat-list{max-height:130px}
+.playing-mode .game-card{background:#fff!important;border:1px solid #d6e0e6!important;color:#182b38!important;box-shadow:0 2px 4px #0002!important;transition:transform .12s,border-color .12s}
+.playing-mode .game-card.red{color:#c23d4c!important}
+.playing-mode .game-card.selected{border:2px solid #78c9e8!important;box-shadow:0 3px 8px #0003!important}
+@media(min-width:700px){
+  .playing-mode .match-page{padding-left:24px;padding-right:24px;gap:12px}
+  .playing-mode .game-board{width:min(520px,calc(100dvh - 330px))}
+  .playing-mode .game-chat{width:min(520px,100%);align-self:center}
+}
+@media(max-height:700px){
+  .playing-mode .game-board{width:min(100%,calc(100dvh - 270px))}
+  .playing-mode .match-opponents{gap:6px}
+  .playing-mode .match-player{min-height:44px}
+  .playing-mode .game-chat{margin-top:0}
+}
