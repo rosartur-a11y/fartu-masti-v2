@@ -2248,3 +2248,20 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
 .playing-mode .fm-match{width:100%!important;max-width:none!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important}
 .fm-actions .pass{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.3);color:#fff}
 .fm-actions .pass:active{background:rgba(255,255,255,.2)}
+
+
+/* Full-bleed play surface: no inset square frame around the table. */
+.playing-mode .fm-match{padding-left:0!important;padding-right:0!important;background:radial-gradient(ellipse at 50% 42%,#183b31 0%,#102b25 48%,#0b1718 100%)!important}
+.playing-mode .fm-table{
+  width:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;
+  flex:1 1 auto!important;align-self:stretch!important;margin:0!important;padding:8px 10px 8px 58px!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:radial-gradient(ellipse at 50% 46%,#286044 0%,#174b36 60%,#103728 100%)!important;
+}
+.playing-mode .fm-table:before{display:none!important}
+@media(max-height:700px){.playing-mode .fm-table{width:100%!important;max-height:none!important}}
+@media(min-width:700px){.playing-mode .fm-table{width:100%!important;max-height:none!important}}
+/* Cards are selected by tap and only played after an intentional drag in any direction. */
+.playing-mode .fm-match .fm-hand .game-card{touch-action:none!important;user-select:none;-webkit-user-select:none;cursor:grab}
+.playing-mode .fm-match .fm-hand .game-card:active{cursor:grabbing}
+.playing-mode .fm-match .fm-hand .game-card.selected{transform:translateY(-12px)!important}
