@@ -44,8 +44,8 @@ function Header({ user, balance, online, section, onProfile, onTopUp, onNavigate
   </header>;
 }
 
-function PageHeading({eyebrow, title, icon:Icon}) {
-  return <div className="page-heading"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1></div>{Icon&&<span className="heading-icon"><Icon size={20}/></span>}</div>;
+function PageHeading({eyebrow, title}) {
+  return <div className="page-heading"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1></div></div>;
 }
 
 function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,tables,loading,demo=false,notify}) {
@@ -329,7 +329,7 @@ function CreateTableModal({onClose,onCreate,balance}) {
     <label className="field-label">Игроков</label><div className="choice-group">{Array.from({length:maxPlayers-1},(_,i)=>i+2).map(v=><button key={v} className={players===v?'active':''} onClick={()=>setPlayers(v)}>{v}</button>)}</div>
     <button className={`private-toggle ${privateRoom?'on':''}`} onClick={()=>setPrivateRoom(v=>!v)}><span><LockKeyhole size={16}/> Приватный стол</span><i/></button>
     {privateRoom&&<input className="modal-input" inputMode="numeric" maxLength={4} placeholder="Код из 4 цифр" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,4))}/>}
-    <button className="primary-button full" disabled={Number(stake)<50||Number(stake)>Number(balance??0)||(privateRoom&&code.length!==4)} onClick={()=>onCreate({stake:Number(stake),mode,deck,players,privateRoom,code})}>Создать стол</button>
+    <button className="primary-button full create-table-submit" disabled={Number(stake)<50||Number(stake)>Number(balance??0)||(privateRoom&&code.length!==4)} onClick={()=>onCreate({stake:Number(stake),mode,deck,players,privateRoom,code})}>Создать стол</button>
   </div></div>;
 }
 
