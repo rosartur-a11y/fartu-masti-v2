@@ -716,3 +716,29 @@ footer.bottom-nav.bottom-nav{
   font-weight:900!important;letter-spacing:.1px!important;text-shadow:0 1px 5px #0008!important;
 }
 .home-hero-cta:active{transform:scale(.97)}
+
+
+/* Final banner fit: retain full supplied artwork, never stretch or crop. */
+.home-hero{
+  position:relative!important;
+  width:100%!important;
+  aspect-ratio:1.795/1!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:hidden!important;
+  background:#05070c!important;
+  border-radius:18px!important;
+}
+.home-hero-image{
+  position:absolute!important;inset:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+  image-rendering:auto!important;
+}
+.home-hero-cta{
+  right:4.7%!important;bottom:10.8%!important;
+  width:35.5%!important;height:18%!important;
+  border:0!important;background:transparent!important;
+  color:#fff!important;font-weight:900!important;
+}
