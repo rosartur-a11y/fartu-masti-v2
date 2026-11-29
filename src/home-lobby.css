@@ -91,7 +91,7 @@ body{background:var(--fm-bg)!important}
 .home-hero-meta span:first-child{display:flex;align-items:center;gap:4px}
 .home-meta-dot{width:4px;height:4px;border-radius:50%;background:var(--fm-green)}
 .home-hero-art{position:absolute;right:0;top:0;bottom:0;width:43%;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.home-hero-art img{width:118%;height:118%;object-fit:contain;filter:drop-shadow(0 10px 13px #0008);transform:rotate(-6deg)}
+.home-hero-art img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 13px #0008);transform:none}
 .home-hero-label{position:absolute;right:10px;top:9px;color:#ffffff80;font-size:7px;line-height:1.05;font-weight:950;letter-spacing:1px;text-align:right}
 .home-hero-dots{position:absolute;z-index:3;left:0;right:0;bottom:8px;display:flex;align-items:center;justify-content:center;gap:5px}
 .home-hero-dots i{width:5px;height:5px;border-radius:10px;background:rgba(255,255,255,.35)}
@@ -167,7 +167,7 @@ body{background:var(--fm-bg)!important}
   display:grid;width:120px!important;height:120px!important;min-height:120px!important;
   flex:0 0 120px;place-items:center;overflow:hidden;background:#202b3b!important;color:#fff!important
 }
-.store-art img{display:block;width:100%;height:100%;object-fit:cover}
+.store-art img{display:block;width:100%;height:100%;object-fit:contain;padding:5px}
 .store-art .free-case-art{display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--fm-yellow)}
 .store-art .free-case-art span{font-size:7px;font-weight:900;letter-spacing:.8px}
 .store-copy{width:100%;padding:8px!important}
@@ -274,7 +274,7 @@ body{background:var(--fm-bg)!important}
   background:#202b3b!important
 }
 .store-grid.store-list .store-list-card .store-art img{
-  display:block!important;width:100%!important;height:100%!important;object-fit:cover!important
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;padding:5px!important
 }
 .store-grid.store-list .store-list-card .store-art .free-case-art{
   width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:7px;
