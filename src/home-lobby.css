@@ -785,3 +785,45 @@ footer.bottom-nav.bottom-nav{
   outline:0!important;
   box-shadow:0 0 0 2px rgba(59,130,246,.22)!important;
 }
+
+
+/* FINAL bottom navigation override — match the app background, retain translucency, white labels, blue active pill. */
+footer.bottom-nav,
+.app-shell footer.bottom-nav {
+  background: rgba(11,14,20,.82) !important;
+  background-color: rgba(11,14,20,.82) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255,255,255,.10) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 26px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.05) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+footer.bottom-nav button,
+footer.bottom-nav button span,
+.app-shell footer.bottom-nav button,
+.app-shell footer.bottom-nav button span {
+  color: #fff !important;
+  font-weight: 900 !important;
+}
+footer.bottom-nav button,
+.app-shell footer.bottom-nav button {
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  outline: none !important;
+}
+footer.bottom-nav button.active,
+.app-shell footer.bottom-nav button.active {
+  color: #fff !important;
+  background: rgba(37,99,235,.30) !important;
+  border: 1px solid rgba(59,130,246,.32) !important;
+  box-shadow: 0 2px 12px rgba(37,99,235,.16), inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+footer.bottom-nav button:active,
+.app-shell footer.bottom-nav button:active {
+  color: #fff !important;
+  background: rgba(37,99,235,.38) !important;
+  border-color: rgba(96,165,250,.40) !important;
+  box-shadow: 0 2px 14px rgba(37,99,235,.20) !important;
+  transform: scale(.97) !important;
+}
