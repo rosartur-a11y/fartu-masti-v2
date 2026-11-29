@@ -220,10 +220,10 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   const activePlayers=game.players.filter(player=>!player.out);
   const defenderIndex=activePlayers.findIndex(player=>String(player.telegramId)===String(game.defenderId));
   const nextDefender=defenderIndex>=0?activePlayers[(defenderIndex+1)%activePlayers.length]:null;
-  const canTransfer=!!selectedCard&&isDefender&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&ranks.has(selectedCard.rank)&&!!nextDefender&&String(nextDefender.telegramId)!==String(game.attackerId)&&Number(nextDefender.handCount)>=game.attack.length+1;
+  const canTransfer=!!selectedCard&&isDefender&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&ranks.has(selectedCard.rank)&&!!nextDefender&&Number(nextDefender.handCount)>=game.attack.length+1;
   const handleCard=card=>setSelected(card.id);
   const handleSwipeCard=card=>{
-    const validTransfer=isDefender&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&ranks.has(card.rank)&&!!nextDefender&&String(nextDefender.telegramId)!==String(game.attackerId)&&Number(nextDefender.handCount)>=game.attack.length+1;
+    const validTransfer=isDefender&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&ranks.has(card.rank)&&!!nextDefender&&Number(nextDefender.handCount)>=game.attack.length+1;
     const validDefend=isDefender&&firstOpen&&((card.suit===firstOpen.attack.suit&&card.power>firstOpen.attack.power)||(card.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit)||(card.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&card.power>firstOpen.attack.power));
     const validAttack=!game.attackClosed&&!isDefender&&((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(card.rank)))&&game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
     if(validTransfer){onAction('transfer',card.id);setSelected(null);return;}
