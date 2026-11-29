@@ -179,3 +179,41 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
 .brand{flex:0 0 154px!important;width:154px!important;height:52px!important;overflow:visible!important}
 .brand img{width:154px!important;height:58px!important;max-width:154px!important;max-height:58px!important;object-fit:contain!important}
 @media(max-width:370px){.brand{flex-basis:128px!important;width:128px!important;height:46px!important}.brand img{width:128px!important;height:48px!important;max-width:128px!important;max-height:48px!important}}
+
+
+/* Global rendering polish: preserve the existing design while improving text clarity and interaction smoothness. */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+}
+img,
+svg,
+video,
+canvas {
+  image-rendering: auto;
+}
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a {
+  transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+}
+button:active,
+a:active {
+  transition-duration: 110ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
