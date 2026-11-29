@@ -121,7 +121,7 @@ function RoomPage({table,user,onBack,onLeave,onStart}) {
 }
 
 
-function GameCard({card,selected=false,onClick,compact=false,onSwipe}) {
+function GameCard({card,selected=false,onClick,compact=false,onSwipe,transferAvailable=false}) {
   const pointerStart=useRef(null);
   const swiped=useRef(false);
   if(!card)return null;
@@ -133,11 +133,12 @@ function GameCard({card,selected=false,onClick,compact=false,onSwipe}) {
     onPointerUp={e=>{if(!pointerStart.current)return;const dx=e.clientX-pointerStart.current.x;const dy=e.clientY-pointerStart.current.y;const distance=Math.hypot(dx,dy);e.currentTarget.style.removeProperty('--drag-x');e.currentTarget.style.removeProperty('--drag-y');if(distance>24&&onSwipe){swiped.current=true;onSwipe(card,{x:dx,y:dy});}pointerStart.current=null;}}
     onPointerCancel={e=>{pointerStart.current=null;e.currentTarget.style.removeProperty('--drag-x');e.currentTarget.style.removeProperty('--drag-y');}}
     onClick={()=>{if(swiped.current){swiped.current=false;return;}onClick?.();}}>
-    <b>{card.label||card.rank}</b><span>{suit}</span><small>{suit}</small>
+    <b>{card.label||card.rank}</b><span>{suit}</span><small>{suit}</small>{transferAvailable&&<em className="fm-transfer-mark">↪ ПЕРЕВОД</em>}
   </button>;
 }
 function GamePage({table,game,user,onAction,onExit,notify}) {
   const [selected,setSelected]=useState(null);
+  const [confirmExit,setConfirmExit]=useState(false);
   const [chatMessages,setChatMessages]=useState([]);
   const [chatText,setChatText]=useState('');
   const [chatSending,setChatSending]=useState(false);
@@ -238,7 +239,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   const opponents=game.players.filter(p=>String(p.telegramId)!==me);
   return <div className="page match-page fm-match">
     <header className="fm-match-top">
-      <button className="fm-icon-btn" onClick={onExit} aria-label="Выйти из партии"><LogOut size={18}/></button>
+      <button className="fm-icon-btn" onClick={()=>setConfirmExit(true)} aria-label="Выйти из партии"><LogOut size={18}/></button>
       <div className="fm-match-title"><b>FARTU MASTI</b><span>СТОЛ #{String(table.id).slice(0,6).toUpperCase()} · {game.mode}</span></div>
       <div className="fm-top-actions">
         <span className="fm-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</span>
@@ -265,7 +266,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
       <div className="fm-table-status">{statusText}</div>
     </section>
     <div className="fm-my-seat"><div className="fm-my-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.nickname||user?.firstName||'Я').slice(0,1).toUpperCase()}</div><div><b>{user?.nickname||user?.firstName||'Ты'}</b><span>ТВОИ КАРТЫ · {myHand.length}</span></div><span className="fm-my-role">{isAttacker?'АТАКА':isDefender?'ЗАЩИТА':'ОЖИДАНИЕ'}</span></div>
-    <div className="fm-hand-wrap"><div className="fm-hand" aria-label="Твои карты">{myHand.map(card=><GameCard key={card.id} card={card} selected={selected===card.id} onClick={()=>handleCard(card)} onSwipe={handleSwipeCard}/>)}</div></div>
+    <div className="fm-hand-wrap"><div className="fm-hand" aria-label="Твои карты">{myHand.map(card=><GameCard key={card.id} card={card} selected={selected===card.id} transferAvailable={isDefender&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&ranks.has(card.rank)&&!!nextDefender&&Number(nextDefender.handCount)>=game.attack.length+1} onClick={()=>handleCard(card)} onSwipe={handleSwipeCard}/>)}</div></div>
     {game.status==='completed'?<div className="fm-actions result"><b>{String(game.loserId)===me?'Ты проиграл эту партию':'Партия завершена'}</b><button onClick={onExit}>В лобби</button></div>:<div className="fm-actions">
       {isDefender&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<button className="take" onClick={()=>onAction('take')}><ArrowDown size={16}/> Взять карты</button>}
       {canTransfer&&<button className="transfer" onClick={()=>{onAction('transfer',selected);setSelected(null);}}>Перевести</button>}
@@ -275,7 +276,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
       {isAttacker&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<span className="fm-hint">Можно подкинуть карту подходящего достоинства</span>}
       {isDefender&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<span className="fm-hint">Все карты отбиты · ожидаем завершения атаки</span>}
     </div>}
-    {game.status==='completed'&&<div className="fm-result-overlay"><section className={`fm-result-card ${String(game.loserId)===me?'is-loss':'is-win'}`}><div className="fm-result-icon">{String(game.loserId)===me?'✕':'🏆'}</div><small>ПАРТИЯ ЗАВЕРШЕНА</small><h2>{String(game.loserId)===me?'Ты проиграл':'Ты выиграл!'}</h2><strong>{String(game.loserId)===me?'−':'+'}{Number(table.stakeRub||0).toLocaleString('ru-RU')} ₽</strong><p>{String(game.loserId)===me?'Размер проигранной виртуальной ставки':'Твоя виртуальная награда'}</p><button onClick={onExit}>Вернуться в лобби</button><em>Виртуальный игровой результат · баланс аккаунта не изменяется</em></section></div>}
+    {confirmExit&&<div className="fm-confirm-overlay"><section className="fm-confirm-card"><div className="fm-confirm-icon">⚠</div><h2>Сдаться и выйти?</h2><p>Если выйдешь сейчас, тебе будет засчитано поражение, а виртуальная ставка стола — <b>{Number(table.stakeRub||0).toLocaleString('ru-RU')} ₽</b> — будет отмечена как проигрыш.</p><div><button className="fm-stay" onClick={()=>setConfirmExit(false)}>Продолжить игру</button><button className="fm-surrender" onClick={()=>{setConfirmExit(false);onExit();}}>Сдаться и выйти</button></div><small>Виртуальный результат · баланс аккаунта не изменяется</small></section></div>}{game.status==='completed'&&<div className="fm-result-overlay"><section className={`fm-result-card ${String(game.loserId)===me?'is-loss':'is-win'}`}><div className="fm-result-icon">{String(game.loserId)===me?'✕':'🏆'}</div><small>ПАРТИЯ ЗАВЕРШЕНА</small><h2>{String(game.loserId)===me?'Ты проиграл':'Ты выиграл!'}</h2><strong>{String(game.loserId)===me?'−':'+'}{Number(table.stakeRub||0).toLocaleString('ru-RU')} ₽</strong><p>{String(game.loserId)===me?'Размер проигранной виртуальной ставки':'Твоя виртуальная награда'}</p><button onClick={onExit}>Вернуться в лобби</button><em>Виртуальный игровой результат · баланс аккаунта не изменяется</em></section></div>}
     <div className="fm-mic-status">{voiceStatus}</div>
     {chatOpen&&<div className="fm-chat-backdrop" onClick={()=>setChatOpen(false)}><section className="fm-chat-panel" onClick={e=>e.stopPropagation()}><div className="fm-chat-head"><b>Чат стола</b><button onClick={()=>setChatOpen(false)} aria-label="Закрыть чат"><X size={18}/></button></div><div className="fm-chat-list">{chatMessages.length===0?<p className="chat-empty">Сообщений пока нет</p>:chatMessages.map(message=><div className={String(message.telegram_id)===me?'chat-message own':'chat-message'} key={message.id}><b>{String(message.telegram_id)===me?'Ты':message.nickname||'Игрок'}</b><span>{message.message}</span><small>{new Date(message.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div><form className="fm-chat-form" onSubmit={sendChat}><input value={chatText} onChange={e=>setChatText(e.target.value.slice(0,500))} maxLength={500} placeholder="Сообщение…"/><button disabled={!chatText.trim()||chatSending}>{chatSending?'…':'➤'}</button></form></section></div>}
   </div>;
