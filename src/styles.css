@@ -156,3 +156,18 @@ main{padding-top:5px}.game-banner{position:relative;isolation:isolate;min-height
   .brand{flex-basis:154px;width:154px;height:72px}
   .brand img{width:190px;height:190px}
 }
+
+
+/* Supplied brand assets: full black splash artwork and transparent compact header mark. */
+.splash-screen{background:#000!important}
+.splash-screen .splash-emblem{
+  width:min(92vw,520px)!important;height:auto!important;max-height:88svh!important;
+  aspect-ratio:1!important;object-fit:contain!important;animation:none!important;
+  filter:none!important;
+}
+.brand{flex:0 0 154px!important;width:154px!important;height:52px!important;overflow:visible!important}
+.brand img{width:154px!important;height:auto!important;max-width:154px!important;max-height:52px!important;object-fit:contain!important}
+@media(max-width:370px){
+ .brand{flex-basis:128px!important;width:128px!important;height:46px!important}
+ .brand img{width:128px!important;max-width:128px!important;max-height:46px!important}
+}
