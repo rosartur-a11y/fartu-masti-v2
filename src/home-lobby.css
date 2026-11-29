@@ -564,3 +564,68 @@ footer.bottom-nav.bottom-nav{
 .app-shell footer.bottom-nav button img,
 .app-shell footer.bottom-nav button .emoji,
 .app-shell footer.bottom-nav button .icon{display:none!important}
+
+
+/* Header + navigation polish requested: compact balance, neon live indicator, soft gray bubble tabs. */
+.header-main-row{gap:7px!important}
+.brand-area{flex:1 1 0!important;min-width:0!important;gap:7px!important}
+.online-count{
+  flex:0 1 auto!important;min-width:0!important;max-width:none!important;
+  overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;
+  font-size:clamp(9px,2.6vw,11px)!important;font-weight:700!important;
+}
+.online-count i{
+  display:inline-block!important;flex:0 0 7px!important;width:7px!important;height:7px!important;
+  border-radius:50%!important;background:#39ff78!important;
+  box-shadow:0 0 5px #39ff78,0 0 10px rgba(57,255,120,.8),0 0 16px rgba(57,255,120,.38)!important;
+}
+.top-actions{gap:5px!important}
+.balance-pill{
+  flex:0 1 78px!important;width:78px!important;min-width:0!important;max-width:78px!important;
+  height:40px!important;gap:4px!important;padding:0 7px!important;
+  overflow:hidden!important;border-radius:11px!important;
+}
+.balance-value{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important}
+.balance-value small{font-size:7px!important;line-height:1.1!important;white-space:nowrap!important}
+.balance-value b{
+  display:block!important;max-width:100%!important;overflow:hidden!important;
+  font-size:10px!important;line-height:1.2!important;white-space:nowrap!important;
+  text-overflow:ellipsis!important;font-variant-numeric:tabular-nums!important;
+}
+.balance-pill>svg{flex:0 0 11px!important;width:11px!important;height:11px!important}
+.bottom-nav{
+  background:rgba(190,198,208,.16)!important;
+  background-color:rgba(190,198,208,.16)!important;
+  border:1px solid rgba(210,218,228,.22)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  backdrop-filter:blur(18px) saturate(115%)!important;
+}
+.app-shell footer.bottom-nav button,
+.app-shell footer.bottom-nav button span{
+  color:#F1F3F6!important;font-weight:900!important;
+  font-size:10px!important;letter-spacing:.1px!important;
+}
+.app-shell footer.bottom-nav button{
+  position:relative!important;isolation:isolate!important;
+  transition:transform .16s ease,background-color .16s ease,box-shadow .16s ease!important;
+  border:1px solid transparent!important;border-radius:18px!important;
+}
+.app-shell footer.bottom-nav button.active{
+  color:#fff!important;
+  background:rgba(235,240,247,.16)!important;
+  border:1px solid rgba(59,130,246,.9)!important;
+  box-shadow:0 0 0 2px rgba(59,130,246,.10),inset 0 1px 0 rgba(255,255,255,.14)!important;
+}
+.app-shell footer.bottom-nav button:active{
+  transform:scale(.94)!important;
+  background:rgba(245,248,252,.25)!important;
+  border-color:rgba(220,230,242,.5)!important;
+  box-shadow:0 0 0 5px rgba(220,230,242,.07),inset 0 1px 8px rgba(255,255,255,.12)!important;
+}
+@media(max-width:370px){
+  .brand{flex-basis:34px!important;width:34px!important;min-width:34px!important}
+  .brand img{width:34px!important;height:34px!important}
+  .online-count{font-size:9px!important;gap:4px!important}
+  .balance-pill{width:72px!important;max-width:72px!important;flex-basis:72px!important}
+  .avatar-button{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;flex-basis:38px!important}
+}
