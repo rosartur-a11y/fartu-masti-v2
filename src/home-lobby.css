@@ -377,3 +377,69 @@ button,.header-login,.header-register{font-weight:600}
   box-shadow:0 0 15px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2)!important;
 }
 .bottom-nav button.active svg{color:#fff!important}
+
+
+/* Targeted UI fixes: nav, CTA buttons and perfectly round avatars. */
+.bottom-nav{
+  background:#0B0E14!important;
+  background-color:#0B0E14!important;
+  background-image:none!important;
+}
+.bottom-nav button.active,
+.bottom-nav button.active span{
+  color:#2563EB!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.bottom-nav button.active svg{
+  color:#2563EB!important;
+  filter:drop-shadow(0 0 7px rgba(37,99,235,.78))!important;
+}
+.home-quick-card-wide{
+  background:#2563EB!important;
+  background-color:#2563EB!important;
+  background-image:none!important;
+}
+.home-quick-card-wide .home-quick-start,
+.home-quick-card-wide .home-quick-copy,
+.home-quick-card-wide .home-quick-start>svg{
+  color:#fff!important;
+}
+.home-create-link,
+.create-table-submit{
+  background:#22C55E!important;
+  background-color:#22C55E!important;
+  background-image:none!important;
+  color:#fff!important;
+}
+.home-create-link svg{color:#fff!important}
+.avatar-button{
+  width:48px!important;
+  height:48px!important;
+  min-width:48px!important;
+  min-height:48px!important;
+  flex:0 0 48px!important;
+  aspect-ratio:1 / 1!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex-shrink:0!important;
+  border-radius:50%!important;
+}
+.avatar-button img,
+.avatar-button span{
+  border-radius:50%!important;
+}
+.profile-avatar{
+  width:48px!important;
+  height:48px!important;
+  min-width:48px!important;
+  min-height:48px!important;
+  flex:0 0 48px!important;
+  aspect-ratio:1 / 1!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex-shrink:0!important;
+  border-radius:50%!important;
+}
