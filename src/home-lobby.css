@@ -532,3 +532,35 @@ button,.header-login,.header-register{font-weight:600}
   display:none!important;
 }
 
+
+
+/* FINAL NAV OVERRIDE: neutral gray bar, text-only tabs, no purple or emoji/icon glyphs. */
+.app-shell footer.bottom-nav,
+footer.bottom-nav.bottom-nav{
+  background:#343A43!important;
+  background-color:#343A43!important;
+  background-image:none!important;
+  border:1px solid #59616D!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.42)!important;
+}
+.app-shell footer.bottom-nav button,
+.app-shell footer.bottom-nav button span{
+  background:transparent!important;
+  background-image:none!important;
+  color:#E5E7EB!important;
+}
+.app-shell footer.bottom-nav button.active,
+.app-shell footer.bottom-nav button:active,
+.app-shell footer.bottom-nav button:focus-visible{
+  background:transparent!important;
+  background-image:none!important;
+  color:#FFFFFF!important;
+  border:1px solid #3B82F6!important;
+  outline:2px solid #3B82F6!important;
+  outline-offset:1px!important;
+  box-shadow:none!important;
+}
+.app-shell footer.bottom-nav button svg,
+.app-shell footer.bottom-nav button img,
+.app-shell footer.bottom-nav button .emoji,
+.app-shell footer.bottom-nav button .icon{display:none!important}
