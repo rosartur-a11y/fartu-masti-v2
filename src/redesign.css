@@ -1317,8 +1317,9 @@ button{ -webkit-tap-highlight-color:transparent; }
 .auth-gate h1{font-weight:950;color:#fff}
 .auth-gate p{color:#c0b3ce}
 .splash-screen{background:#09080f}
-/* Keep the uploaded splash emblem exactly as supplied. */
-.splash-emblem{object-fit:contain;filter:none!important}
+/* Keep the uploaded splash emblem exactly as supplied; animate brightness only. */
+.splash-emblem{object-fit:contain}
+.splash-screen .splash-emblem{animation:splash-dim-pulse 2.2s ease-in-out infinite!important;filter:brightness(1)!important;will-change:filter}
 @media(max-width:390px){
   .app-content{padding-left:14px;padding-right:14px}
   .topbar{height:76px}
