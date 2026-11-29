@@ -649,3 +649,31 @@ footer.bottom-nav.bottom-nav{
   background:rgba(245,248,252,.27)!important;
   box-shadow:0 0 0 5px rgba(235,240,247,.08),inset 0 1px 8px rgba(255,255,255,.12)!important;
 }
+
+
+/* FINAL LIGHT GLASS NAV: neutral pale gray at 80% transparency. */
+.app-shell footer.bottom-nav{
+  background:rgba(235,238,243,.20)!important;
+  background-color:rgba(235,238,243,.20)!important;
+  background-image:none!important;
+  border:1px solid rgba(235,238,243,.14)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.10)!important;
+  backdrop-filter:blur(20px) saturate(110%)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(110%)!important;
+}
+.app-shell footer.bottom-nav button.active{
+  background:rgba(245,247,250,.28)!important;
+  border:1px solid rgba(245,247,250,.18)!important;
+  outline:0!important;
+  box-shadow:0 0 0 3px rgba(235,238,243,.05),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.app-shell footer.bottom-nav button:focus-visible{
+  outline:0!important;
+  box-shadow:0 0 0 3px rgba(235,238,243,.07)!important;
+}
+.app-shell footer.bottom-nav button:active{
+  background:rgba(245,247,250,.32)!important;
+  border-color:rgba(245,247,250,.22)!important;
+  outline:0!important;
+  box-shadow:0 0 0 4px rgba(235,238,243,.07),inset 0 1px 7px rgba(255,255,255,.10)!important;
+}
