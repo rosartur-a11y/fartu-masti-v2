@@ -770,3 +770,31 @@ footer.bottom-nav.bottom-nav{
 .home-hero-cta{
   right:5%!important;bottom:7%!important;z-index:40!important;
 }
+
+
+/* 29 Nov follow-up: enlarge the positioned mark, blend its dark backdrop into the header,
+   and ease back the promo crop after user review. */
+.topbar .brand-area .brand{
+  flex:0 0 62px!important;width:62px!important;min-width:62px!important;
+  max-width:62px!important;height:48px!important;overflow:visible!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  background:transparent!important;
+}
+.topbar .brand-area .brand img{
+  width:62px!important;height:62px!important;max-width:62px!important;max-height:62px!important;
+  object-fit:contain!important;object-position:center!important;
+  mix-blend-mode:lighten!important;filter:none!important;background:transparent!important;
+}
+@media(max-width:390px){
+  .topbar .brand-area .brand{
+    flex:0 0 58px!important;width:58px!important;min-width:58px!important;
+    max-width:58px!important;height:46px!important;
+  }
+  .topbar .brand-area .brand img{
+    width:58px!important;height:58px!important;max-width:58px!important;max-height:58px!important;
+  }
+}
+.home-hero-image{
+  transform:scale(1.08)!important;
+  object-fit:cover!important;object-position:50% 50%!important;
+}
