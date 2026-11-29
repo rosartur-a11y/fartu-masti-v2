@@ -1,1 +1,0 @@
-# fartu-masti-v2
