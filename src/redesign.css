@@ -2265,3 +2265,5 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
 .playing-mode .fm-match .fm-hand .game-card{touch-action:none!important;user-select:none;-webkit-user-select:none;cursor:grab}
 .playing-mode .fm-match .fm-hand .game-card:active{cursor:grabbing}
 .playing-mode .fm-match .fm-hand .game-card.selected{transform:translateY(-12px)!important}
+
+.playing-mode .fm-match .fm-hand .game-card[style*="--drag-x"]{transform:translate3d(var(--drag-x),var(--drag-y),0)!important;z-index:20!important;transition:none!important;box-shadow:0 12px 24px #0008!important}
