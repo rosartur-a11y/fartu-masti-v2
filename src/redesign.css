@@ -2267,3 +2267,19 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
 .playing-mode .fm-match .fm-hand .game-card.selected{transform:translateY(-12px)!important}
 
 .playing-mode .fm-match .fm-hand .game-card[style*="--drag-x"]{transform:translate3d(var(--drag-x),var(--drag-y),0)!important;z-index:20!important;transition:none!important;box-shadow:0 12px 24px #0008!important}
+
+
+/* End-of-match result screen */
+.fm-result-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:rgba(3,8,14,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.fm-result-card{width:min(100%,360px);padding:30px 24px 24px;border:1px solid rgba(255,255,255,.13);border-radius:28px;background:linear-gradient(160deg,#1c2636,#101722 72%);box-shadow:0 24px 90px #0009;text-align:center;color:#fff;animation:fm-result-pop .36s cubic-bezier(.2,.8,.2,1) both}
+.fm-result-icon{width:76px;height:76px;margin:0 auto 15px;display:grid;place-items:center;border-radius:24px;background:rgba(255,255,255,.08);font-size:38px}
+.fm-result-card.is-win .fm-result-icon{background:rgba(43,190,126,.17)}
+.fm-result-card.is-loss .fm-result-icon{background:rgba(244,83,83,.14)}
+.fm-result-card>small{display:block;color:#aab7c8;font-size:10px;font-weight:900;letter-spacing:2px}
+.fm-result-card h2{margin:9px 0 12px;font-size:30px;line-height:1.1;font-weight:900}
+.fm-result-card>strong{display:block;font-size:36px;line-height:1.1;font-weight:950;color:#4ce0a0;font-variant-numeric:tabular-nums}
+.fm-result-card.is-loss>strong{color:#ff7373}
+.fm-result-card>p{margin:9px 0 22px;color:#b5c0ce;font-size:13px}
+.fm-result-card>button{width:100%;min-height:50px;border:0;border-radius:16px;background:#347cf6;color:#fff;font-size:15px;font-weight:850}
+.fm-result-card>em{display:block;margin-top:13px;color:#8492a4;font-size:10px;font-style:normal;line-height:1.4}
+@keyframes fm-result-pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
