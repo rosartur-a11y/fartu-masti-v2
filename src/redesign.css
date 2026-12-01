@@ -2434,3 +2434,89 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
   .playing-mode .fm-op-hand-card{width:calc(112px/(var(--fm-op-card-count,6)*.48 + .52));flex-basis:calc(112px/(var(--fm-op-card-count,6)*.48 + .52));height:calc(112px/(var(--fm-op-card-count,6)*.48 + .52)*1.52);margin-left:calc(112px/(var(--fm-op-card-count,6)*.48 + .52)*-.52)}
   .playing-mode .fm-op-hand-card:first-child{margin-left:0}
 }
+
+
+/* FARTU MASTI — final table clarity and compact mobile card proportions. */
+.playing-mode .fm-table-info{display:none!important}
+.playing-mode .fm-deck{width:58px!important;height:112px!important}
+.playing-mode .fm-deck-card{
+  width:35px!important;height:51px!important;border:1px solid #e4d6ad!important;border-radius:5px!important;
+  background:
+    linear-gradient(135deg,transparent 42%,rgba(244,214,150,.22) 43% 46%,transparent 47%),
+    repeating-linear-gradient(45deg,#162d45 0 3px,#315675 3px 5px)!important;
+  box-shadow:0 3px 7px #0008,inset 0 0 0 2px rgba(255,255,255,.14)!important;
+}
+.playing-mode .fm-deck-card:after{
+  content:"✦";position:absolute;inset:5px;display:grid;place-items:center;
+  border:1px solid rgba(238,211,154,.55);border-radius:3px;color:#e8d29b;font-size:13px;text-shadow:0 1px 5px #000;
+}
+.playing-mode .fm-deck-card.one{transform:translate(-3px,-2px) rotate(-8deg)!important}
+.playing-mode .fm-deck-card.two{transform:translate(1px,1px) rotate(-2deg)!important}
+.playing-mode .fm-deck-card.three{transform:translate(5px,4px) rotate(5deg)!important}
+.playing-mode .fm-trump{top:59px!important;left:8px!important}
+.playing-mode .fm-trump .game-card{width:31px!important;height:44px!important}
+.playing-mode .fm-card-pair{width:clamp(58px,14vw,82px)!important;height:clamp(76px,17vh,94px)!important}
+.playing-mode .fm-card-pair>.game-card{width:clamp(48px,11vw,64px)!important;height:clamp(68px,15.5vh,84px)!important}
+.playing-mode .fm-cover-slot{
+  left:clamp(15px,3.8vw,22px)!important;top:clamp(17px,4vh,24px)!important;
+  width:clamp(47px,10.8vw,62px)!important;height:clamp(66px,15vh,82px)!important;
+  border:1px dashed rgba(255,255,255,.38)!important;background:rgba(7,22,17,.16)!important;
+}
+.fm-card-slot-mark{display:grid;place-items:center;color:rgba(232,246,236,.56)}
+.fm-card-pair.can-transfer{width:calc(clamp(58px,14vw,82px) + 38px)!important;height:clamp(76px,17vh,94px)!important}
+.playing-mode .fm-table-transfer-slot{
+  position:absolute!important;left:calc(100% - 34px)!important;top:8px!important;bottom:auto!important;
+  width:30px!important;height:44px!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:2px!important;padding:2px!important;
+  transform:none!important;border:1px dashed rgba(246,207,118,.9)!important;border-radius:5px!important;
+  background:linear-gradient(145deg,rgba(117,81,28,.32),rgba(30,34,27,.42))!important;
+  color:#ffe2a0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 3px 8px #0005!important;
+}
+.playing-mode .fm-table-transfer-slot span{font-size:17px!important;line-height:1!important;transform:none!important}
+.playing-mode .fm-table-transfer-slot small{font-size:5px!important;line-height:1!important;letter-spacing:.3px!important;color:#ffe2a0!important}
+.playing-mode .fm-center-hints{display:none!important}
+.playing-mode .fm-match .fm-hand-wrap{max-height:clamp(68px,14vh,94px)!important;flex:0 0 auto!important}
+.playing-mode .fm-match .fm-hand .game-card{
+  height:clamp(48px,calc(var(--fm-card-width,48px)*1.42),74px)!important;
+  max-height:74px!important;border-radius:6px!important;
+}
+.playing-mode .fm-match .fm-hand .game-card b,
+.playing-mode .fm-match .fm-hand .game-card span{font-size:var(--fm-card-font,13px)!important}
+.playing-mode .fm-match .fm-hand .game-card small{font-size:calc(var(--fm-card-font,13px)*.78)!important}
+.fm-table-status{display:flex!important;align-items:center;justify-content:center;gap:9px}
+.fm-turn-clock{min-width:27px;padding:3px 6px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(4,17,12,.45);color:#eaf8ef;font-size:10px;font-variant-numeric:tabular-nums}
+.fm-turn-clock.urgent{border-color:#ff7777;background:rgba(153,35,35,.28);color:#ffd0d0;animation:fm-clock-pulse .7s ease-in-out infinite alternate}
+@keyframes fm-clock-pulse{to{filter:brightness(1.45)}}
+.fm-log-backdrop{z-index:110!important}
+.fm-log-panel{max-height:min(72dvh,580px)!important}
+.fm-log-list{gap:5px!important}
+.fm-log-event{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:9px 10px;border:1px solid var(--fm-line);border-radius:10px;background:#1a2b3c;color:#fff}
+.fm-log-event b{font-size:10px;color:#b9d8ff}
+.fm-log-event span{grid-column:1;font-size:11px}
+.fm-log-event small{grid-column:2;grid-row:1/3;align-self:center;color:#9eacba;font-size:9px;font-variant-numeric:tabular-nums}
+@media(max-width:370px){
+  .playing-mode .fm-card-pair.can-transfer{width:calc(54px + 32px)!important}
+  .playing-mode .fm-table-transfer-slot{width:27px!important;height:40px!important}
+}
+
+.playing-mode .fm-match .fm-hand .game-card small{font-size:clamp(8px,calc(var(--fm-card-font,13px)*.82),11px)!important}
+
+.fm-player-clock{min-width:25px;padding:3px 5px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(4,17,12,.52);color:#eaf8ef;font-size:9px;font-weight:950;text-align:center;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.fm-player-clock.urgent{border-color:#ff7777;background:rgba(153,35,35,.38);color:#ffd0d0;animation:fm-clock-pulse .7s ease-in-out infinite alternate}
+.playing-mode .fm-opponent .fm-player-clock{position:absolute;left:25px;top:1px;z-index:5;min-width:23px;padding:2px 3px;font-size:8px}
+.playing-mode .fm-my-seat .fm-player-clock{margin-left:8px!important}
+
+/* Make hidden opponent cards unmistakable card backs, not empty outlines. */
+.playing-mode .fm-op-hand-card{
+  border:1px solid #ead8aa!important;border-radius:3px!important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.16),transparent 42%),
+    repeating-linear-gradient(45deg,#142b43 0 2px,#426481 2px 4px)!important;
+  box-shadow:0 2px 5px #0009,inset 0 0 0 1px rgba(255,255,255,.12)!important;
+}
+.playing-mode .fm-op-hand-card:after{
+  content:"✦";position:absolute;inset:2px;display:grid;place-items:center;
+  border:1px solid rgba(238,211,154,.58);border-radius:2px;color:#ead39d;
+  font-size:5px;line-height:1;text-shadow:0 1px 3px #000;
+}
+.playing-mode .fm-table-brand{color:rgba(255,255,255,.075)!important}

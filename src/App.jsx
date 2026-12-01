@@ -178,6 +178,9 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
   const [handWidth,setHandWidth]=useState(0);
   const [confirmExit,setConfirmExit]=useState(false);
   const [chatMessages,setChatMessages]=useState([]);
+  const [actionLog,setActionLog]=useState([]);
+  const [actionLogOpen,setActionLogOpen]=useState(false);
+  const [secondsLeft,setSecondsLeft]=useState(30);
   const [chatText,setChatText]=useState('');
   const [chatSending,setChatSending]=useState(false);
   const [chatOpen,setChatOpen]=useState(false);
@@ -257,6 +260,9 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
 
   const loadChat=async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat_history',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(r.ok)setChatMessages(d.messages||[]);}catch(e){console.error('Chat refresh:',e);}};
   useEffect(()=>{loadChat();const timer=window.setInterval(loadChat,2500);return()=>window.clearInterval(timer);},[table.id]);
+  const loadActionLog=async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'game_log',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(r.ok)setActionLog(d.events||[]);}catch(e){console.warn('Game log refresh:',e);}};
+  useEffect(()=>{if(!actionLogOpen)return;loadActionLog();const timer=window.setInterval(loadActionLog,2500);return()=>window.clearInterval(timer);},[table.id,actionLogOpen]);
+  useEffect(()=>{const update=()=>{const deadline=game.turnDeadlineAt?new Date(game.turnDeadlineAt).getTime():0;setSecondsLeft(deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000)):30);};update();const timer=window.setInterval(update,250);return()=>window.clearInterval(timer);},[game.turnDeadlineAt,game.version]);
 
   useEffect(()=>{
     const current=game, previous=previousGameRef.current;
@@ -303,7 +309,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
             add(pair.cover,from,cardPoint(pair.cover.id)||tablePoint,index*70,false,'play');
           }
         });
-      }else if(action==='take'){
+      }else if((action==='take'&&!current.takeRequested)||current.lastAction?.takeResolvedBy){
         const defenderIsMe=String(current.defenderId)===me;
         let takenIndex=0;
         (previous.attack||[]).forEach(pair=>{
@@ -314,7 +320,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
       if(Number(current.drawCount)<Number(previous.drawCount)){
         const before=new Map((previous.players||[]).map(p=>[String(p.telegramId),Number(p.handCount)||0]));
         (current.players||[]).forEach(player=>{
-          if(action==='take'&&String(player.telegramId)===String(current.defenderId))return;
+          if((action==='take'||current.lastAction?.takeResolvedBy)&&String(player.telegramId)===String(current.defenderId))return;
           const previousCount=before.get(String(player.telegramId))||0;
           const delta=Math.max(0,(Number(player.handCount)||0)-previousCount);
           if(!delta)return;
@@ -351,40 +357,41 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
   const sendChat=async e=>{e.preventDefault();const message=chatText.trim();if(!message||chatSending)return;setChatSending(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat_send',initData:telegramInitData,tableId:table.id,message})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось отправить сообщение');setChatMessages(prev=>[...prev,d.message].slice(-50));setChatText('');}catch(e){notify(e.message||'Ошибка отправки сообщения');}finally{setChatSending(false);}};
   const isAttacker=String(game.attackerId)===me;
   const isDefender=String(game.defenderId)===me;
+  const isMyTurn=String(game.turnId)===me;
   const myHand=game.yourHand||[];
   useEffect(()=>{const node=handElementRef.current;const update=()=>setHandWidth(node?.clientWidth||window.innerWidth);update();window.addEventListener('resize',update);return()=>window.removeEventListener('resize',update);},[myHand.length]);
   const selectedCard=myHand.find(card=>card.id===selected);
   const firstOpen=(game.attack||[]).find(pair=>!pair.defense);
   const ranks=new Set((game.attack||[]).flatMap(pair=>[pair.attack.rank,...(pair.defense?[pair.defense.rank]:[])]));
   const defender=game.players.find(p=>String(p.telegramId)===String(game.defenderId));
-  const canAttack=!!selectedCard&&!game.attackClosed&&!isDefender&&((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(selectedCard.rank)))&&game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
-  const canDefend=!!selectedCard&&isDefender&&!!firstOpen&&(selectedCard.suit===firstOpen.attack.suit&&selectedCard.power>firstOpen.attack.power||selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit||selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&selectedCard.power>firstOpen.attack.power);
+  const canAttack=!!selectedCard&&isMyTurn&&!game.attackClosed&&!isDefender&&((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(selectedCard.rank)))&&game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
+  const canDefend=!!selectedCard&&isMyTurn&&isDefender&&!!firstOpen&&(selectedCard.suit===firstOpen.attack.suit&&selectedCard.power>firstOpen.attack.power||selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit||selectedCard.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&selectedCard.power>firstOpen.attack.power);
   const activePlayers=game.players.filter(player=>!player.out);
   const defenderIndex=activePlayers.findIndex(player=>String(player.telegramId)===String(game.defenderId));
   const nextDefender=defenderIndex>=0?activePlayers[(defenderIndex+1)%activePlayers.length]:null;
-  const canTransfer=isDefender&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&!!nextDefender&&Number(nextDefender.handCount)>=game.attack.length+1&&myHand.some(card=>ranks.has(card.rank));
+  const canTransfer=isMyTurn&&isDefender&&!game.takeRequested&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&!!nextDefender&&Number(nextDefender.handCount)>=game.attack.length+1&&myHand.some(card=>ranks.has(card.rank));
   const canTransferForPair=pair=>canTransfer&&myHand.some(card=>card.rank===pair.attack.rank);
   const transferCardForPair=pair=>myHand.find(card=>card.rank===pair.attack.rank);
   const handleCard=()=>{};
   const performAction=(...args)=>{if(!dealInProgress)onAction(...args);};
   const handleSwipeCard=card=>{
     if(dealInProgress)return;
-    const validTransfer=isDefender&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&ranks.has(card.rank)&&!!nextDefender&&Number(nextDefender.handCount)>=game.attack.length+1;
-    const validDefend=isDefender&&firstOpen&&((card.suit===firstOpen.attack.suit&&card.power>firstOpen.attack.power)||(card.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit)||(card.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&card.power>firstOpen.attack.power));
-    const validAttack=!game.attackClosed&&!isDefender&&((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(card.rank)))&&game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
-    if(validTransfer){performAction('transfer',card.id);setSelected(null);return;}
+    const validTransfer=isMyTurn&&isDefender&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&ranks.has(card.rank)&&!!nextDefender&&Number(nextDefender.handCount)>=game.attack.length+1;
+    const validDefend=isMyTurn&&isDefender&&firstOpen&&((card.suit===firstOpen.attack.suit&&card.power>firstOpen.attack.power)||(card.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit)||(card.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&card.power>firstOpen.attack.power));
+    const validAttack=isMyTurn&&!game.attackClosed&&!isDefender&&((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(card.rank)))&&game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
     if(validDefend){performAction('defend',card.id);setSelected(null);return;}
+    if(validTransfer){performAction('transfer',card.id);setSelected(null);return;}
     if(validAttack){performAction(game.attack.length?'throw_in':'attack',card.id);setSelected(null);return;}
     setSelected(null);
     notify(isDefender?'Эту карту нельзя положить или перевести':'Эту карту сейчас нельзя подкинуть');
   };
   const suitName={hearts:'черви',diamonds:'бубны',clubs:'трефы',spades:'пики'}[game.trumpSuit]||'козыри';
-  const statusText=game.status==='completed'?(String(game.loserId)===me?'Ты остался с картами — дурак.':'Партия завершена'):game.attack.length===0?(isAttacker?'Твой ход — начни атаку':'Ожидаем первый ход'):isDefender?'Твой ход — отбивайся или бери карты':isAttacker?'Ты атакующий':'Ожидаем ход игроков';
+  const statusText=game.status==='completed'?(String(game.loserId)===me?(game.lastAction?.type==='timeout_forfeit'?'Поражение: время хода истекло':'Ты остался с картами — дурак.'):'Партия завершена'):Number(game.timeoutStrikes?.[me]||0)>0?`Предупреждение: пропущено время ${Number(game.timeoutStrikes?.[me])}/3`:game.takeRequested&&isDefender?'Соперники могут подкинуть карты':!isMyTurn?'Ход соперника':game.attack.length===0?'Твой ход — начни атаку':isDefender?'Твой ход — отбивайся или бери карты':'Твой ход — подкинь или заверши атаку';
   const opponents=game.players.filter(p=>String(p.telegramId)!==me);
   const measuredHandWidth=handWidth||(typeof window!=='undefined'?window.innerWidth:360);
-  const handCardWidth=Math.min(58,Math.max(38,measuredHandWidth*.145));
-  const handCardStep=myHand.length>1?Math.max(10,(measuredHandWidth-16-handCardWidth)/(myHand.length-1)):handCardWidth;
-  const handCardFont=myHand.length>16?8:myHand.length>10?10:myHand.length>7?12:15;
+  const handCardWidth=Math.min(52,Math.max(28,(measuredHandWidth-16)/(1+Math.max(0,myHand.length-1)*.46)));
+  const handCardStep=myHand.length>1?handCardWidth*.46:handCardWidth;
+  const handCardFont=myHand.length>16?9:myHand.length>10?10:myHand.length>7?12:15;
   return <div className={`page match-page fm-match ${dealInProgress?'is-dealing':''}`}>
     <header className="fm-match-top">
       <button className="fm-icon-btn" onClick={()=>setConfirmExit(true)} aria-label="Выйти из партии"><LogOut size={18}/></button>
@@ -392,6 +399,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
       <div className="fm-top-actions">
         <span className="fm-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</span>
         <button className={voiceOn?'fm-icon-btn active':'fm-icon-btn'} onClick={toggleVoice} disabled={voiceBusy} aria-label={voiceOn?'Выключить микрофон':'Включить микрофон'}>{voiceOn?<Mic size={18}/>:<MicOff size={18}/>}</button>
+        <button className={actionLogOpen?'fm-icon-btn active':'fm-icon-btn'} onClick={()=>setActionLogOpen(v=>!v)} aria-label="История действий" title="История действий"><History size={18}/></button>
         <button className={chatOpen?'fm-icon-btn active':'fm-icon-btn'} onClick={()=>setChatOpen(v=>!v)} aria-label="Открыть чат"><MessageCircle size={18}/><i>{chatMessages.length>9?'9+':chatMessages.length}</i></button>
       </div>
     </header>
@@ -400,39 +408,34 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
         <div className="fm-op-avatar">{p.photoUrl?<img src={p.photoUrl} alt=""/>:(p.nickname||'И').slice(0,1).toUpperCase()}</div>
         <div className="fm-op-meta"><b>{p.nickname||'Игрок'}</b><span>{p.handCount} карт</span></div>
         <div className="fm-op-hand" data-player-id={p.telegramId} aria-hidden="true" style={{'--fm-op-card-width':`${Math.max(9,Math.min(17,140/(Math.min(24,Number(p.handCount)||0)*.48+.52)))}px`,'--fm-op-card-count':Math.min(24,Number(p.handCount)||0)}}>{Array.from({length:Math.min(24,Number(p.handCount)||0)},(_,cardIndex)=><i className="fm-op-hand-card" key={cardIndex} data-player-id={p.telegramId} data-card-index={cardIndex}/>)}</div>
-        <span className="fm-role">{String(p.telegramId)===String(game.attackerId)?'Атака':String(p.telegramId)===String(game.defenderId)?'Защита':'Играет'}</span>
+        <span className="fm-role">{String(p.telegramId)===String(game.attackerId)?'Атака':String(p.telegramId)===String(game.defenderId)?'Защита':'Играет'}</span>{String(p.telegramId)===String(game.turnId)&&game.status==='playing'&&<b className={`fm-player-clock ${secondsLeft<=5?'urgent':''}`}>{secondsLeft}s</b>}
       </div>)}
     </div>
     <section className="fm-table">
       <div className="fm-table-brand" aria-hidden="true">FARTU MASTI</div>
-      <div className="fm-table-info"><span>РАУНД {game.round}</span></div>
       <div className="fm-deck" ref={deckElementRef} aria-label={`Колода: ${game.drawCount} карт`}>
         <div className="fm-deck-count">{game.drawCount} <small>В КОЛОДЕ</small></div>
         <div className="fm-deck-card one"/><div className="fm-deck-card two"/><div className="fm-deck-card three"/>
         <div className="fm-trump"><small>КОЗЫРЬ</small><GameCard card={game.trumpCard} compact/></div>
       </div>
       <div className="fm-play-area" ref={playAreaElementRef}>
-        {game.attack.length===0?<div className="fm-empty-table"><Spade size={27}/><b>СТОЛ СВОБОДЕН</b><span>{statusText}</span></div>:game.attack.map((pair,index)=><div className={`fm-card-pair ${canTransferForPair(pair)?'can-transfer':''}`} key={pair.attack.id}><GameCard card={pair.attack} compact/><div className="fm-cover-slot">{pair.defense?<GameCard card={pair.defense} compact/>:<span>?</span>}</div>{canTransferForPair(pair)&&<button type="button" className="fm-table-transfer-slot" aria-label={`Перевести карту ${pair.attack.label||pair.attack.rank}`} title="Перевести" disabled={dealInProgress} onClick={()=>{const card=transferCardForPair(pair);if(card)performAction('transfer',card.id);}}><span>↪</span></button>}</div>)}
+        {game.attack.length===0?<div className="fm-empty-table"><Spade size={27}/><b>СТОЛ СВОБОДЕН</b></div>:game.attack.map((pair,index)=><div className={`fm-card-pair ${canTransferForPair(pair)?'can-transfer':''}`} key={pair.attack.id}><GameCard card={pair.attack} compact/><div className="fm-cover-slot">{pair.defense?<GameCard card={pair.defense} compact/>:<span className="fm-card-slot-mark"><ShieldCheck size={14}/></span>}</div>{canTransferForPair(pair)&&<button type="button" className="fm-table-transfer-slot" aria-label={`Перевести карту ${pair.attack.label||pair.attack.rank}`} title="Перевести" disabled={dealInProgress} onClick={()=>{const card=transferCardForPair(pair);if(card)performAction('transfer',card.id);}}><span>↪</span><small>ПЕРЕВОД</small></button>}</div>)}
       </div>
-      <div className="fm-table-status">{statusText}</div>
-      {isDefender&&firstOpen&&<div className="fm-center-hints"><span className="fm-center-hint beat-hint">↗ ПЕРЕТАЩИ КАРТУ СЮДА · ОТБИТЬ</span></div>}
-      {!isDefender&&game.attack.length>0&&<div className="fm-center-hints"><span className="fm-center-hint throw-hint">↗ ПОДКИНЬ КАРТУ СЮДА</span></div>}
+      <div className="fm-table-status"><span>{statusText}</span></div>
     </section>
-    <div className="fm-my-seat" ref={mySeatElementRef}><div className="fm-my-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.nickname||user?.firstName||'Я').slice(0,1).toUpperCase()}</div><div><b>{user?.nickname||user?.firstName||'Ты'}</b><span>ТВОИ КАРТЫ · {myHand.length}</span></div><span className="fm-my-role">{isAttacker?'АТАКА':isDefender?'ЗАЩИТА':'ОЖИДАНИЕ'}</span></div>
-    <div className="fm-hand-wrap" ref={handElementRef}><div className="fm-hand" style={{'--fm-hand-count':myHand.length,'--fm-card-width':`${handCardWidth}px`,'--fm-card-step':`${handCardStep}px`,'--fm-card-font':`${handCardFont}px`}} aria-label="Твои карты">{myHand.map(card=><GameCard key={card.id} card={card} disabled={dealInProgress} selected={selected===card.id} onHoldStart={()=>setSelected(card.id)} onHoldEnd={()=>setSelected(null)} onSwipe={handleSwipeCard}/>)}</div></div>
+    <div className="fm-my-seat" ref={mySeatElementRef}><div className="fm-my-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.nickname||user?.firstName||'Я').slice(0,1).toUpperCase()}</div><div><b>{user?.nickname||user?.firstName||'Ты'}</b><span>ТВОИ КАРТЫ · {myHand.length}</span></div><span className="fm-my-role">{isMyTurn?'ТВОЙ ХОД':isAttacker?'АТАКА':isDefender?'ЗАЩИТА':'ОЖИДАНИЕ'}</span>{isMyTurn&&game.status==='playing'&&<b className={`fm-player-clock ${secondsLeft<=5?'urgent':''}`}>{secondsLeft}s</b>}</div>
+    <div className="fm-hand-wrap" ref={handElementRef}><div className="fm-hand" style={{'--fm-hand-count':myHand.length,'--fm-card-width':`${handCardWidth}px`,'--fm-card-step':`${handCardStep}px`,'--fm-card-font':`${handCardFont}px`}} aria-label="Твои карты">{myHand.map(card=><GameCard key={card.id} card={card} disabled={dealInProgress||!isMyTurn} selected={selected===card.id} onHoldStart={()=>setSelected(card.id)} onHoldEnd={()=>setSelected(null)} onSwipe={handleSwipeCard}/>)}</div></div>
     {dealInProgress?<div className="fm-actions fm-deal-status"><span>КАРТЫ РАЗДАЮТСЯ…</span></div>:game.status==='completed'?<div className="fm-actions result"><b>{String(game.loserId)===me?'Ты проиграл эту партию':'Партия завершена'}</b><button onClick={onExit}>В лобби</button></div>:<div className="fm-actions">
-      {isDefender&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<button className="take" disabled={dealInProgress} onClick={()=>performAction('take')}><ArrowDown size={16}/> Взять карты</button>}
+      {isMyTurn&&isDefender&&!game.takeRequested&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<button className="take" disabled={dealInProgress} onClick={()=>performAction('take')}><ArrowDown size={16}/> Взять карты</button>}
       
-      {isAttacker&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<button className="beat" disabled={dealInProgress} onClick={()=>performAction('finish_attack')}><Check size={17}/> Бито</button>}
-      {!isDefender&&game.attack.length>0&&!game.attackClosed&&!(game.passed||[]).includes(me)&&<button className="pass" disabled={dealInProgress} onClick={()=>performAction('pass')}>Хватит</button>}
-      {!isDefender&&(game.passed||[]).includes(me)&&<span className="fm-hint">Ты сказал «Хватит»</span>}
-      {isAttacker&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<span className="fm-hint">Можно подкинуть карту подходящего достоинства</span>}
-      {isDefender&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<span className="fm-hint">Все карты отбиты · ожидаем завершения атаки</span>}
+      {isMyTurn&&isAttacker&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&(game.attackClosed||game.players.filter(p=>!p.out&&String(p.telegramId)!==String(game.defenderId)).length===1)&&<button className="beat" disabled={dealInProgress} onClick={()=>performAction('finish_attack')}><Check size={17}/> Бито</button>}
+      {isMyTurn&&!isDefender&&game.attack.length>0&&!game.attackClosed&&!(game.passed||[]).includes(me)&&!(game.attack.every(pair=>pair.defense)&&game.players.filter(p=>!p.out&&String(p.telegramId)!==String(game.defenderId)).length===1)&&<button className="pass" disabled={dealInProgress} onClick={()=>performAction('pass')}>Пас</button>}
     </div>}
-    {confirmExit&&<div className="fm-confirm-overlay"><section className="fm-confirm-card"><div className="fm-confirm-icon">⚠</div><h2>Сдаться и выйти?</h2><p>Если выйдешь сейчас, тебе будет засчитано поражение, а виртуальная ставка стола — <b>{Number(table.stakeRub||0).toLocaleString('ru-RU')} ₽</b> — будет отмечена как проигрыш.</p><div><button className="fm-stay" onClick={()=>setConfirmExit(false)}>Продолжить игру</button><button className="fm-surrender" onClick={()=>{setConfirmExit(false);onExit();}}>Сдаться и выйти</button></div><small>Виртуальный результат · баланс аккаунта не изменяется</small></section></div>}{game.status==='completed'&&<div className="fm-result-overlay"><section className={`fm-result-card ${String(game.loserId)===me?'is-loss':'is-win'}`}><div className="fm-result-icon">{String(game.loserId)===me?'✕':'🏆'}</div><small>ПАРТИЯ ЗАВЕРШЕНА</small><h2>{String(game.loserId)===me?'Ты проиграл':'Ты выиграл!'}</h2><strong>{String(game.loserId)===me?'−':'+'}{Number(table.stakeRub||0).toLocaleString('ru-RU')} ₽</strong><p>{String(game.loserId)===me?'Размер проигранной виртуальной ставки':'Твоя виртуальная награда'}</p><button onClick={onExit}>Вернуться в лобби</button><em>Виртуальный игровой результат · баланс аккаунта не изменяется</em></section></div>}
+    {confirmExit&&<div className="fm-confirm-overlay"><section className="fm-confirm-card"><div className="fm-confirm-icon">⚠</div><h2>Сдаться и выйти?</h2><p>Если выйдешь сейчас, тебе будет засчитано поражение, а виртуальная ставка стола — <b>{Number(table.stakeRub||0).toLocaleString('ru-RU')} ₽</b> — будет отмечена как проигрыш.</p><div><button className="fm-stay" onClick={()=>setConfirmExit(false)}>Продолжить игру</button><button className="fm-surrender" onClick={()=>{setConfirmExit(false);onExit();}}>Сдаться и выйти</button></div><small>Виртуальный результат · баланс аккаунта не изменяется</small></section></div>}{game.status==='completed'&&<div className="fm-result-overlay"><section className={`fm-result-card ${String(game.loserId)===me?'is-loss':'is-win'}`}><div className="fm-result-icon">{String(game.loserId)===me?'✕':'🏆'}</div><small>ПАРТИЯ ЗАВЕРШЕНА</small><h2>{String(game.loserId)===me?(game.lastAction?.type==='timeout_forfeit'?'Ты пропустил время':'Ты проиграл'):'Ты выиграл!'}</h2><strong>{String(game.loserId)===me?'−':'+'}{Number(table.stakeRub||0).toLocaleString('ru-RU')} ₽</strong><p>{String(game.loserId)===me?'Размер проигранной виртуальной ставки':'Твоя виртуальная награда'}</p><button onClick={onExit}>Вернуться в лобби</button><em>Виртуальный игровой результат · баланс аккаунта не изменяется</em></section></div>}
     <div className="fm-mic-status">{voiceStatus}</div>
     {flyingCards.length>0&&<div className="fm-flight-layer" aria-hidden="true">{flyingCards.map(f=><div key={f.id} className={`fm-flying-card ${f.back?'is-back':''}`} style={{left:f.from.left,top:f.from.top,width:f.from.width,height:f.from.height,'--fm-fly-x':`${f.to.left-f.from.left}px`,'--fm-fly-y':`${f.to.top-f.from.top}px`,'--fm-fly-scale':Math.min(f.to.width/f.from.width,f.to.height/f.from.height),animationDelay:`${f.delay}ms`}}>{f.back?<span className="fm-flight-back-pattern"/>:<><b>{f.card?.label||f.card?.rank||''}</b><span>{({hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'})[f.card?.suit]||'♠'}</span><small>{({hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'})[f.card?.suit]||'♠'}</small></>}</div>)}</div>}
-    {chatOpen&&<div className="fm-chat-backdrop" onClick={()=>setChatOpen(false)}><section className="fm-chat-panel" onClick={e=>e.stopPropagation()}><div className="fm-chat-head"><b>Чат стола</b><button onClick={()=>setChatOpen(false)} aria-label="Закрыть чат"><X size={18}/></button></div><div className="fm-chat-list">{chatMessages.length===0?<p className="chat-empty">Сообщений пока нет</p>:chatMessages.map(message=><div className={String(message.telegram_id)===me?'chat-message own':'chat-message'} key={message.id}><b>{String(message.telegram_id)===me?'Ты':message.nickname||'Игрок'}</b><span>{message.message}</span><small>{new Date(message.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div><form className="fm-chat-form" onSubmit={sendChat}><input value={chatText} onChange={e=>setChatText(e.target.value.slice(0,500))} maxLength={500} placeholder="Сообщение…"/><button disabled={!chatText.trim()||chatSending}>{chatSending?'…':'➤'}</button></form></section></div>}
+    {actionLogOpen&&<div className="fm-chat-backdrop fm-log-backdrop" onClick={()=>setActionLogOpen(false)}><section className="fm-chat-panel fm-log-panel" onClick={e=>e.stopPropagation()}><div className="fm-chat-head"><b>История партии</b><button onClick={()=>setActionLogOpen(false)} aria-label="Закрыть историю"><X size={18}/></button></div><div className="fm-chat-list fm-log-list">{actionLog.length===0?<p className="chat-empty">Действий пока нет</p>:actionLog.map(event=><div className="fm-log-event" key={event.id}><b>{event.nickname||'Игрок'}</b><span>{event.label||event.action}</span><small>{new Date(event.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small></div>)}</div></section></div>}
+     {chatOpen&&<div className="fm-chat-backdrop" onClick={()=>setChatOpen(false)}><section className="fm-chat-panel" onClick={e=>e.stopPropagation()}><div className="fm-chat-head"><b>Чат стола</b><button onClick={()=>setChatOpen(false)} aria-label="Закрыть чат"><X size={18}/></button></div><div className="fm-chat-list">{chatMessages.length===0?<p className="chat-empty">Сообщений пока нет</p>:chatMessages.map(message=><div className={String(message.telegram_id)===me?'chat-message own':'chat-message'} key={message.id}><b>{String(message.telegram_id)===me?'Ты':message.nickname||'Игрок'}</b><span>{message.message}</span><small>{new Date(message.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div><form className="fm-chat-form" onSubmit={sendChat}><input value={chatText} onChange={e=>setChatText(e.target.value.slice(0,500))} maxLength={500} placeholder="Сообщение…"/><button disabled={!chatText.trim()||chatSending}>{chatSending?'…':'➤'}</button></form></section></div>}
   </div>;
 }
 

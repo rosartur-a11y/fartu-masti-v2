@@ -38,7 +38,7 @@ async function verifyInitData(initData: string, botToken: string) {
   if(!user?.id||!Number.isSafeInteger(Number(user.id))) throw new Error("В Telegram-профиле отсутствует ID.");
   return user;
 }
-async function hasUnlimitedBalance(db: ReturnType<typeof createClient>, telegramId: number) {
+async function hasUnlimitedBalance(db:any, telegramId: number) {
   const {data,error}=await db.from("player_entitlements").select("unlimited_balance").eq("telegram_id",telegramId).maybeSingle();
   if(error) throw error;
   return data?.unlimited_balance===true;
@@ -46,7 +46,7 @@ async function hasUnlimitedBalance(db: ReturnType<typeof createClient>, telegram
 function publicPlayer(row: Record<string,unknown>, unlimitedBalance=false) {
   return {telegramId:String(row.telegram_id),telegramUsername:row.telegram_username,firstName:row.first_name,lastName:row.last_name,photoUrl:row.photo_url,nickname:row.nickname,balanceRub:Number(row.balance_rub??0),unlimitedBalance};
 }
-async function markOnline(db: ReturnType<typeof createClient>, telegramId: number) {
+async function markOnline(db:any, telegramId: number) {
   const {error}=await db.from("player_presence").upsert({telegram_id:telegramId,last_seen_at:new Date().toISOString()});
   if(error) throw error;
   const cutoff=new Date(Date.now()-60_000).toISOString();
@@ -102,7 +102,7 @@ function checkDurakFinish(state:any){
 function settleDurakSuccess(state:any){
   const oldDefender=String(state.defenderId),oldAttacker=String(state.attackerId);
   for(const entry of state.attack){state.discard.push(entry.attack);if(entry.cover)state.discard.push(entry.cover);}
-  state.attack=[];state.passed=[];state.attackClosed=false;
+  state.attack=[];state.passed=[];state.attackClosed=false;state.takeRequested=false;
   refillDurakHands(state,oldAttacker,oldDefender);checkDurakFinish(state);
   if(state.status==="completed")return;
   state.attackerId=firstActiveFrom(state,oldDefender);
@@ -113,7 +113,7 @@ function settleDurakSuccess(state:any){
 function settleDurakTake(state:any){
   const oldDefender=String(state.defenderId);
   for(const entry of state.attack){state.hands[oldDefender].push(entry.attack);if(entry.cover)state.hands[oldDefender].push(entry.cover);}
-  state.attack=[];state.passed=[];state.attackClosed=false;
+  state.attack=[];state.passed=[];state.attackClosed=false;state.takeRequested=false;
   refillDurakHands(state,String(state.attackerId),oldDefender);checkDurakFinish(state);
   if(state.status==="completed")return;
   state.attackerId=nextActivePlayer(state,oldDefender);
@@ -121,11 +121,31 @@ function settleDurakTake(state:any){
   state.defenderHandLimit=state.hands[state.defenderId].length;
   state.turnId=state.attackerId;state.phase="attack";state.round+=1;
 }
-function applyDurakAction(state:any,actor:string,action:string,payload:any={}) {
+
+// Server-owned turn clock; the client countdown is display-only.
+const DURAK_TURN_MS=30_000;
+function setDurakTurnClock(state:any){
+  if(state.status!=="playing"){state.turnStartedAt=null;state.turnDeadlineAt=null;return;}
+  const now=Date.now();state.turnStartedAt=new Date(now).toISOString();state.turnDeadlineAt=new Date(now+DURAK_TURN_MS).toISOString();
+}
+function firstPendingAttacker(state:any,fromId:string,includeCurrent=false):string|null{
+  const eligible=activePlayers(state).filter((p:any)=>String(p.telegramId)!==String(state.defenderId));
+  if(!eligible.length)return null;
+  let start=eligible.findIndex((p:any)=>String(p.telegramId)===String(fromId));
+  if(start<0)start=eligible.findIndex((p:any)=>String(p.telegramId)===String(state.attackerId));
+  if(start<0)start=0;
+  for(let step=includeCurrent?0:1;step<=eligible.length;step++){
+    const p=eligible[(start+step)%eligible.length];
+    if(p&&!((state.passed||[]).includes(String(p.telegramId))))return String(p.telegramId);
+  }
+  return null;
+}
+function applyDurakAction(state:any,actor:string,action:string,payload:any={},automatic=false) {
   if(state.status!=="playing")throw new Error("Партия уже завершена.");
   const player=state.players.find((p:any)=>String(p.telegramId)===actor);
   if(!player||player.out)throw new Error("Ты не можешь сделать ход в этой партии.");
-  const hand:DurakCard[]=state.hands[actor];const defender=String(state.defenderId);
+  if(String(state.turnId)!==actor)throw new Error("Сейчас ход другого игрока.");
+  const hand:DurakCard[]=state.hands[actor];const defender=String(state.defenderId);let takeResolvedBy:string|null=null;
   if(action==="attack") {
     if(actor!==String(state.attackerId)||state.attack.length!==0)throw new Error("Сейчас нельзя начинать атаку.");
     const card=removeDurakCard(hand,String(payload.cardId||""));
@@ -133,34 +153,47 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={}) {
   } else if(action==="cover") {
     if(actor!==defender)throw new Error("Сейчас отбивается другой игрок.");
     const index=state.attack.findIndex((x:any)=>!x.cover);const entry=state.attack[index];
+    if(state.takeRequested)throw new Error("Ты уже решил взять карты.");
     if(!entry)throw new Error("Все карты уже отбиты.");
     const card=hand.find(c=>c.id===String(payload.cardId||""));if(!card)throw new Error("Этой карты нет в твоей руке.");
     if(!canBeatDurak(entry.attack,card,state.trumpSuit))throw new Error("Этой картой нельзя отбиться.");
-    removeDurakCard(hand,card.id);entry.cover=card;state.phase="defend";state.turnId=defender;
+    removeDurakCard(hand,card.id);entry.cover=card;
+    const pending=firstPendingAttacker(state,String(state.lastAction?.by||state.attackerId),true);
+    if(pending){state.turnId=pending;state.attackClosed=false;}
+    else if(allDurakCovered(state)){settleDurakSuccess(state);}
+    else{state.attackClosed=true;state.turnId=defender;}
+    state.phase=state.attack.length===0?"attack":"defend";
   } else if(action==="throw_in") {
     if(actor===defender||state.attack.length===0)throw new Error("Сейчас нельзя подкинуть карту.");
-    if(state.attackClosed||state.passed?.includes(actor))throw new Error("Ты уже сказал «Хватит» в этом раунде.");
+    if(state.attackClosed||state.passed?.includes(actor))throw new Error("Ты уже завершил подкидывание в этом ходе.");
     if(state.attack.length>=Math.min(6,Number(state.defenderHandLimit??state.hands[defender].length)))throw new Error("Больше карт подкинуть нельзя.");
     const card=hand.find(c=>c.id===String(payload.cardId||""));if(!card)throw new Error("Этой карты нет в твоей руке.");
     const ranks=new Set(state.attack.flatMap((x:any)=>[x.attack.rank,x.cover?.rank].filter(Boolean)));
     if(!ranks.has(card.rank))throw new Error("Подкинуть можно только карту совпадающего достоинства.");
-    removeDurakCard(hand,card.id);state.attack.push({attack:card,cover:null,by:actor});state.phase="defend";state.turnId=defender;
+    removeDurakCard(hand,card.id);state.attack.push({attack:card,cover:null,by:actor});state.phase=state.takeRequested?"take":"defend";
+    if(state.takeRequested){state.turnId=actor;}else state.turnId=defender;
   } else if(action==="pass") {
     if(actor===defender||state.attack.length===0)throw new Error("Сейчас нельзя пасовать.");
     if(!Array.isArray(state.passed))state.passed=[];
-    if(state.passed.includes(actor))throw new Error("Ты уже сказал «Хватит».");
+    if(state.passed.includes(actor))throw new Error("Ты уже завершил подкидывание.");
     state.passed.push(actor);
-    const eligible=activePlayers(state).filter((p:any)=>String(p.telegramId)!==defender).map((p:any)=>String(p.telegramId));
-    state.attackClosed=eligible.length>0&&eligible.every((id:string)=>state.passed.includes(id));
-    if(state.attackClosed)state.turnId=defender;
+    const next=firstPendingAttacker(state,actor,false);
+    if(next){state.turnId=next;}
+    else if(state.takeRequested){takeResolvedBy=defender;settleDurakTake(state);}
+    else if(allDurakCovered(state)){settleDurakSuccess(state);}
+    else{state.attackClosed=true;state.turnId=defender;}
   } else if(action==="finish_attack") {
     if(actor!==String(state.attackerId)||state.attack.length===0)throw new Error("Ты не можешь завершить эту атаку.");
     if(!allDurakCovered(state))throw new Error("Сначала нужно отбить все карты или забрать их.");
+    const eligible=activePlayers(state).filter((p:any)=>String(p.telegramId)!==defender);
+    if(eligible.length>1&&!state.attackClosed)throw new Error("Сначала дождись возможности подкинуть остальных игроков.");
     settleDurakSuccess(state);
   } else if(action==="take") {
-    if(actor!==defender||state.attack.length===0)throw new Error("Сейчас нельзя забрать карты.");
+    if(actor!==defender||state.attack.length===0||state.takeRequested)throw new Error("Сейчас нельзя забрать карты.");
     if(allDurakCovered(state))throw new Error("Все карты уже отбиты — забрать их нельзя.");
-    settleDurakTake(state);
+    state.takeRequested=true;state.attackClosed=false;state.phase="take";
+    const next=firstPendingAttacker(state,String(state.lastAction?.by||state.attackerId),true);
+    if(next)state.turnId=next;else{takeResolvedBy=defender;settleDurakTake(state);}
   } else if(action==="transfer") {
     if(state.mode!=="Переводной"||actor!==defender||state.attack.length===0)throw new Error("Перевод сейчас невозможен.");
     if(state.attack.some((x:any)=>x.cover))throw new Error("Перевод возможен до первого отбивания.");
@@ -171,8 +204,86 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={}) {
     if(state.hands[nextDefender].length<state.attack.length+1)throw new Error("У следующего игрока недостаточно карт для перевода.");
     removeDurakCard(hand,card.id);state.attack.push({attack:card,cover:null,by:actor});state.attackerId=actor;state.defenderId=nextDefender;state.defenderHandLimit=state.hands[nextDefender].length;state.turnId=nextDefender;state.phase="defend";state.passed=[];state.attackClosed=false;
   } else {throw new Error("Неизвестное игровое действие.");}
-  state.lastAction={type:action,by:actor,at:new Date().toISOString()};
+  if(!automatic)state.timeoutStrikes={...(state.timeoutStrikes||{}),[actor]:0};
+  state.lastAction={type:action,by:actor,at:new Date().toISOString(),automatic:Boolean(automatic),...(takeResolvedBy?{takeResolvedBy}: {})};
+  setDurakTurnClock(state);
   return state;
+}
+function applyDurakTimeout(state:any){
+  const actor=String(state.turnId||"");
+  if(!actor||state.status!=="playing")return state;
+  state.timeoutStrikes={...(state.timeoutStrikes||{}),[actor]:(Number(state.timeoutStrikes?.[actor])||0)+1};
+  const strikes=Number(state.timeoutStrikes[actor]);
+  if(strikes>=3){
+    state.status="completed";state.loserId=actor;state.winnerIds=state.players.filter((p:any)=>String(p.telegramId)!==actor).map((p:any)=>String(p.telegramId));
+    state.lastAction={type:"timeout_forfeit",by:actor,at:new Date().toISOString(),automatic:true,strikes};
+    setDurakTurnClock(state);return state;
+  }
+  if(actor===String(state.defenderId)&&state.attack.length>0&&!allDurakCovered(state)&&!state.takeRequested){
+    const next=applyDurakAction(state,actor,"take",{},true);next.lastAction.strikes=strikes;return next;
+  }
+  if(actor!==String(state.defenderId)&&state.attack.length>0){
+    const next=applyDurakAction(state,actor,"pass",{},true);next.lastAction.strikes=strikes;return next;
+  }
+  state.lastAction={type:"timeout_warning",by:actor,at:new Date().toISOString(),automatic:true,strikes};
+  setDurakTurnClock(state);
+  return state;
+}
+async function advanceExpiredDurakTurn(db:any,tableId:string,session:any){
+  let current=session;
+  if(current.state?.status==="playing"){
+    const state=current.state;let normalized=false;
+    if(!state.timeoutStrikes){state.timeoutStrikes={};normalized=true;}
+    if(state.takeRequested===undefined){state.takeRequested=false;normalized=true;}
+    if(!Array.isArray(state.passed)){state.passed=[];normalized=true;}
+    if(!Array.isArray(state.attack)){state.attack=[];normalized=true;}
+    if(state.attack.length===0){
+      if(String(state.turnId)!==String(state.attackerId)){state.turnId=String(state.attackerId);normalized=true;}
+      if(state.phase!=="attack"){state.phase="attack";normalized=true;}
+    }else if(state.takeRequested){
+      if(state.phase!=="take"){state.phase="take";normalized=true;}
+      if(String(state.turnId)===String(state.defenderId)){
+        const pending=firstPendingAttacker(state,String(state.lastAction?.by||state.attackerId),true);
+        if(pending){state.turnId=pending;normalized=true;}else{settleDurakTake(state);normalized=true;}
+      }
+    }else if(allDurakCovered(state)){
+      if(state.phase!=="defend"){state.phase="defend";normalized=true;}
+      const pending=firstPendingAttacker(state,String(state.lastAction?.by||state.attackerId),true);
+      if(pending){if(String(state.turnId)!==pending){state.turnId=pending;normalized=true;}}
+      else{settleDurakSuccess(state);normalized=true;}
+    }else{
+      if(state.phase!=="defend"){state.phase="defend";normalized=true;}
+      if(String(state.turnId)!==String(state.defenderId)){state.turnId=String(state.defenderId);normalized=true;}
+    }
+    if(!state.turnDeadlineAt){setDurakTurnClock(state);normalized=true;}
+    if(normalized){
+      const actor=Number(state.turnId||current.state.turnId);
+      const {data:version,error}=await db.rpc("fm_save_game_state",{
+        p_table:tableId,p_player:actor,p_expected_version:Number(current.version),p_state:state,p_action:"state_normalized",p_payload:{system:true}
+      });
+      if(error){
+        if(String(error.message||"").includes("STALE_GAME_STATE")){
+          const {data:fresh,error:freshError}=await db.from("game_sessions").select("version,state").eq("table_id",tableId).single();
+          if(freshError)throw freshError;current=fresh;
+        }else throw error;
+      }else current={version:Number(version??Number(current.version)+1),state};
+    }
+  }
+  const deadline=current.state?.turnDeadlineAt?new Date(current.state.turnDeadlineAt).getTime():0;
+  if(!deadline||Date.now()<deadline||current.state?.status!=="playing")return current;
+  const nextState=applyDurakTimeout(current.state);
+  const eventAction=String(nextState.lastAction?.type||"timeout");
+  const {data:version,error}=await db.rpc("fm_save_game_state",{
+    p_table:tableId,p_player:Number(current.state.turnId),p_expected_version:Number(current.version),p_state:nextState,p_action:eventAction,p_payload:{automatic:true,strikes:nextState.lastAction?.strikes||0,...(nextState.lastAction?.takeResolvedBy?{takeResolvedBy:nextState.lastAction.takeResolvedBy}:{})}
+  });
+  if(error){
+    if(String(error.message||"").includes("STALE_GAME_STATE")){
+      const {data:fresh,error:freshError}=await db.from("game_sessions").select("version,state").eq("table_id",tableId).single();
+      if(freshError)throw freshError;return fresh;
+    }
+    throw error;
+  }
+  return {version:Number(version??Number(current.version)+1),state:nextState};
 }
 function publicDurakState(state:any,viewer:string,version:number) {
   return {tableId:state.tableId,version,status:state.status,mode:state.mode,deckSize:state.deckSize,
@@ -180,7 +291,8 @@ function publicDurakState(state:any,viewer:string,version:number) {
     myHand:state.hands[viewer]||[],yourHand:state.hands[viewer]||[],drawCount:state.drawPile.length,trumpCard:state.trumpCard,trumpSuit:state.trumpSuit,
     attackerId:state.attackerId,defenderId:state.defenderId,turnId:state.turnId,phase:state.phase,attackClosed:Boolean(state.attackClosed),passed:state.passed||[],attackLimit:Math.min(6,Number(state.defenderHandLimit??0)),maxAttackCards:Math.min(6,Number(state.defenderHandLimit??0)),
     attack:state.attack.map((x:any)=>({attack:x.attack,cover:x.cover,defense:x.cover,by:x.by})),
-    discardCount:state.discard.length,round:state.round,loserId:state.loserId||null,winnerIds:state.winnerIds||[],lastAction:state.lastAction||null};
+    takeRequested:Boolean(state.takeRequested),discardCount:state.discard.length,round:state.round,loserId:state.loserId||null,winnerIds:state.winnerIds||[],lastAction:state.lastAction||null,
+    turnStartedAt:state.turnStartedAt||null,turnDeadlineAt:state.turnDeadlineAt||null,timeoutStrikes:state.timeoutStrikes||{}};
 }
 Deno.serve(async(req:Request)=>{
   if(req.method==="OPTIONS") return new Response("ok",{headers:corsHeaders});
@@ -249,7 +361,8 @@ Deno.serve(async(req:Request)=>{
       for(const p of players){const trumps=hands[p.telegramId].filter(c=>c.suit===trumpCard.suit).sort((a,b)=>a.rank-b.rank);if(trumps.length&&trumps[0].rank<lowest){lowest=trumps[0].rank;attacker=p.telegramId;}}
       const defender=players[(players.findIndex(p=>p.telegramId===attacker)+1)%players.length].telegramId;
       const state={tableId,mode:table.game_mode,deckSize:Number(table.deck_size),players,hands,drawPile:deck,trumpCard,trumpSuit:trumpCard.suit,defenderHandLimit:hands[defender].length,
-        attack:[],discard:[],attackerId:attacker,defenderId:defender,turnId:attacker,phase:"attack",passed:[],round:1,status:"playing",loserId:null,winnerIds:[]};
+        attack:[],discard:[],attackerId:attacker,defenderId:defender,turnId:attacker,phase:"attack",passed:[],takeRequested:false,round:1,status:"playing",loserId:null,winnerIds:[],timeoutStrikes:{}};
+      setDurakTurnClock(state);
       const {data:version,error}=await db.rpc("fm_start_game",{p_table:tableId,p_host:telegramId,p_state:state});
       if(error) throw error;
       return response({game:publicDurakState(state,String(telegramId),Number(version??0)),version:Number(version??0)});
@@ -263,7 +376,8 @@ Deno.serve(async(req:Request)=>{
       if(!membership) return response({error:"Ты не состоишь за этим столом."},403);
       const {data:session,error}=await db.from("game_sessions").select("version,state").eq("table_id",tableId).single();
       if(error) throw error;
-      return response({game:publicDurakState(session.state,String(telegramId),Number(session.version)),version:Number(session.version)});
+      const current=await advanceExpiredDurakTurn(db,tableId,session);
+      return response({game:publicDurakState(current.state,String(telegramId),Number(current.version)),version:Number(current.version)});
     }
 
     if(action==="game_action") {
@@ -274,13 +388,35 @@ Deno.serve(async(req:Request)=>{
       if(!membership) return response({error:"Ты не состоишь за этим столом."},403);
       const {data:session,error:sessionError}=await db.from("game_sessions").select("version,state").eq("table_id",tableId).single();
       if(sessionError) throw sessionError;
-      const nextState=applyDurakAction(session.state,String(telegramId),gameAction,payload);
-      const nextVersion=Number(session.version)+1;
+      const current=await advanceExpiredDurakTurn(db,tableId,session);
+      if(Number(current.version)!==Number(session.version))return response({error:"Время хода истекло. Обновляем состояние партии.",stale:true},409);
+      const nextState=applyDurakAction(current.state,String(telegramId),gameAction,payload);
+      const nextVersion=Number(current.version)+1;
       const {data:version,error:saveError}=await db.rpc("fm_save_game_state",{
-        p_table:tableId,p_player:telegramId,p_expected_version:Number(session.version),p_state:nextState,p_action:gameAction,p_payload:payload
+        p_table:tableId,p_player:telegramId,p_expected_version:Number(current.version),p_state:nextState,p_action:gameAction,p_payload:{...payload,...(nextState.lastAction?.takeResolvedBy?{takeResolvedBy:nextState.lastAction.takeResolvedBy}:{})}
       });
       if(saveError){if(String(saveError.message||"").includes("STALE_GAME_STATE"))return response({error:"Партия обновилась. Синхронизируем карты — повтори ход.",stale:true},409);throw saveError;}
       return response({game:publicDurakState(nextState,String(telegramId),Number(version??nextVersion)),version:Number(version??nextVersion)});
+    }
+
+
+    if(action==="game_log") {
+      const tableId=String(body.tableId||"");
+      const {data:membership,error:membershipError}=await db.from("game_table_players").select("table_id")
+        .eq("table_id",tableId).eq("telegram_id",telegramId).maybeSingle();
+      if(membershipError) throw membershipError;
+      if(!membership) return response({error:"Ты не состоишь за этим столом."},403);
+      const {data:events,error}=await db.from("game_events")
+        .select("id,version,actor_telegram_id,action,payload,created_at")
+        .eq("table_id",tableId).order("version",{ascending:false}).limit(100);
+      if(error) throw error;
+      const ids=[...new Set((events||[]).map((row:any)=>String(row.actor_telegram_id)).filter(Boolean))];
+      const {data:players,error:playersError}=ids.length?await db.from("players").select("telegram_id,nickname,first_name").in("telegram_id",ids):{data:[],error:null};
+      if(playersError) throw playersError;
+      const names=new Map((players||[]).map((p:any)=>[String(p.telegram_id),p.nickname||p.first_name||"Игрок"]));
+      const labels:Record<string,string>={start:"Началась партия",attack:"Начал атаку",cover:"Покрыл карту",throw_in:"Подкинул карту",transfer:"Перевёл атаку",take:"Взял карты",finish_attack:"Завершил атаку — бито",pass:"Завершил подкидывание",timeout_warning:"Пропустил ход — предупреждение",timeout_forfeit:"Поражение: время хода истекло",state_normalized:"Состояние партии синхронизировано"};
+      const suitSymbols:Record<string,string>={hearts:"♥",diamonds:"♦",clubs:"♣",spades:"♠"};const rankLabels:Record<string,string>={"11":"J","12":"Q","13":"K","14":"A"};
+      return response({events:[...(events||[])].reverse().filter((row:any)=>row.action!=="state_normalized").map((row:any)=>{const [suit,rank]=String(row.payload?.cardId||"").split("-");const cardName=rank?(rankLabels[rank]||rank)+(suitSymbols[suit]||""):"";const base=row.payload?.automatic&&row.action==="take"?"Время вышло — карты взяты":row.payload?.automatic&&row.action==="pass"?"Время вышло — пас":labels[row.action]||row.action;return {...row,id:String(row.id),actor_telegram_id:String(row.actor_telegram_id),nickname:names.get(String(row.actor_telegram_id))||"Игрок",label:cardName&&["attack","cover","throw_in","transfer"].includes(row.action)?`${base}: ${cardName}`:base};})});
     }
 
     if(action==="voice_send"||action==="voice_poll") {
