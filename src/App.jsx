@@ -369,7 +369,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
   const activePlayers=game.players.filter(player=>!player.out);
   const defenderIndex=activePlayers.findIndex(player=>String(player.telegramId)===String(game.defenderId));
   const nextDefender=defenderIndex>=0?activePlayers[(defenderIndex+1)%activePlayers.length]:null;
-  const canTransfer=isMyTurn&&isDefender&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&!!nextDefender&&Number(nextDefender.handCount)>=game.attack.length+1&&myHand.some(card=>ranks.has(card.rank));
+  const canTransfer=isMyTurn&&isDefender&&!game.takeRequested&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&!!nextDefender&&Number(nextDefender.handCount)>=game.attack.length+1&&myHand.some(card=>ranks.has(card.rank));
   const canTransferForPair=pair=>canTransfer&&myHand.some(card=>card.rank===pair.attack.rank);
   const transferCardForPair=pair=>myHand.find(card=>card.rank===pair.attack.rank);
   const handleCard=()=>{};
@@ -386,7 +386,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
     notify(isDefender?'Эту карту нельзя положить или перевести':'Эту карту сейчас нельзя подкинуть');
   };
   const suitName={hearts:'черви',diamonds:'бубны',clubs:'трефы',spades:'пики'}[game.trumpSuit]||'козыри';
-  const statusText=game.status==='completed'?(String(game.loserId)===me?'Ты остался с картами — дурак.':'Партия завершена'):!isMyTurn?'Ход соперника':game.attack.length===0?'Твой ход — начни атаку':isDefender?'Твой ход — отбивайся или бери карты':'Твой ход — подкинь или заверши атаку';
+  const statusText=game.status==='completed'?(String(game.loserId)===me?'Ты остался с картами — дурак.':'Партия завершена'):game.takeRequested&&isDefender?'Соперники могут подкинуть карты':!isMyTurn?'Ход соперника':game.attack.length===0?'Твой ход — начни атаку':isDefender?'Твой ход — отбивайся или бери карты':'Твой ход — подкинь или заверши атаку';
   const opponents=game.players.filter(p=>String(p.telegramId)!==me);
   const measuredHandWidth=handWidth||(typeof window!=='undefined'?window.innerWidth:360);
   const handCardWidth=Math.min(52,Math.max(34,measuredHandWidth*.14));
@@ -426,7 +426,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
     <div className="fm-my-seat" ref={mySeatElementRef}><div className="fm-my-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.nickname||user?.firstName||'Я').slice(0,1).toUpperCase()}</div><div><b>{user?.nickname||user?.firstName||'Ты'}</b><span>ТВОИ КАРТЫ · {myHand.length}</span></div><span className="fm-my-role">{isMyTurn?'ТВОЙ ХОД':isAttacker?'АТАКА':isDefender?'ЗАЩИТА':'ОЖИДАНИЕ'}</span></div>
     <div className="fm-hand-wrap" ref={handElementRef}><div className="fm-hand" style={{'--fm-hand-count':myHand.length,'--fm-card-width':`${handCardWidth}px`,'--fm-card-step':`${handCardStep}px`,'--fm-card-font':`${handCardFont}px`}} aria-label="Твои карты">{myHand.map(card=><GameCard key={card.id} card={card} disabled={dealInProgress||!isMyTurn} selected={selected===card.id} onHoldStart={()=>setSelected(card.id)} onHoldEnd={()=>setSelected(null)} onSwipe={handleSwipeCard}/>)}</div></div>
     {dealInProgress?<div className="fm-actions fm-deal-status"><span>КАРТЫ РАЗДАЮТСЯ…</span></div>:game.status==='completed'?<div className="fm-actions result"><b>{String(game.loserId)===me?'Ты проиграл эту партию':'Партия завершена'}</b><button onClick={onExit}>В лобби</button></div>:<div className="fm-actions">
-      {isMyTurn&&isDefender&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<button className="take" disabled={dealInProgress} onClick={()=>performAction('take')}><ArrowDown size={16}/> Взять карты</button>}
+      {isMyTurn&&isDefender&&!game.takeRequested&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<button className="take" disabled={dealInProgress} onClick={()=>performAction('take')}><ArrowDown size={16}/> Взять карты</button>}
       
       {isMyTurn&&isAttacker&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&(game.attackClosed||game.players.filter(p=>!p.out&&String(p.telegramId)!==String(game.defenderId)).length===1)&&<button className="beat" disabled={dealInProgress} onClick={()=>performAction('finish_attack')}><Check size={17}/> Бито</button>}
       {isMyTurn&&!isDefender&&game.attack.length>0&&!game.attackClosed&&!(game.passed||[]).includes(me)&&!(game.attack.every(pair=>pair.defense)&&game.players.filter(p=>!p.out&&String(p.telegramId)!==String(game.defenderId)).length===1)&&<button className="pass" disabled={dealInProgress} onClick={()=>performAction('pass')}>Пас</button>}
