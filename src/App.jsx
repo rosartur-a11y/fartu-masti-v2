@@ -379,8 +379,8 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
     const validTransfer=isMyTurn&&isDefender&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&ranks.has(card.rank)&&!!nextDefender&&Number(nextDefender.handCount)>=game.attack.length+1;
     const validDefend=isMyTurn&&isDefender&&firstOpen&&((card.suit===firstOpen.attack.suit&&card.power>firstOpen.attack.power)||(card.suit===game.trumpSuit&&firstOpen.attack.suit!==game.trumpSuit)||(card.suit===game.trumpSuit&&firstOpen.attack.suit===game.trumpSuit&&card.power>firstOpen.attack.power));
     const validAttack=isMyTurn&&!game.attackClosed&&!isDefender&&((game.attack.length===0&&isAttacker)||(game.attack.length>0&&ranks.has(card.rank)))&&game.attack.length<Number(game.maxAttackCards??Math.min(6,defender?.handCount??0));
-    if(validTransfer){performAction('transfer',card.id);setSelected(null);return;}
     if(validDefend){performAction('defend',card.id);setSelected(null);return;}
+    if(validTransfer){performAction('transfer',card.id);setSelected(null);return;}
     if(validAttack){performAction(game.attack.length?'throw_in':'attack',card.id);setSelected(null);return;}
     setSelected(null);
     notify(isDefender?'Эту карту нельзя положить или перевести':'Эту карту сейчас нельзя подкинуть');
