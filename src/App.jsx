@@ -180,7 +180,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
   const [chatMessages,setChatMessages]=useState([]);
   const [actionLog,setActionLog]=useState([]);
   const [actionLogOpen,setActionLogOpen]=useState(false);
-  const [secondsLeft,setSecondsLeft]=useState(20);
+  const [secondsLeft,setSecondsLeft]=useState(30);
   const [chatText,setChatText]=useState('');
   const [chatSending,setChatSending]=useState(false);
   const [chatOpen,setChatOpen]=useState(false);
@@ -262,7 +262,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
   useEffect(()=>{loadChat();const timer=window.setInterval(loadChat,2500);return()=>window.clearInterval(timer);},[table.id]);
   const loadActionLog=async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'game_log',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(r.ok)setActionLog(d.events||[]);}catch(e){console.warn('Game log refresh:',e);}};
   useEffect(()=>{if(!actionLogOpen)return;loadActionLog();const timer=window.setInterval(loadActionLog,2500);return()=>window.clearInterval(timer);},[table.id,actionLogOpen]);
-  useEffect(()=>{const update=()=>{const deadline=game.turnDeadlineAt?new Date(game.turnDeadlineAt).getTime():0;setSecondsLeft(deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000)):20);};update();const timer=window.setInterval(update,250);return()=>window.clearInterval(timer);},[game.turnDeadlineAt,game.version]);
+  useEffect(()=>{const update=()=>{const deadline=game.turnDeadlineAt?new Date(game.turnDeadlineAt).getTime():0;setSecondsLeft(deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000)):30);};update();const timer=window.setInterval(update,250);return()=>window.clearInterval(timer);},[game.turnDeadlineAt,game.version]);
 
   useEffect(()=>{
     const current=game, previous=previousGameRef.current;
