@@ -386,7 +386,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
     notify(isDefender?'Эту карту нельзя положить или перевести':'Эту карту сейчас нельзя подкинуть');
   };
   const suitName={hearts:'черви',diamonds:'бубны',clubs:'трефы',spades:'пики'}[game.trumpSuit]||'козыри';
-  const statusText=game.status==='completed'?(String(game.loserId)===me?(game.lastAction?.type==='timeout_forfeit'?'Поражение: время хода истекло':'Ты остался с картами — дурак.'):'Партия завершена'):game.lastAction?.type==='timeout_warning'&&String(game.lastAction?.by)===me?`Предупреждение: пропущен ход ${Number(game.timeoutStrikes?.[me]||1)}/3`:game.takeRequested&&isDefender?'Соперники могут подкинуть карты':!isMyTurn?'Ход соперника':game.attack.length===0?'Твой ход — начни атаку':isDefender?'Твой ход — отбивайся или бери карты':'Твой ход — подкинь или заверши атаку';
+  const statusText=game.status==='completed'?(String(game.loserId)===me?(game.lastAction?.type==='timeout_forfeit'?'Поражение: время хода истекло':'Ты остался с картами — дурак.'):'Партия завершена'):Number(game.timeoutStrikes?.[me]||0)>0?`Предупреждение: пропущено время ${Number(game.timeoutStrikes?.[me])}/3`:game.takeRequested&&isDefender?'Соперники могут подкинуть карты':!isMyTurn?'Ход соперника':game.attack.length===0?'Твой ход — начни атаку':isDefender?'Твой ход — отбивайся или бери карты':'Твой ход — подкинь или заверши атаку';
   const opponents=game.players.filter(p=>String(p.telegramId)!==me);
   const measuredHandWidth=handWidth||(typeof window!=='undefined'?window.innerWidth:360);
   const handCardWidth=Math.min(52,Math.max(34,measuredHandWidth*.14));
