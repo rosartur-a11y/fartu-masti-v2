@@ -211,18 +211,21 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={},au
 function applyDurakTimeout(state:any){
   const actor=String(state.turnId||"");
   if(!actor||state.status!=="playing")return state;
-  if(actor===String(state.defenderId)&&state.attack.length>0&&!allDurakCovered(state)&&!state.takeRequested)return applyDurakAction(state,actor,"take",{},true);
-  if(actor!==String(state.defenderId)&&state.attack.length>0)return applyDurakAction(state,actor,"pass",{},true);
   state.timeoutStrikes={...(state.timeoutStrikes||{}),[actor]:(Number(state.timeoutStrikes?.[actor])||0)+1};
   const strikes=Number(state.timeoutStrikes[actor]);
   if(strikes>=3){
     state.status="completed";state.loserId=actor;state.winnerIds=state.players.filter((p:any)=>String(p.telegramId)!==actor).map((p:any)=>String(p.telegramId));
     state.lastAction={type:"timeout_forfeit",by:actor,at:new Date().toISOString(),automatic:true,strikes};
-    setDurakTurnClock(state);
-  }else{
-    state.lastAction={type:"timeout_warning",by:actor,at:new Date().toISOString(),automatic:true,strikes};
-    setDurakTurnClock(state);
+    setDurakTurnClock(state);return state;
   }
+  if(actor===String(state.defenderId)&&state.attack.length>0&&!allDurakCovered(state)&&!state.takeRequested){
+    const next=applyDurakAction(state,actor,"take",{},true);next.lastAction.strikes=strikes;return next;
+  }
+  if(actor!==String(state.defenderId)&&state.attack.length>0){
+    const next=applyDurakAction(state,actor,"pass",{},true);next.lastAction.strikes=strikes;return next;
+  }
+  state.lastAction={type:"timeout_warning",by:actor,at:new Date().toISOString(),automatic:true,strikes};
+  setDurakTurnClock(state);
   return state;
 }
 async function advanceExpiredDurakTurn(db:any,tableId:string,session:any){
