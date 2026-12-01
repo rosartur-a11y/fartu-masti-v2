@@ -122,6 +122,7 @@ function settleDurakTake(state:any){
   state.turnId=state.attackerId;state.phase="attack";state.round+=1;
 }
 
+// Server-owned turn clock; the client countdown is display-only.
 const DURAK_TURN_MS=30_000;
 function setDurakTurnClock(state:any){
   if(state.status!=="playing"){state.turnStartedAt=null;state.turnDeadlineAt=null;return;}
