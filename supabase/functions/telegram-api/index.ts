@@ -235,20 +235,24 @@ async function advanceExpiredDurakTurn(db:any,tableId:string,session:any){
     if(!state.timeoutStrikes){state.timeoutStrikes={};normalized=true;}
     if(state.takeRequested===undefined){state.takeRequested=false;normalized=true;}
     if(!Array.isArray(state.passed)){state.passed=[];normalized=true;}
-    if(!Array.isArray(state.attack))state.attack=[];
+    if(!Array.isArray(state.attack)){state.attack=[];normalized=true;}
     if(state.attack.length===0){
       if(String(state.turnId)!==String(state.attackerId)){state.turnId=String(state.attackerId);normalized=true;}
+      if(state.phase!=="attack"){state.phase="attack";normalized=true;}
     }else if(state.takeRequested){
+      if(state.phase!=="take"){state.phase="take";normalized=true;}
       if(String(state.turnId)===String(state.defenderId)){
         const pending=firstPendingAttacker(state,String(state.lastAction?.by||state.attackerId),true);
         if(pending){state.turnId=pending;normalized=true;}else{settleDurakTake(state);normalized=true;}
       }
     }else if(allDurakCovered(state)){
+      if(state.phase!=="defend"){state.phase="defend";normalized=true;}
       const pending=firstPendingAttacker(state,String(state.lastAction?.by||state.attackerId),true);
       if(pending){if(String(state.turnId)!==pending){state.turnId=pending;normalized=true;}}
       else{settleDurakSuccess(state);normalized=true;}
-    }else if(String(state.turnId)!==String(state.defenderId)){
-      state.turnId=String(state.defenderId);normalized=true;
+    }else{
+      if(state.phase!=="defend"){state.phase="defend";normalized=true;}
+      if(String(state.turnId)!==String(state.defenderId)){state.turnId=String(state.defenderId);normalized=true;}
     }
     if(!state.turnDeadlineAt){setDurakTurnClock(state);normalized=true;}
     if(normalized){
