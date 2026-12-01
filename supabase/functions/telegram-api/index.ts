@@ -266,7 +266,7 @@ async function advanceExpiredDurakTurn(db:any,tableId:string,session:any){
   const nextState=applyDurakTimeout(current.state);
   const eventAction=String(nextState.lastAction?.type||"timeout");
   const {data:version,error}=await db.rpc("fm_save_game_state",{
-    p_table:tableId,p_player:Number(current.state.turnId),p_expected_version:Number(current.version),p_state:nextState,p_action:eventAction,p_payload:{automatic:true,strikes:nextState.lastAction?.strikes||0}
+    p_table:tableId,p_player:Number(current.state.turnId),p_expected_version:Number(current.version),p_state:nextState,p_action:eventAction,p_payload:{automatic:true,strikes:nextState.lastAction?.strikes||0,...(nextState.lastAction?.takeResolvedBy?{takeResolvedBy:nextState.lastAction.takeResolvedBy}:{})}
   });
   if(error){
     if(String(error.message||"").includes("STALE_GAME_STATE")){
