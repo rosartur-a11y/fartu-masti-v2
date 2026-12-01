@@ -2498,3 +2498,5 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
   .playing-mode .fm-card-pair.can-transfer{width:calc(54px + 32px)!important}
   .playing-mode .fm-table-transfer-slot{width:27px!important;height:40px!important}
 }
+
+.playing-mode .fm-match .fm-hand .game-card small{font-size:clamp(8px,calc(var(--fm-card-font,13px)*.82),11px)!important}
