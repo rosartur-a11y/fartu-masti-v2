@@ -2412,3 +2412,18 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
   .fm-flying-card{animation-duration:.01ms!important;animation-delay:0ms!important}
   .fm-deal-status span{animation:none}
 }
+
+
+/* Opponent hand scales to the real card count; every dealt card has its own flight target. */
+.playing-mode .fm-op-hand{width:140px;max-width:40vw;min-width:0;flex:0 1 140px;overflow:visible;justify-content:flex-start;gap:0}
+.playing-mode .fm-op-hand-card{width:var(--fm-op-card-width,16px);height:calc(var(--fm-op-card-width,16px)*1.52);flex:0 0 var(--fm-op-card-width,16px);margin-left:calc(var(--fm-op-card-width,16px)*-.52);border-radius:3px}
+.playing-mode .fm-op-hand-card:first-child{margin-left:0}
+.playing-mode .fm-match .fm-hand .game-card b,
+.playing-mode .fm-match .fm-hand .game-card span{font-size:var(--fm-card-font,15px)!important;line-height:1!important}
+.playing-mode .fm-match .fm-hand .game-card{padding:5px 3px!important}
+.playing-mode .fm-match .fm-hand .game-card small{font-size:calc(var(--fm-card-font,15px)*.82)!important;right:3px!important;bottom:3px!important}
+.playing-mode .fm-table-transfer-slot{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.playing-mode .fm-match.is-dealing .fm-flight-layer{z-index:1600!important}
+@media(max-width:370px){
+  .playing-mode .fm-op-hand{width:112px;flex-basis:112px}
+}
