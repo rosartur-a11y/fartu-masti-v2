@@ -309,7 +309,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
             add(pair.cover,from,cardPoint(pair.cover.id)||tablePoint,index*70,false,'play');
           }
         });
-      }else if(action==='take'){
+      }else if((action==='take'&&!current.takeRequested)||current.lastAction?.takeResolvedBy){
         const defenderIsMe=String(current.defenderId)===me;
         let takenIndex=0;
         (previous.attack||[]).forEach(pair=>{
@@ -320,7 +320,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
       if(Number(current.drawCount)<Number(previous.drawCount)){
         const before=new Map((previous.players||[]).map(p=>[String(p.telegramId),Number(p.handCount)||0]));
         (current.players||[]).forEach(player=>{
-          if(action==='take'&&String(player.telegramId)===String(current.defenderId))return;
+          if((action==='take'||current.lastAction?.takeResolvedBy)&&String(player.telegramId)===String(current.defenderId))return;
           const previousCount=before.get(String(player.telegramId))||0;
           const delta=Math.max(0,(Number(player.handCount)||0)-previousCount);
           if(!delta)return;
