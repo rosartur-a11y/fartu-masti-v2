@@ -582,7 +582,7 @@ export default function App() {
        {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage demo={isDemo}/>}{active==='profile'&&<ProfilePage user={user} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp} demo={isDemo}/>}
      </>}
    
-  </main><footer className="bottom-nav">{navItems.map(({id,label})=><button type="button" key={id} onClick={()=>changeTab(id)} className={active===id?'active':''} aria-current={active===id?'page':undefined}><span>{label}</span></button>)}</footer></div>
+  </main><footer className="bottom-nav">{navItems.map(({id,label,icon:Icon})=><button type="button" key={id} onClick={()=>changeTab(id)} className={active===id?'active':''} aria-current={active===id?'page':undefined}><Icon size={18} strokeWidth={2.1}/><span>{label}</span></button>)}</footer></div>
     {modal&&<CreateTableModal onClose={()=>setModal(false)} onCreate={createTable} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)}/>} 
     {privateJoinOpen&&<PrivateJoinModal onClose={()=>setPrivateJoinOpen(false)} onJoin={joinPrivate}/>}
     {toast&&<div className="toast"><ShieldCheck size={16}/>{toast}</div>}
