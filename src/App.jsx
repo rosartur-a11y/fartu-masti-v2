@@ -389,8 +389,8 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
   const statusText=game.status==='completed'?(String(game.loserId)===me?(game.lastAction?.type==='timeout_forfeit'?'Поражение: время хода истекло':'Ты остался с картами — дурак.'):'Партия завершена'):Number(game.timeoutStrikes?.[me]||0)>0?`Предупреждение: пропущено время ${Number(game.timeoutStrikes?.[me])}/3`:game.takeRequested&&isDefender?'Соперники могут подкинуть карты':!isMyTurn?'Ход соперника':game.attack.length===0?'Твой ход — начни атаку':isDefender?'Твой ход — отбивайся или бери карты':'Твой ход — подкинь или заверши атаку';
   const opponents=game.players.filter(p=>String(p.telegramId)!==me);
   const measuredHandWidth=handWidth||(typeof window!=='undefined'?window.innerWidth:360);
-  const handCardWidth=Math.min(52,Math.max(34,measuredHandWidth*.14));
-  const handCardStep=myHand.length>1?Math.max(10,(measuredHandWidth-16-handCardWidth)/(myHand.length-1)):handCardWidth;
+  const handCardWidth=Math.min(52,Math.max(28,(measuredHandWidth-16)/(1+Math.max(0,myHand.length-1)*.46)));
+  const handCardStep=myHand.length>1?handCardWidth*.46:handCardWidth;
   const handCardFont=myHand.length>16?9:myHand.length>10?10:myHand.length>7?12:15;
   return <div className={`page match-page fm-match ${dealInProgress?'is-dealing':''}`}>
     <header className="fm-match-top">
