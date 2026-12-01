@@ -331,7 +331,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
       const ids=new Set(flights.map(f=>f.id)),delay=Math.max(...flights.map(f=>f.delay),0);
       window.setTimeout(()=>setFlyingCards(old=>old.filter(f=>!ids.has(f.id))),delay+850);
       if(initialDeal)window.setTimeout(()=>setDealInProgress(false),delay+850);
-    }else if(initialDeal)setDealInProgress(false);
+    }else if(animateInitialDeal)setDealInProgress(false);
   },[game,me]);
   useEffect(()=>{
     const nodes=Array.from(document.querySelectorAll('.fm-match .game-card[data-card-id]'));
