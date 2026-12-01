@@ -239,13 +239,11 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
       initialDeal=current.round===1&&current.attack?.length===0&&current.players?.length&&current.players.every(p=>Number(p.handCount)===6);
       if(initialDeal&&deckPoint){
         setDealInProgress(true);
-        current.players.forEach((player,pi)=>{
+        for(let n=0;n<6;n++)current.players.forEach((player,pi)=>{
           const own=String(player.telegramId)===me;
-          for(let n=0;n<6;n++){
-            const card=own?(current.yourHand||[])[n]:backCard;
-            const target=own?playerTarget(player.telegramId,n,card?.id):playerTarget(player.telegramId,n);
-            add(card,deckPoint,target,(pi*6+n)*105,!own);
-          }
+          const card=own?(current.yourHand||[])[n]:backCard;
+          const target=own?playerTarget(player.telegramId,n,card?.id):playerTarget(player.telegramId,n);
+          add(card,deckPoint,target,(n*current.players.length+pi)*105,!own);
         });
       }
       previousGameRef.current=current;
@@ -257,8 +255,11 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
       }else if(action==='cover'||action==='defend'){
         (current.attack||[]).forEach((pair,index)=>{if(pair.cover&&!previous.attack?.[index]?.cover)add(pair.cover,actor===me?cardPoint(pair.cover.id):opponentsPoint,tablePoint,index*70,false);});
       }else if(action==='take'){
-        const target=playerTarget(current.defenderId);
-        (previous.attack||[]).forEach((pair,index)=>{add(pair.attack,tablePoint,target,index*85,String(current.defenderId)!==me);if(pair.cover)add(pair.cover,tablePoint,target,(index*2+1)*85,String(current.defenderId)!==me);});
+        const defenderIsMe=String(current.defenderId)===me;
+        (previous.attack||[]).forEach((pair,index)=>{
+          add(pair.attack,tablePoint,playerTarget(current.defenderId,index*2,defenderIsMe?pair.attack.id:null),index*85,!defenderIsMe);
+          if(pair.cover)add(pair.cover,tablePoint,playerTarget(current.defenderId,index*2+1,defenderIsMe?pair.cover.id:null),(index*2+1)*85,!defenderIsMe);
+        });
       }
       if(Number(current.drawCount)<Number(previous.drawCount)){
         const before=new Map((previous.players||[]).map(p=>[String(p.telegramId),Number(p.handCount)||0]));
