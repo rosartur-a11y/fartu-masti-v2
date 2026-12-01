@@ -2500,3 +2500,8 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
 }
 
 .playing-mode .fm-match .fm-hand .game-card small{font-size:clamp(8px,calc(var(--fm-card-font,13px)*.82),11px)!important}
+
+.fm-player-clock{min-width:25px;padding:3px 5px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(4,17,12,.52);color:#eaf8ef;font-size:9px;font-weight:950;text-align:center;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.fm-player-clock.urgent{border-color:#ff7777;background:rgba(153,35,35,.38);color:#ffd0d0;animation:fm-clock-pulse .7s ease-in-out infinite alternate}
+.playing-mode .fm-opponent .fm-player-clock{margin-left:3px}
+.playing-mode .fm-my-seat .fm-player-clock{margin-left:auto}
