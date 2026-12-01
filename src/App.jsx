@@ -3,6 +3,42 @@ import { Activity, ArrowDown, ArrowLeft, ArrowRight, BarChart3, ChevronRight, Ci
 
 const API_URL = 'https://irhaiqclqemogghhylrf.supabase.co/functions/v1/telegram-api';
 let telegramInitData = '';
+let fmCardAudioContext=null;
+let fmCardNoiseBuffer=null;
+function unlockCardAudio(){
+  if(typeof window==='undefined')return;
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+  try{
+    if(!fmCardAudioContext)fmCardAudioContext=new AudioContextClass();
+    if(fmCardAudioContext.state==='suspended')fmCardAudioContext.resume().catch(()=>{});
+  }catch(error){console.warn('Card audio unavailable:',error);}
+}
+function playCardSound(kind='deal'){
+  const context=fmCardAudioContext;
+  if(!context||context.state!=='running')return;
+  try{
+    const now=context.currentTime;
+    if(!fmCardNoiseBuffer){
+      const length=Math.floor(context.sampleRate*.065);
+      fmCardNoiseBuffer=context.createBuffer(1,length,context.sampleRate);
+      const samples=fmCardNoiseBuffer.getChannelData(0);
+      for(let i=0;i<length;i++)samples[i]=(Math.random()*2-1)*(1-i/length);
+    }
+    const source=context.createBufferSource();
+    const filter=context.createBiquadFilter();
+    const gain=context.createGain();
+    source.buffer=fmCardNoiseBuffer;
+    filter.type='bandpass';
+    filter.frequency.setValueAtTime(kind==='deal'?1450:1900,now);
+    filter.Q.setValueAtTime(.8,now);
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(kind==='deal'?.026:.034,now+.008);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+.065);
+    source.connect(filter);filter.connect(gain);gain.connect(context.destination);
+    source.start(now);source.stop(now+.07);
+  }catch(error){console.warn('Card sound:',error);}
+}
 
 const navItems = [
   { id: 'games', label: 'Игра', icon: Gamepad2 },
@@ -121,7 +157,7 @@ function RoomPage({table,user,onBack,onLeave,onStart}) {
 }
 
 
-function GameCard({card,selected=false,onClick,compact=false,onSwipe,onHoldStart,onHoldEnd,transferAvailable=false,disabled=false}) {
+function GameCard({card,selected=false,onClick,compact=false,onSwipe,onHoldStart,onHoldEnd,disabled=false}) {
   const pointerStart=useRef(null);
   const swiped=useRef(false);
   if(!card)return null;
@@ -133,7 +169,7 @@ function GameCard({card,selected=false,onClick,compact=false,onSwipe,onHoldStart
     onPointerUp={e=>{if(!pointerStart.current)return;const dx=e.clientX-pointerStart.current.x;const dy=e.clientY-pointerStart.current.y;const distance=Math.hypot(dx,dy);e.currentTarget.style.removeProperty('--drag-x');e.currentTarget.style.removeProperty('--drag-y');if(distance>24&&onSwipe){swiped.current=true;onSwipe(card,{x:dx,y:dy});}pointerStart.current=null;onHoldEnd?.(card.id);}}
     onPointerCancel={e=>{pointerStart.current=null;e.currentTarget.style.removeProperty('--drag-x');e.currentTarget.style.removeProperty('--drag-y');onHoldEnd?.(card.id);}}
     onClick={()=>{if(swiped.current){swiped.current=false;return;}onClick?.();}}>
-    <b>{card.label||card.rank}</b><span>{suit}</span><small>{suit}</small>{transferAvailable&&<em className="fm-transfer-mark">↪ ПЕРЕВОД</em>}
+    <b>{card.label||card.rank}</b><span>{suit}</span><small>{suit}</small>
   </button>;
 }
 function GamePage({table,game,user,onAction,onExit,notify}) {
@@ -159,6 +195,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   const mySeatElementRef=useRef(null);
   const opponentsElementRef=useRef(null);
   const previousGameRef=useRef(null);
+  const cardPositionsRef=useRef(new Map());
   const flightIdRef=useRef(0);
   const [flyingCards,setFlyingCards]=useState([]);
   const me=String(user?.telegramId);
@@ -221,19 +258,27 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   useEffect(()=>{loadChat();const timer=window.setInterval(loadChat,2500);return()=>window.clearInterval(timer);},[table.id]);
 
   useEffect(()=>{
+    const nodes=Array.from(document.querySelectorAll('.fm-match .game-card[data-card-id]'));
+    nodes.forEach(node=>{
+      const rect=node.getBoundingClientRect();
+      if(rect.width&&rect.height)cardPositionsRef.current.set(String(node.dataset.cardId),{left:rect.left,top:rect.top,width:rect.width,height:rect.height});
+    });
+  },[game]);
+  useEffect(()=>{
     const current=game, previous=previousGameRef.current;
     const centerPoint=(r,width=48,height=68)=>r?({left:r.left+r.width/2-width/2,top:r.top+r.height/2-height/2,width,height}):null;
     const elementPoint=(el)=>{const r=el?.getBoundingClientRect?.();return r?({left:r.left,top:r.top,width:r.width,height:r.height}):null;};
-    const cardPoint=(id)=>{const nodes=Array.from(handElementRef.current?.querySelectorAll?.('.game-card')||[]);return elementPoint(nodes.find(node=>node.dataset.cardId===String(id)));};
+    const cardPoint=(id)=>{const nodes=Array.from(document.querySelectorAll('.fm-match .game-card[data-card-id]'));return elementPoint(nodes.find(node=>node.dataset.cardId===String(id)))||cardPositionsRef.current.get(String(id))||null;};
+    const cardOriginPoint=(id)=>cardPositionsRef.current.get(String(id))||cardPoint(id);
     const opponentCardPoint=(id,index=0)=>{const nodes=Array.from(document.querySelectorAll('.fm-op-hand-card'));return elementPoint(nodes.find(node=>node.dataset.playerId===String(id)&&Number(node.dataset.cardIndex)===index))||centerPoint(opponentsElementRef.current?.getBoundingClientRect?.(),38,56);};
     const deckPoint=centerPoint(deckElementRef.current?.querySelector?.('.fm-deck-card.three')?.getBoundingClientRect?.());
     const tablePoint=centerPoint(playAreaElementRef.current?.getBoundingClientRect?.());
     const handPoint=centerPoint(handElementRef.current?.getBoundingClientRect?.());
     const mySeatPoint=centerPoint(mySeatElementRef.current?.getBoundingClientRect?.());
     const opponentsPoint=centerPoint(opponentsElementRef.current?.getBoundingClientRect?.());
-    const playerTarget=(id,index=0,cardId=null)=>String(id)===me?(cardId?(cardPoint(cardId)||handPoint):(handPoint||mySeatPoint)):opponentCardPoint(id,Math.min(index,5));
+    const playerTarget=(id,index=0,cardId=null)=>String(id)===me?(cardId?(cardPoint(cardId)||handPoint):(handPoint||mySeatPoint)):opponentCardPoint(id,index);
     const flights=[],backCard={id:'back',label:'',rank:'',suit:'spades'};
-    const add=(card,from,to,delay=0,back=false)=>{if(from&&to)flights.push({id:++flightIdRef.current,card:card||backCard,from,to,delay,back});};
+    const add=(card,from,to,delay=0,back=false,sound='deal')=>{if(from&&to)flights.push({id:++flightIdRef.current,card:card||backCard,from,to,delay,back,sound});};
     let initialDeal=false;
     if(!previous){
       initialDeal=current.round===1&&current.attack?.length===0&&current.players?.length&&current.players.every(p=>Number(p.handCount)===6);
@@ -243,22 +288,32 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
           const own=String(player.telegramId)===me;
           const card=own?(current.yourHand||[])[n]:backCard;
           const target=own?playerTarget(player.telegramId,n,card?.id):playerTarget(player.telegramId,n);
-          add(card,deckPoint,target,(n*current.players.length+pi)*105,!own);
+          add(card,deckPoint,target,(n*current.players.length+pi)*105,!own,'deal');
         });
       }
       previousGameRef.current=current;
     }else if(Number(current.version??0)>Number(previous.version??0)){
       const action=current.lastAction?.type,actor=String(current.lastAction?.by||'');
+      const actorPreviousCount=Number(previous.players?.find(player=>String(player.telegramId)===actor)?.handCount)||0;
       if(['attack','throw_in','transfer'].includes(action)){
         const oldCount=previous.attack?.length||0;
-        (current.attack||[]).slice(oldCount).forEach((pair,index)=>add(pair.attack,actor===me?cardPoint(pair.attack.id):opponentsPoint,tablePoint,index*90,false));
+        (current.attack||[]).slice(oldCount).forEach((pair,index)=>{
+          const from=actor===me?cardOriginPoint(pair.attack.id):opponentCardPoint(actor,Math.max(0,actorPreviousCount-1-index));
+          add(pair.attack,from,cardPoint(pair.attack.id)||tablePoint,index*90,false,'play');
+        });
       }else if(action==='cover'||action==='defend'){
-        (current.attack||[]).forEach((pair,index)=>{if(pair.cover&&!previous.attack?.[index]?.cover)add(pair.cover,actor===me?cardPoint(pair.cover.id):opponentsPoint,tablePoint,index*70,false);});
+        (current.attack||[]).forEach((pair,index)=>{
+          if(pair.cover&&!previous.attack?.[index]?.cover){
+            const from=actor===me?cardOriginPoint(pair.cover.id):opponentCardPoint(actor,Math.max(0,actorPreviousCount-1));
+            add(pair.cover,from,cardPoint(pair.cover.id)||tablePoint,index*70,false,'play');
+          }
+        });
       }else if(action==='take'){
         const defenderIsMe=String(current.defenderId)===me;
-        (previous.attack||[]).forEach((pair,index)=>{
-          add(pair.attack,tablePoint,playerTarget(current.defenderId,index*2,defenderIsMe?pair.attack.id:null),index*85,!defenderIsMe);
-          if(pair.cover)add(pair.cover,tablePoint,playerTarget(current.defenderId,index*2+1,defenderIsMe?pair.cover.id:null),(index*2+1)*85,!defenderIsMe);
+        let takenIndex=0;
+        (previous.attack||[]).forEach(pair=>{
+          add(pair.attack,cardOriginPoint(pair.attack.id),playerTarget(current.defenderId,takenIndex,defenderIsMe?pair.attack.id:null),takenIndex*85,!defenderIsMe,'play');takenIndex++;
+          if(pair.cover){add(pair.cover,cardOriginPoint(pair.cover.id),playerTarget(current.defenderId,takenIndex,defenderIsMe?pair.cover.id:null),takenIndex*85,!defenderIsMe,'play');takenIndex++;}
         });
       }
       if(Number(current.drawCount)<Number(previous.drawCount)){
@@ -270,13 +325,14 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
           if(!delta)return;
           let added=[];
           if(String(player.telegramId)===me){const oldIds=new Set((previous.yourHand||[]).map(c=>c.id));added=(current.yourHand||[]).filter(c=>!oldIds.has(c.id));}
-          for(let n=0;n<delta;n++)add(added[n]||backCard,deckPoint,playerTarget(player.telegramId,previousCount+n,added[n]?.id),n*95,String(player.telegramId)!==me);
+          for(let n=0;n<delta;n++)add(added[n]||backCard,deckPoint,playerTarget(player.telegramId,previousCount+n,added[n]?.id),n*95,String(player.telegramId)!==me,'deal');
         });
       }
       previousGameRef.current=current;
     }else previousGameRef.current=current;
     if(flights.length){
       setFlyingCards(old=>[...old,...flights]);
+      flights.forEach(f=>window.setTimeout(()=>playCardSound(f.sound),f.delay));
       const ids=new Set(flights.map(f=>f.id)),delay=Math.max(...flights.map(f=>f.delay),0);
       window.setTimeout(()=>setFlyingCards(old=>old.filter(f=>!ids.has(f.id))),delay+850);
       if(initialDeal)window.setTimeout(()=>setDealInProgress(false),delay+850);
@@ -298,7 +354,6 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   const defenderIndex=activePlayers.findIndex(player=>String(player.telegramId)===String(game.defenderId));
   const nextDefender=defenderIndex>=0?activePlayers[(defenderIndex+1)%activePlayers.length]:null;
   const canTransfer=isDefender&&game.mode==='Переводной'&&!game.attack.some(pair=>pair.defense)&&!!nextDefender&&Number(nextDefender.handCount)>=game.attack.length+1&&myHand.some(card=>ranks.has(card.rank));
-  const transferCard=myHand.find(card=>ranks.has(card.rank));
   const canTransferForPair=pair=>canTransfer&&myHand.some(card=>card.rank===pair.attack.rank);
   const transferCardForPair=pair=>myHand.find(card=>card.rank===pair.attack.rank);
   const handleCard=()=>{};
@@ -332,7 +387,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
       {opponents.map(p=><div className={`fm-opponent ${String(p.telegramId)===String(game.attackerId)?'attacking':''} ${String(p.telegramId)===String(game.defenderId)?'defending':''}`} key={p.telegramId}>
         <div className="fm-op-avatar">{p.photoUrl?<img src={p.photoUrl} alt=""/>:(p.nickname||'И').slice(0,1).toUpperCase()}</div>
         <div className="fm-op-meta"><b>{p.nickname||'Игрок'}</b><span>{p.handCount} карт</span></div>
-        <div className="fm-op-hand" data-player-id={p.telegramId} aria-hidden="true">{Array.from({length:Math.min(6,Number(p.handCount)||0)},(_,cardIndex)=><i className="fm-op-hand-card" key={cardIndex} data-player-id={p.telegramId} data-card-index={cardIndex}/>)}</div>
+        <div className="fm-op-hand" data-player-id={p.telegramId} aria-hidden="true" style={{'--fm-op-card-width':`${Math.max(9,Math.min(17,140/(Math.min(24,Number(p.handCount)||0)*.48+.52)))}px`}}>{Array.from({length:Math.min(24,Number(p.handCount)||0)},(_,cardIndex)=><i className="fm-op-hand-card" key={cardIndex} data-player-id={p.telegramId} data-card-index={cardIndex}/>)}</div>
         <span className="fm-role">{String(p.telegramId)===String(game.attackerId)?'Атака':String(p.telegramId)===String(game.defenderId)?'Защита':'Играет'}</span>
       </div>)}
     </div>
@@ -355,7 +410,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
     <div className="fm-hand-wrap" ref={handElementRef}><div className="fm-hand" style={{'--fm-hand-count':myHand.length,'--fm-card-width':`${handCardWidth}px`,'--fm-card-step':`${handCardStep}px`}} aria-label="Твои карты">{myHand.map(card=><GameCard key={card.id} card={card} disabled={dealInProgress} selected={selected===card.id} onHoldStart={()=>setSelected(card.id)} onHoldEnd={()=>setSelected(null)} onSwipe={handleSwipeCard}/>)}</div></div>
     {dealInProgress?<div className="fm-actions fm-deal-status"><span>КАРТЫ РАЗДАЮТСЯ…</span></div>:game.status==='completed'?<div className="fm-actions result"><b>{String(game.loserId)===me?'Ты проиграл эту партию':'Партия завершена'}</b><button onClick={onExit}>В лобби</button></div>:<div className="fm-actions">
       {isDefender&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<button className="take" onClick={()=>onAction('take')}><ArrowDown size={16}/> Взять карты</button>}
-      {canTransfer&&transferCard&&<button className="transfer" onClick={()=>{onAction('transfer',transferCard.id);setSelected(null);}}>Перевести</button>}
+      
       {isAttacker&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<button className="beat" onClick={()=>onAction('finish_attack')}><Check size={17}/> Бито</button>}
       {!isDefender&&game.attack.length>0&&!game.attackClosed&&!(game.passed||[]).includes(me)&&<button className="pass" onClick={()=>onAction('pass')}>Хватит</button>}
       {!isDefender&&(game.passed||[]).includes(me)&&<span className="fm-hint">Ты сказал «Хватит»</span>}
@@ -497,11 +552,11 @@ export default function App() {
   const saveNickname=async nickname=>{if(isDemo){notify('Сохранение профиля доступно после входа через Telegram.');return false;}if(!/^[a-zA-Z0-9]{4,8}$/.test(nickname)){notify('Ник должен содержать 4–8 латинских букв или цифр.');return false;}setSaving(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'nickname',initData:telegramInitData,nickname})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось сохранить ник');setUser(d.user);notify('Игровой ник сохранён');return true;}catch(e){notify(e.message);return false;}finally{setSaving(false);}};
   const changeTab=id=>{setActive(id);window.scrollTo({top:0,behavior:'smooth'});};
   const createTable=async settings=>{if(isDemo){notify('Игровые действия доступны после входа через Telegram.');return;}try{setGameState(null);setGameVersion(0);const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create_table',initData:telegramInitData,settings})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось создать стол');setModal(false);await loadLobby();await loadRoom(d.tableId);notify('Стол создан. Комната открыта.');}catch(e){notify(e.message||'Ошибка создания стола');}};
-  const joinTable=async table=>{if(isDemo){notify('В демоверсии можно только просматривать столы.');return;}try{setGameState(null);setGameVersion(0);const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join_table',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось войти за стол');await loadRoom(table.id);notify('Ты присоединился к столу.');await loadLobby();}catch(e){notify(e.message||'Ошибка входа за стол');}};
-  const startGame=async()=>{if(!currentRoom)return;setGameStarting(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'start_game',initData:telegramInitData,tableId:currentRoom.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось начать партию');setGameVersion(current=>Math.max(current,Number(d.version)||0));setGameState(current=>!current||Number(d.version)>=Number(current.version??-1)?d.game:current);notify('Карты розданы. Игра началась.');}catch(e){notify(e.message||'Ошибка запуска партии');}finally{setGameStarting(false);}};
+  const joinTable=async table=>{if(isDemo){notify('В демоверсии можно только просматривать столы.');return;}unlockCardAudio();try{setGameState(null);setGameVersion(0);const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join_table',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось войти за стол');await loadRoom(table.id);notify('Ты присоединился к столу.');await loadLobby();}catch(e){notify(e.message||'Ошибка входа за стол');}};
+  const startGame=async()=>{if(!currentRoom)return;unlockCardAudio();setGameStarting(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'start_game',initData:telegramInitData,tableId:currentRoom.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось начать партию');setGameVersion(current=>Math.max(current,Number(d.version)||0));setGameState(current=>!current||Number(d.version)>=Number(current.version??-1)?d.game:current);notify('Начинается раздача карт…');}catch(e){notify(e.message||'Ошибка запуска партии');}finally{setGameStarting(false);}};
   const gameAction=async(gameAction,cardId)=>{if(!currentRoom)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'game_action',initData:telegramInitData,tableId:currentRoom.id,gameAction,cardId})});const d=await r.json();if(!r.ok){if(d.stale){await loadGameState(currentRoom.id);return;}throw new Error(d.error||'Недопустимый ход');}setGameVersion(current=>Math.max(current,Number(d.version)||0));setGameState(current=>!current||Number(d.version)>=Number(current.version??-1)?d.game:current);}catch(e){notify(e.message||'Не удалось выполнить ход');}};
   const leaveTable=async()=>{if(!currentRoom)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'leave_table',initData:telegramInitData,tableId:currentRoom.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось покинуть стол');setCurrentRoom(null);setGameState(null);setGameVersion(0);await loadLobby();notify('Ты покинул стол.');}catch(e){notify(e.message||'Ошибка выхода со стола');}};
-  const joinPrivate=async code=>{if(isDemo){notify('Вход за стол доступен после авторизации в Telegram.');return;}try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join_private',initData:telegramInitData,code})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось найти приватный стол');setPrivateJoinOpen(false);setGameState(null);setGameVersion(0);await loadRoom(d.tableId);await loadLobby();notify('Ты вошёл в приватный стол.');}catch(e){notify(e.message||'Ошибка входа по коду');}};
+  const joinPrivate=async code=>{if(isDemo){notify('Вход за стол доступен после авторизации в Telegram.');return;}unlockCardAudio();try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join_private',initData:telegramInitData,code})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось найти приватный стол');setPrivateJoinOpen(false);setGameState(null);setGameVersion(0);await loadRoom(d.tableId);await loadLobby();notify('Ты вошёл в приватный стол.');}catch(e){notify(e.message||'Ошибка входа по коду');}};
   const findOpponent=async(mode,deck)=>{if(isDemo){notify('Быстрый поиск доступен после входа через Telegram.');return;}const table=tables.find(t=>t.players<t.maxPlayers&&t.mode===mode&&Number(t.deck)===Number(deck));if(!table){notify('Подходящего свободного стола нет. Создай новый стол.');return;}await joinTable(table);};
   const isDemo=authStatus==='demo';
   const topUp=(type='deposit')=>{if(isDemo){notify('Пополнение и вывод доступны после входа через Telegram.');return;}setPaymentPanel(type==='withdraw'?'withdraw':'deposit');window.scrollTo({top:0,behavior:'smooth'});};
