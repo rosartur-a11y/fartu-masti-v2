@@ -98,36 +98,35 @@ function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,onOpenCases,tables,load
   const [deck,setDeck]=useState(36);
   const [showAll,setShowAll]=useState(false);
   const visibleTables=showAll?tables:tables.slice(0,3);
-  return <div className="page games-page home-v2">
-    <section className="home-hero">
-      <div className="home-hero-shade"/>
-      <div className="home-hero-copy">
-        <span className="home-kicker"><i/> FARTU MASTI · ОНЛАЙН</span>
-        <h1>ТВОЙ ХОД.<br/><em>ТВОЯ МАСТЬ.</em></h1>
-        <p>Найди соперника и сыграй партию в Дурака</p>
-        <div className="home-hero-meta"><span><Users size={14}/> {tables.length} столов в лобби</span><span className="home-meta-dot"/></div>
+  return <div className="page games-page home-v2 fm-home-redesign">
+    <section className="fm-welcome">
+      <div className="fm-welcome-copy">
+        <span className="fm-eyebrow"><i/> ТВОЯ ИГРОВАЯ ЗОНА</span>
+        <h1>ФАРТУЙ.<br/><em>ИГРАЙ.</em></h1>
+        <p>Один ход — и партия началась.</p>
+        <div className="fm-welcome-stats"><span><Users size={15}/>{tables.length} столов</span><span className="fm-stat-divider"/><span><Activity size={15}/> Онлайн-лобби</span></div>
       </div>
-      <img className="home-hero-image" src="/assets/fm-home-banner.webp?v=20261129c" alt="Бесплатный кейс — открывай каждые 24 часа"/><button type="button" className="home-hero-cta" onClick={onOpenCases}>Перейти</button>
-      <div className="home-hero-label">PLAY<br/>SMART</div>
-      <div className="home-hero-dots" aria-label="Слайд 1 из 1"><i className="active"/><i/><i/></div>
+      <div className="fm-welcome-art">
+        <img src="/assets/fm-home-banner.webp?v=20261129c" alt="Фирменный игровой кейс FARTU MASTI"/>
+        <span className="fm-art-orbit fm-orbit-one"/><span className="fm-art-orbit fm-orbit-two"/>
+      </div>
+      <button type="button" className="fm-welcome-case" onClick={onOpenCases}><Gift size={15}/> Бесплатный кейс <ArrowRight size={15}/></button>
     </section>
 
-    <section className="home-quick-card home-quick-card-wide" aria-label="Быстрый старт">
-      <button type="button" className="home-quick-start" onClick={()=>onFind(mode,deck)} disabled={demo}>
-        <span className="home-quick-icon"><Gamepad2 size={22}/></span>
-        <span className="home-quick-copy"><b>Быстрый старт</b></span>
-        <ArrowRight size={21}/>
-      </button>
+    <section className="fm-play-panel">
+      <div className="fm-panel-heading"><div><span className="fm-eyebrow">БЫСТРЫЙ СТАРТ</span><h2>Выбери свою игру</h2></div><span className="fm-live-pill"><i/> LIVE</span></div>
+      <div className="fm-mode-picker" role="group" aria-label="Режим игры">
+        <button type="button" className={mode==='Подкидной'?'active':''} onClick={()=>setMode('Подкидной')}><span className="fm-mode-symbol">♠</span><span><b>Подкидной</b><small>Классические правила</small></span><i className="fm-mode-check"/></button>
+        <button type="button" className={mode==='Переводной'?'active':''} onClick={()=>setMode('Переводной')}><span className="fm-mode-symbol fm-transfer-symbol">↗</span><span><b>Переводной</b><small>Переводи атаку дальше</small></span><i className="fm-mode-check"/></button>
+      </div>
+      <div className="fm-deck-select"><span>КОЛОДА</span><div role="group" aria-label="Размер колоды">{[24,36,52].map(size=><button type="button" key={size} className={deck===size?'active':''} onClick={()=>setDeck(size)}>{size}<small>карт</small></button>)}</div></div>
+      <button type="button" className="fm-start-button" onClick={()=>onFind(mode,deck)} disabled={demo}><span className="fm-start-icon"><Gamepad2 size={21}/></span><span><b>Найти соперника</b><small>{mode} · {deck} карты</small></span><ArrowRight size={22}/></button>
+      <div className="fm-create-row"><button type="button" onClick={()=>onCreate(mode,deck)} disabled={demo}><Plus size={16}/> Создать стол</button><button type="button" onClick={onJoinPrivate}>Войти по коду <ArrowRight size={15}/></button></div>
     </section>
 
-    <div className="home-secondary-actions">
-      <button type="button" className="home-create-link" onClick={()=>onCreate(mode,deck)} disabled={demo}><Plus size={15}/> Создать стол</button>
-      <button type="button" className="home-private-link" onClick={onJoinPrivate}>Войти по коду <ArrowRight size={14}/></button>
-    </div>
-
-    <section className="home-lobby-section">
-      <div className="home-section-head"><div><span className="home-overline">ИГРАЙ С ДРУГИМИ</span><h2>Открытые столы</h2></div><button className="home-see-all" onClick={()=>setShowAll(v=>!v)}>{showAll?'Свернуть':'Все'} <ArrowRight size={15}/></button></div>
-      {loading?<div className="table-empty"><LoaderCircle className="spinner"/><b>Загружаем столы</b></div>:visibleTables.length===0?<div className="table-empty"><div className="empty-mark"><Spade size={22}/></div><b>Пока нет открытых столов</b><p>Создай свой стол или попробуй быстрый поиск соперника.</p></div>:<div className="tables-carousel">{visibleTables.map(table=><article className="lobby-table-card" key={table.id}><div className="lobby-card-top"><span>СТОЛ #{String(table.id).slice(0,6).toUpperCase()}</span><span className="table-open-dot">ОТКРЫТ</span></div><div className="lobby-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div><div className="lobby-details"><span><Users size={13}/> {table.players}/{table.maxPlayers}</span><span>{table.deck} карт</span><span>{table.mode}</span></div><button className="secondary-button" disabled={demo||table.players>=table.maxPlayers} onClick={()=>onJoin(table)}>{demo?'Только просмотр':'Войти за стол'}</button></article>)}</div>}
+    <section className="fm-lobby">
+      <div className="fm-lobby-heading"><div><span className="fm-eyebrow">ИГРАЙ С ДРУГИМИ</span><h2>Открытые столы</h2></div><button onClick={()=>setShowAll(v=>!v)}>{showAll?'Свернуть':'Все столы'} <ArrowRight size={15}/></button></div>
+      {loading?<div className="fm-lobby-empty"><LoaderCircle className="spinner"/><b>Ищем свободные столы</b></div>:visibleTables.length===0?<div className="fm-lobby-empty"><div className="fm-empty-icon"><Spade size={22}/></div><b>Пока тихо за столами</b><p>Создай стол — и пригласи соперника сыграть партию.</p><button onClick={()=>onCreate(mode,deck)} disabled={demo}><Plus size={15}/> Создать первый стол</button></div>:<div className="fm-table-list">{visibleTables.map((table,index)=><article className="fm-table-card" key={table.id}><div className="fm-table-card-top"><span className="fm-table-index">СТОЛ {String(index+1).padStart(2,'0')}</span><span className="fm-table-open"><i/> ОТКРЫТ</span></div><div className="fm-table-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} <small>₽</small></div><div className="fm-table-meta"><span><Users size={13}/>{table.players}/{table.maxPlayers}</span><span>{table.deck} карт</span><span>{table.mode}</span></div><button disabled={demo||table.players>=table.maxPlayers} onClick={()=>onJoin(table)}>{demo?'Только просмотр':'Присоединиться'} <ArrowRight size={14}/></button></article>)}</div>}
     </section>
   </div>;
 }
