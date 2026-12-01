@@ -238,3 +238,75 @@ body{
 @media(prefers-reduced-motion:reduce){
   .primary-button,.secondary-button,.home-create-link,.home-private-link,.bottom-nav button,.store-card,.lobby-table-card{transition:none!important}
 }
+
+
+/* Real home-screen composition — preview branch only */
+.fm-home-redesign{gap:19px!important;padding-top:16px!important}
+.fm-welcome{position:relative;isolation:isolate;display:flex;min-height:238px;overflow:hidden;border:1px solid rgba(148,181,239,.22);border-radius:25px;background:linear-gradient(125deg,#14243c 0%,#1b3760 53%,#101b31 100%);box-shadow:0 18px 38px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.09)}
+.fm-welcome:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 82% 45%,rgba(90,139,255,.3),transparent 42%),linear-gradient(90deg,rgba(6,13,26,.42),transparent 80%)}
+.fm-welcome-copy{position:relative;z-index:2;width:61%;padding:23px 0 62px 20px}
+.fm-eyebrow{display:flex;align-items:center;gap:7px;color:#a8bee5;font-size:9px;font-weight:900;letter-spacing:1.45px}
+.fm-eyebrow>i{width:7px;height:7px;border-radius:50%;background:#62d4a3;box-shadow:0 0 12px #62d4a388}
+.fm-welcome h1{margin:18px 0 8px;color:#fff;font-size:clamp(34px,9vw,46px);font-weight:1000;line-height:.88;letter-spacing:-2px}
+.fm-welcome h1 em{color:#8fb4ff;font-style:normal;text-shadow:0 5px 25px #4778e866}
+.fm-welcome-copy p{margin:12px 0 0;color:#d0dbee;font-size:11px;font-weight:600}
+.fm-welcome-stats{display:flex;align-items:center;gap:9px;margin-top:17px;color:#b8c8e1;font-size:9px;font-weight:800}
+.fm-welcome-stats span{display:inline-flex;align-items:center;gap:5px}
+.fm-stat-divider{width:3px;height:3px;border-radius:50%;background:#718db9}
+.fm-welcome-art{position:absolute;z-index:1;right:-5%;top:1%;width:57%;height:88%;display:grid;place-items:center;pointer-events:none}
+.fm-welcome-art img{width:118%;height:118%;object-fit:contain;filter:drop-shadow(0 18px 18px #0009);transform:rotate(-8deg)}
+.fm-art-orbit{position:absolute;width:150px;height:150px;border:1px solid #9dbdff22;border-radius:50%;transform:rotate(-25deg) scaleY(.42)}
+.fm-orbit-one{right:4%;top:15%}.fm-orbit-two{right:0;top:15%;transform:rotate(55deg) scaleY(.42)}
+.fm-welcome-case{position:absolute;z-index:3;left:19px;bottom:15px;display:flex;align-items:center;gap:8px;min-height:34px;padding:0 12px;border:1px solid #a9c5ff42;border-radius:11px;background:#a9c5ff16;color:#e8f0ff;font-size:10px;font-weight:850}
+.fm-play-panel{padding:17px;border:1px solid rgba(151,179,224,.16);border-radius:22px;background:linear-gradient(145deg,#141f31,#101927);box-shadow:0 14px 30px #0003,inset 0 1px #ffffff08}
+.fm-panel-heading,.fm-lobby-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fm-panel-heading h2,.fm-lobby-heading h2{margin:5px 0 0;color:#f5f7fc;font-size:18px;font-weight:950;letter-spacing:-.55px}
+.fm-live-pill{display:flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid #65cba333;border-radius:20px;background:#65cba311;color:#91dbbd;font-size:8px;font-weight:950;letter-spacing:.8px}
+.fm-live-pill i,.fm-table-open i{width:6px;height:6px;border-radius:50%;background:#68d5a5;box-shadow:0 0 9px #68d5a588}
+.fm-mode-picker{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px}
+.fm-mode-picker button{position:relative;display:flex;align-items:center;gap:9px;min-width:0;min-height:67px;padding:10px;border:1px solid #a9bfe01c;border-radius:14px;background:#1a293d;color:#dce7f8;text-align:left;transition:transform .18s,border-color .18s,background .18s}
+.fm-mode-picker button.active{border-color:#719cffaa;background:linear-gradient(135deg,#284a7c,#1c3150);box-shadow:inset 0 1px #ffffff14,0 6px 18px #3768bd20}
+.fm-mode-symbol{display:grid;flex:0 0 34px;width:34px;height:34px;place-items:center;border-radius:11px;background:#ffffff12;color:#a9c4ff;font-size:24px;font-weight:900}
+.fm-transfer-symbol{font-size:23px}
+.fm-mode-picker button span:nth-child(2){display:flex;min-width:0;flex-direction:column;gap:4px}
+.fm-mode-picker b{font-size:10px;font-weight:950}
+.fm-mode-picker small{color:#aab9cf;font-size:8px;line-height:1.2}
+.fm-mode-check{position:absolute;right:9px;top:9px;width:7px;height:7px;border:1px solid #8da6ca;border-radius:50%}
+.fm-mode-picker button.active .fm-mode-check{border:2px solid #a9c4ff;background:#6c96f4;box-shadow:0 0 0 3px #719cff24}
+.fm-deck-select{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 13px}
+.fm-deck-select>span{color:#91a4c1;font-size:9px;font-weight:950;letter-spacing:1px}
+.fm-deck-select>div{display:flex;gap:6px}
+.fm-deck-select button{display:flex;align-items:baseline;gap:4px;padding:7px 10px;border:1px solid #a9bfe022;border-radius:9px;background:#18263a;color:#d5e0f0;font-size:11px;font-weight:950}
+.fm-deck-select button small{color:#9eafc7;font-size:7px;font-weight:700}
+.fm-deck-select button.active{border-color:#83a8ff;background:#34578e;color:white;box-shadow:0 4px 12px #315ca944}
+.fm-deck-select button.active small{color:#dce8ff}
+.fm-start-button{display:flex;align-items:center;gap:11px;width:100%;min-height:62px;padding:9px 13px;border:1px solid #8fb1ff66;border-radius:15px;background:linear-gradient(105deg,#477ce5,#315fc0 65%,#284b98);color:white;text-align:left;box-shadow:0 9px 22px #2456b844,inset 0 1px #ffffff26}
+.fm-start-button:disabled{opacity:.5}
+.fm-start-icon{display:grid;flex:0 0 39px;width:39px;height:39px;place-items:center;border:1px solid #ffffff2a;border-radius:12px;background:#ffffff1a}
+.fm-start-button>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}
+.fm-start-button b{font-size:12px;font-weight:950}
+.fm-start-button small{color:#d7e4ff;font-size:9px;font-weight:650}
+.fm-create-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
+.fm-create-row button,.fm-lobby-heading button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 3px;border:0;background:transparent;color:#bdcce2;font-size:10px;font-weight:850}
+.fm-create-row button:first-child svg{color:#8fb1ff}
+.fm-lobby{display:flex;flex-direction:column;gap:12px}
+.fm-lobby-heading{align-items:flex-end}
+.fm-lobby-heading button{color:#a9c4ff}
+.fm-table-list{display:grid;grid-template-columns:1fr;gap:9px}
+.fm-table-card{padding:14px;border:1px solid #a9bfe020;border-radius:16px;background:linear-gradient(135deg,#17263a,#111b2a);box-shadow:0 8px 18px #0002}
+.fm-table-card-top{display:flex;align-items:center;justify-content:space-between}
+.fm-table-index{color:#91a4c1;font-size:8px;font-weight:950;letter-spacing:1px}
+.fm-table-open{display:inline-flex;align-items:center;gap:6px;color:#8fd4b5;font-size:8px;font-weight:950;letter-spacing:.7px}
+.fm-table-stake{margin:9px 0;color:#fff;font-size:26px;font-weight:1000;letter-spacing:-1px}
+.fm-table-stake small{color:#a9c4ff;font-size:15px}
+.fm-table-meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.fm-table-meta span{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid #a9bfe019;border-radius:8px;background:#0e1928;color:#b8c7dc;font-size:9px;font-weight:750}
+.fm-table-card>button,.fm-lobby-empty button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:38px;border:1px solid #719cff55;border-radius:11px;background:#294b80;color:#f3f7ff;font-size:10px;font-weight:900}
+.fm-table-card>button:disabled{opacity:.4}
+.fm-lobby-empty{display:flex;min-height:128px;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;border:1px dashed #91a9ce38;border-radius:17px;background:#121e2d;text-align:center}
+.fm-lobby-empty>b{color:#edf3fd;font-size:12px}
+.fm-lobby-empty>p{max-width:245px;margin:0;color:#9eafc7;font-size:9px;line-height:1.5}
+.fm-empty-icon{display:grid;width:38px;height:38px;place-items:center;border-radius:13px;background:#719cff18;color:#a8c4ff}
+.fm-lobby-empty .spinner{margin:0}
+@media(min-width:520px){.fm-table-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:370px){.fm-welcome{min-height:220px}.fm-welcome-copy{padding-left:15px}.fm-welcome h1{font-size:34px}.fm-welcome-art{right:-12%;width:61%}.fm-play-panel{padding:13px}.fm-mode-picker button{gap:6px;padding:8px}.fm-mode-symbol{flex-basis:29px;width:29px;height:29px}.fm-mode-picker b{font-size:9px}.fm-mode-picker small{font-size:7px}}
