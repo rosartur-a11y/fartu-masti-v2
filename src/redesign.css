@@ -2427,3 +2427,10 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
 @media(max-width:370px){
   .playing-mode .fm-op-hand{width:112px;flex-basis:112px}
 }
+
+
+@media(max-width:370px){
+  .playing-mode .fm-op-hand{width:112px;flex-basis:112px}
+  .playing-mode .fm-op-hand-card{width:calc(112px/(var(--fm-op-card-count,6)*.48 + .52));flex-basis:calc(112px/(var(--fm-op-card-count,6)*.48 + .52));height:calc(112px/(var(--fm-op-card-count,6)*.48 + .52)*1.52);margin-left:calc(112px/(var(--fm-op-card-count,6)*.48 + .52)*-.52)}
+  .playing-mode .fm-op-hand-card:first-child{margin-left:0}
+}
