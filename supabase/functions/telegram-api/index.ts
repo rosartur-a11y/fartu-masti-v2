@@ -122,7 +122,7 @@ function settleDurakTake(state:any){
   state.turnId=state.attackerId;state.phase="attack";state.round+=1;
 }
 
-const DURAK_TURN_MS=20_000;
+const DURAK_TURN_MS=30_000;
 function setDurakTurnClock(state:any){
   if(state.status!=="playing"){state.turnStartedAt=null;state.turnDeadlineAt=null;return;}
   const now=Date.now();state.turnStartedAt=new Date(now).toISOString();state.turnDeadlineAt=new Date(now+DURAK_TURN_MS).toISOString();
