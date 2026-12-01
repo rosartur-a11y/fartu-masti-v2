@@ -363,14 +363,14 @@ Deno.serve(async(req:Request)=>{
       if(!membership) return response({error:"Ты не состоишь за этим столом."},403);
       const {data:events,error}=await db.from("game_events")
         .select("id,version,actor_telegram_id,action,payload,created_at")
-        .eq("table_id",tableId).order("version",{ascending:true}).limit(100);
+        .eq("table_id",tableId).order("version",{ascending:false}).limit(100);
       if(error) throw error;
       const ids=[...new Set((events||[]).map((row:any)=>String(row.actor_telegram_id)).filter(Boolean))];
       const {data:players,error:playersError}=ids.length?await db.from("players").select("telegram_id,nickname,first_name").in("telegram_id",ids):{data:[],error:null};
       if(playersError) throw playersError;
       const names=new Map((players||[]).map((p:any)=>[String(p.telegram_id),p.nickname||p.first_name||"Игрок"]));
       const labels:Record<string,string>={start:"Началась партия",attack:"Начал атаку",cover:"Покрыл карту",throw_in:"Подкинул карту",transfer:"Перевёл атаку",take:"Взял карты",finish_attack:"Завершил атаку — бито",pass:"Завершил подкидывание",timeout_warning:"Пропустил ход — предупреждение",timeout_forfeit:"Поражение: время хода истекло"};
-      return response({events:(events||[]).map((row:any)=>({...row,id:String(row.id),actor_telegram_id:String(row.actor_telegram_id),nickname:names.get(String(row.actor_telegram_id))||"Игрок",label:labels[row.action]||row.action}))});
+      return response({events:[...(events||[])].reverse().map((row:any)=>({...row,id:String(row.id),actor_telegram_id:String(row.actor_telegram_id),nickname:names.get(String(row.actor_telegram_id))||"Игрок",label:row.payload?.automatic&&row.action==="take"?"Время вышло — карты взяты":row.payload?.automatic&&row.action==="pass"?"Время вышло — пас":labels[row.action]||row.action}))});
     }
 
     if(action==="voice_send"||action==="voice_poll") {
