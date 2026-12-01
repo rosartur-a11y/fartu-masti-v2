@@ -155,7 +155,7 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={},au
     const card=hand.find(c=>c.id===String(payload.cardId||""));if(!card)throw new Error("Этой карты нет в твоей руке.");
     if(!canBeatDurak(entry.attack,card,state.trumpSuit))throw new Error("Этой картой нельзя отбиться.");
     removeDurakCard(hand,card.id);entry.cover=card;
-    const pending=firstPendingAttacker(state,String(state.attackerId),true);
+    const pending=firstPendingAttacker(state,String(state.lastAction?.by||state.attackerId),true);
     if(pending){state.turnId=pending;state.attackClosed=false;}
     else if(allDurakCovered(state)){settleDurakSuccess(state);}
     else{state.attackClosed=true;state.turnId=defender;}
@@ -168,7 +168,7 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={},au
     const ranks=new Set(state.attack.flatMap((x:any)=>[x.attack.rank,x.cover?.rank].filter(Boolean)));
     if(!ranks.has(card.rank))throw new Error("Подкинуть можно только карту совпадающего достоинства.");
     removeDurakCard(hand,card.id);state.attack.push({attack:card,cover:null,by:actor});state.phase=state.takeRequested?"take":"defend";
-    if(state.takeRequested){const next=firstPendingAttacker(state,actor,false);if(next)state.turnId=next;else settleDurakTake(state);}else state.turnId=defender;
+    if(state.takeRequested){state.turnId=actor;}else state.turnId=defender;
   } else if(action==="pass") {
     if(actor===defender||state.attack.length===0)throw new Error("Сейчас нельзя пасовать.");
     if(!Array.isArray(state.passed))state.passed=[];
@@ -189,7 +189,7 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={},au
     if(actor!==defender||state.attack.length===0||state.takeRequested)throw new Error("Сейчас нельзя забрать карты.");
     if(allDurakCovered(state))throw new Error("Все карты уже отбиты — забрать их нельзя.");
     state.takeRequested=true;state.attackClosed=false;state.phase="take";
-    const next=firstPendingAttacker(state,String(state.attackerId),true);
+    const next=firstPendingAttacker(state,String(state.lastAction?.by||state.attackerId),true);
     if(next)state.turnId=next;else settleDurakTake(state);
   } else if(action==="transfer") {
     if(state.mode!=="Переводной"||actor!==defender||state.attack.length===0)throw new Error("Перевод сейчас невозможен.");
