@@ -164,7 +164,7 @@ function GameCard({card,selected=false,onClick,compact=false,onSwipe,onHoldStart
   const suit={hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'}[card.suit]||'♠';
   const red=card.suit==='hearts'||card.suit==='diamonds';
   return <button type="button" disabled={disabled} data-card-id={card.id} className={`game-card ${red?'red':''} ${selected?'selected':''} ${compact?'compact':''}`}
-    onPointerDown={e=>{if(compact||disabled)return;pointerStart.current={x:e.clientX,y:e.clientY};swiped.current=false;onHoldStart?.(card.id);e.currentTarget.setPointerCapture?.(e.pointerId);}}
+    onPointerDown={e=>{if(compact||disabled)return;unlockCardAudio();pointerStart.current={x:e.clientX,y:e.clientY};swiped.current=false;onHoldStart?.(card.id);e.currentTarget.setPointerCapture?.(e.pointerId);}}
     onPointerMove={e=>{if(!pointerStart.current)return;const dx=e.clientX-pointerStart.current.x;const dy=e.clientY-pointerStart.current.y;e.currentTarget.style.setProperty('--drag-x',`${dx}px`);e.currentTarget.style.setProperty('--drag-y',`${dy}px`);}}
     onPointerUp={e=>{if(!pointerStart.current)return;const dx=e.clientX-pointerStart.current.x;const dy=e.clientY-pointerStart.current.y;const distance=Math.hypot(dx,dy);e.currentTarget.style.removeProperty('--drag-x');e.currentTarget.style.removeProperty('--drag-y');if(distance>24&&onSwipe){swiped.current=true;onSwipe(card,{x:dx,y:dy});}pointerStart.current=null;onHoldEnd?.(card.id);}}
     onPointerCancel={e=>{pointerStart.current=null;e.currentTarget.style.removeProperty('--drag-x');e.currentTarget.style.removeProperty('--drag-y');onHoldEnd?.(card.id);}}
@@ -396,7 +396,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
       {opponents.map(p=><div className={`fm-opponent ${String(p.telegramId)===String(game.attackerId)?'attacking':''} ${String(p.telegramId)===String(game.defenderId)?'defending':''}`} key={p.telegramId}>
         <div className="fm-op-avatar">{p.photoUrl?<img src={p.photoUrl} alt=""/>:(p.nickname||'И').slice(0,1).toUpperCase()}</div>
         <div className="fm-op-meta"><b>{p.nickname||'Игрок'}</b><span>{p.handCount} карт</span></div>
-        <div className="fm-op-hand" data-player-id={p.telegramId} aria-hidden="true" style={{'--fm-op-card-width':`${Math.max(9,Math.min(17,140/(Math.min(24,Number(p.handCount)||0)*.48+.52)))}px`}}>{Array.from({length:Math.min(24,Number(p.handCount)||0)},(_,cardIndex)=><i className="fm-op-hand-card" key={cardIndex} data-player-id={p.telegramId} data-card-index={cardIndex}/>)}</div>
+        <div className="fm-op-hand" data-player-id={p.telegramId} aria-hidden="true" style={{'--fm-op-card-width':`${Math.max(9,Math.min(17,140/(Math.min(24,Number(p.handCount)||0)*.48+.52)))}px`,'--fm-op-card-count':Math.min(24,Number(p.handCount)||0)}}>{Array.from({length:Math.min(24,Number(p.handCount)||0)},(_,cardIndex)=><i className="fm-op-hand-card" key={cardIndex} data-player-id={p.telegramId} data-card-index={cardIndex}/>)}</div>
         <span className="fm-role">{String(p.telegramId)===String(game.attackerId)?'Атака':String(p.telegramId)===String(game.defenderId)?'Защита':'Играет'}</span>
       </div>)}
     </div>
