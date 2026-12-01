@@ -102,7 +102,7 @@ function checkDurakFinish(state:any){
 function settleDurakSuccess(state:any){
   const oldDefender=String(state.defenderId),oldAttacker=String(state.attackerId);
   for(const entry of state.attack){state.discard.push(entry.attack);if(entry.cover)state.discard.push(entry.cover);}
-  state.attack=[];state.passed=[];state.attackClosed=false;
+  state.attack=[];state.passed=[];state.attackClosed=false;state.takeRequested=false;
   refillDurakHands(state,oldAttacker,oldDefender);checkDurakFinish(state);
   if(state.status==="completed")return;
   state.attackerId=firstActiveFrom(state,oldDefender);
@@ -113,7 +113,7 @@ function settleDurakSuccess(state:any){
 function settleDurakTake(state:any){
   const oldDefender=String(state.defenderId);
   for(const entry of state.attack){state.hands[oldDefender].push(entry.attack);if(entry.cover)state.hands[oldDefender].push(entry.cover);}
-  state.attack=[];state.passed=[];state.attackClosed=false;
+  state.attack=[];state.passed=[];state.attackClosed=false;state.takeRequested=false;
   refillDurakHands(state,String(state.attackerId),oldDefender);checkDurakFinish(state);
   if(state.status==="completed")return;
   state.attackerId=nextActivePlayer(state,oldDefender);
@@ -150,6 +150,7 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={},au
   } else if(action==="cover") {
     if(actor!==defender)throw new Error("Сейчас отбивается другой игрок.");
     const index=state.attack.findIndex((x:any)=>!x.cover);const entry=state.attack[index];
+    if(state.takeRequested)throw new Error("Ты уже решил взять карты.");
     if(!entry)throw new Error("Все карты уже отбиты.");
     const card=hand.find(c=>c.id===String(payload.cardId||""));if(!card)throw new Error("Этой карты нет в твоей руке.");
     if(!canBeatDurak(entry.attack,card,state.trumpSuit))throw new Error("Этой картой нельзя отбиться.");
@@ -166,7 +167,8 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={},au
     const card=hand.find(c=>c.id===String(payload.cardId||""));if(!card)throw new Error("Этой карты нет в твоей руке.");
     const ranks=new Set(state.attack.flatMap((x:any)=>[x.attack.rank,x.cover?.rank].filter(Boolean)));
     if(!ranks.has(card.rank))throw new Error("Подкинуть можно только карту совпадающего достоинства.");
-    removeDurakCard(hand,card.id);state.attack.push({attack:card,cover:null,by:actor});state.phase="defend";state.turnId=defender;
+    removeDurakCard(hand,card.id);state.attack.push({attack:card,cover:null,by:actor});state.phase=state.takeRequested?"take":"defend";
+    if(state.takeRequested){const next=firstPendingAttacker(state,actor,false);if(next)state.turnId=next;else settleDurakTake(state);}else state.turnId=defender;
   } else if(action==="pass") {
     if(actor===defender||state.attack.length===0)throw new Error("Сейчас нельзя пасовать.");
     if(!Array.isArray(state.passed))state.passed=[];
@@ -174,6 +176,7 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={},au
     state.passed.push(actor);
     const next=firstPendingAttacker(state,actor,false);
     if(next){state.turnId=next;}
+    else if(state.takeRequested){settleDurakTake(state);}
     else if(allDurakCovered(state)){settleDurakSuccess(state);}
     else{state.attackClosed=true;state.turnId=defender;}
   } else if(action==="finish_attack") {
@@ -183,9 +186,11 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={},au
     if(eligible.length>1&&!state.attackClosed)throw new Error("Сначала дождись возможности подкинуть остальных игроков.");
     settleDurakSuccess(state);
   } else if(action==="take") {
-    if(actor!==defender||state.attack.length===0)throw new Error("Сейчас нельзя забрать карты.");
+    if(actor!==defender||state.attack.length===0||state.takeRequested)throw new Error("Сейчас нельзя забрать карты.");
     if(allDurakCovered(state))throw new Error("Все карты уже отбиты — забрать их нельзя.");
-    settleDurakTake(state);
+    state.takeRequested=true;state.attackClosed=false;state.phase="take";
+    const next=firstPendingAttacker(state,String(state.attackerId),true);
+    if(next)state.turnId=next;else settleDurakTake(state);
   } else if(action==="transfer") {
     if(state.mode!=="Переводной"||actor!==defender||state.attack.length===0)throw new Error("Перевод сейчас невозможен.");
     if(state.attack.some((x:any)=>x.cover))throw new Error("Перевод возможен до первого отбивания.");
@@ -204,7 +209,7 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={},au
 function applyDurakTimeout(state:any){
   const actor=String(state.turnId||"");
   if(!actor||state.status!=="playing")return state;
-  if(actor===String(state.defenderId)&&state.attack.length>0&&!allDurakCovered(state))return applyDurakAction(state,actor,"take",{},true);
+  if(actor===String(state.defenderId)&&state.attack.length>0&&!allDurakCovered(state)&&!state.takeRequested)return applyDurakAction(state,actor,"take",{},true);
   if(actor!==String(state.defenderId)&&state.attack.length>0)return applyDurakAction(state,actor,"pass",{},true);
   state.timeoutStrikes={...(state.timeoutStrikes||{}),[actor]:(Number(state.timeoutStrikes?.[actor])||0)+1};
   const strikes=Number(state.timeoutStrikes[actor]);
@@ -311,7 +316,7 @@ Deno.serve(async(req:Request)=>{
       for(const p of players){const trumps=hands[p.telegramId].filter(c=>c.suit===trumpCard.suit).sort((a,b)=>a.rank-b.rank);if(trumps.length&&trumps[0].rank<lowest){lowest=trumps[0].rank;attacker=p.telegramId;}}
       const defender=players[(players.findIndex(p=>p.telegramId===attacker)+1)%players.length].telegramId;
       const state={tableId,mode:table.game_mode,deckSize:Number(table.deck_size),players,hands,drawPile:deck,trumpCard,trumpSuit:trumpCard.suit,defenderHandLimit:hands[defender].length,
-        attack:[],discard:[],attackerId:attacker,defenderId:defender,turnId:attacker,phase:"attack",passed:[],round:1,status:"playing",loserId:null,winnerIds:[],timeoutStrikes:{}};
+        attack:[],discard:[],attackerId:attacker,defenderId:defender,turnId:attacker,phase:"attack",passed:[],takeRequested:false,round:1,status:"playing",loserId:null,winnerIds:[],timeoutStrikes:{}};
       setDurakTurnClock(state);
       const {data:version,error}=await db.rpc("fm_start_game",{p_table:tableId,p_host:telegramId,p_state:state});
       if(error) throw error;
