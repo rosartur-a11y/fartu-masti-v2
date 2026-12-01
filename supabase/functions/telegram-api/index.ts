@@ -130,9 +130,11 @@ function setDurakTurnClock(state:any){
 function firstPendingAttacker(state:any,fromId:string,includeCurrent=false):string|null{
   const eligible=activePlayers(state).filter((p:any)=>String(p.telegramId)!==String(state.defenderId));
   if(!eligible.length)return null;
-  const start=eligible.findIndex((p:any)=>String(p.telegramId)===String(fromId));
+  let start=eligible.findIndex((p:any)=>String(p.telegramId)===String(fromId));
+  if(start<0)start=eligible.findIndex((p:any)=>String(p.telegramId)===String(state.attackerId));
+  if(start<0)start=0;
   for(let step=includeCurrent?0:1;step<=eligible.length;step++){
-    const p=eligible[(Math.max(0,start)+step)%eligible.length];
+    const p=eligible[(start+step)%eligible.length];
     if(p&&!((state.passed||[]).includes(String(p.telegramId))))return String(p.telegramId);
   }
   return null;
