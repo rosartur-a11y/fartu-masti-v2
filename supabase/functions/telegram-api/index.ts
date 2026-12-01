@@ -246,7 +246,7 @@ function publicDurakState(state:any,viewer:string,version:number) {
     myHand:state.hands[viewer]||[],yourHand:state.hands[viewer]||[],drawCount:state.drawPile.length,trumpCard:state.trumpCard,trumpSuit:state.trumpSuit,
     attackerId:state.attackerId,defenderId:state.defenderId,turnId:state.turnId,phase:state.phase,attackClosed:Boolean(state.attackClosed),passed:state.passed||[],attackLimit:Math.min(6,Number(state.defenderHandLimit??0)),maxAttackCards:Math.min(6,Number(state.defenderHandLimit??0)),
     attack:state.attack.map((x:any)=>({attack:x.attack,cover:x.cover,defense:x.cover,by:x.by})),
-    discardCount:state.discard.length,round:state.round,loserId:state.loserId||null,winnerIds:state.winnerIds||[],lastAction:state.lastAction||null,
+    takeRequested:Boolean(state.takeRequested),discardCount:state.discard.length,round:state.round,loserId:state.loserId||null,winnerIds:state.winnerIds||[],lastAction:state.lastAction||null,
     turnStartedAt:state.turnStartedAt||null,turnDeadlineAt:state.turnDeadlineAt||null,timeoutStrikes:state.timeoutStrikes||{}};
 }
 Deno.serve(async(req:Request)=>{
