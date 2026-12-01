@@ -178,6 +178,9 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
   const [handWidth,setHandWidth]=useState(0);
   const [confirmExit,setConfirmExit]=useState(false);
   const [chatMessages,setChatMessages]=useState([]);
+  const [actionLog,setActionLog]=useState([]);
+  const [actionLogOpen,setActionLogOpen]=useState(false);
+  const [secondsLeft,setSecondsLeft]=useState(20);
   const [chatText,setChatText]=useState('');
   const [chatSending,setChatSending]=useState(false);
   const [chatOpen,setChatOpen]=useState(false);
@@ -257,6 +260,9 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
 
   const loadChat=async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat_history',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(r.ok)setChatMessages(d.messages||[]);}catch(e){console.error('Chat refresh:',e);}};
   useEffect(()=>{loadChat();const timer=window.setInterval(loadChat,2500);return()=>window.clearInterval(timer);},[table.id]);
+  const loadActionLog=async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'game_log',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(r.ok)setActionLog(d.events||[]);}catch(e){console.warn('Game log refresh:',e);}};
+  useEffect(()=>{loadActionLog();const timer=window.setInterval(loadActionLog,2200);return()=>window.clearInterval(timer);},[table.id]);
+  useEffect(()=>{const update=()=>{const deadline=game.turnDeadlineAt?new Date(game.turnDeadlineAt).getTime():0;setSecondsLeft(deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000)):20);};update();const timer=window.setInterval(update,250);return()=>window.clearInterval(timer);},[game.turnDeadlineAt,game.version]);
 
   useEffect(()=>{
     const current=game, previous=previousGameRef.current;
@@ -392,6 +398,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
       <div className="fm-top-actions">
         <span className="fm-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</span>
         <button className={voiceOn?'fm-icon-btn active':'fm-icon-btn'} onClick={toggleVoice} disabled={voiceBusy} aria-label={voiceOn?'Выключить микрофон':'Включить микрофон'}>{voiceOn?<Mic size={18}/>:<MicOff size={18}/>}</button>
+        <button className={actionLogOpen?'fm-icon-btn active':'fm-icon-btn'} onClick={()=>setActionLogOpen(v=>!v)} aria-label="История действий" title="История действий"><History size={18}/></button>
         <button className={chatOpen?'fm-icon-btn active':'fm-icon-btn'} onClick={()=>setChatOpen(v=>!v)} aria-label="Открыть чат"><MessageCircle size={18}/><i>{chatMessages.length>9?'9+':chatMessages.length}</i></button>
       </div>
     </header>
@@ -405,18 +412,15 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
     </div>
     <section className="fm-table">
       <div className="fm-table-brand" aria-hidden="true">FARTU MASTI</div>
-      <div className="fm-table-info"><span>РАУНД {game.round}</span></div>
       <div className="fm-deck" ref={deckElementRef} aria-label={`Колода: ${game.drawCount} карт`}>
         <div className="fm-deck-count">{game.drawCount} <small>В КОЛОДЕ</small></div>
         <div className="fm-deck-card one"/><div className="fm-deck-card two"/><div className="fm-deck-card three"/>
         <div className="fm-trump"><small>КОЗЫРЬ</small><GameCard card={game.trumpCard} compact/></div>
       </div>
       <div className="fm-play-area" ref={playAreaElementRef}>
-        {game.attack.length===0?<div className="fm-empty-table"><Spade size={27}/><b>СТОЛ СВОБОДЕН</b><span>{statusText}</span></div>:game.attack.map((pair,index)=><div className={`fm-card-pair ${canTransferForPair(pair)?'can-transfer':''}`} key={pair.attack.id}><GameCard card={pair.attack} compact/><div className="fm-cover-slot">{pair.defense?<GameCard card={pair.defense} compact/>:<span>?</span>}</div>{canTransferForPair(pair)&&<button type="button" className="fm-table-transfer-slot" aria-label={`Перевести карту ${pair.attack.label||pair.attack.rank}`} title="Перевести" disabled={dealInProgress} onClick={()=>{const card=transferCardForPair(pair);if(card)performAction('transfer',card.id);}}><span>↪</span></button>}</div>)}
+        {game.attack.length===0?<div className="fm-empty-table"><Spade size={27}/><b>СТОЛ СВОБОДЕН</b><span>{statusText}</span></div>:game.attack.map((pair,index)=><div className={`fm-card-pair ${canTransferForPair(pair)?'can-transfer':''}`} key={pair.attack.id}><GameCard card={pair.attack} compact/><div className="fm-cover-slot">{pair.defense?<GameCard card={pair.defense} compact/>:<span className="fm-card-slot-mark"><ShieldCheck size={14}/></span>}</div>{canTransferForPair(pair)&&<button type="button" className="fm-table-transfer-slot" aria-label={`Перевести карту ${pair.attack.label||pair.attack.rank}`} title="Перевести" disabled={dealInProgress} onClick={()=>{const card=transferCardForPair(pair);if(card)performAction('transfer',card.id);}}><span>↪</span><small>ПЕРЕВОД</small></button>}</div>)}
       </div>
-      <div className="fm-table-status">{statusText}</div>
-      {isDefender&&firstOpen&&<div className="fm-center-hints"><span className="fm-center-hint beat-hint">↗ ПЕРЕТАЩИ КАРТУ СЮДА · ОТБИТЬ</span></div>}
-      {!isDefender&&game.attack.length>0&&<div className="fm-center-hints"><span className="fm-center-hint throw-hint">↗ ПОДКИНЬ КАРТУ СЮДА</span></div>}
+      <div className="fm-table-status"><span>{statusText}</span>{game.status==='playing'&&<b className={`fm-turn-clock ${secondsLeft<=5?'urgent':''}`}>{secondsLeft}s</b>}</div>
     </section>
     <div className="fm-my-seat" ref={mySeatElementRef}><div className="fm-my-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.nickname||user?.firstName||'Я').slice(0,1).toUpperCase()}</div><div><b>{user?.nickname||user?.firstName||'Ты'}</b><span>ТВОИ КАРТЫ · {myHand.length}</span></div><span className="fm-my-role">{isAttacker?'АТАКА':isDefender?'ЗАЩИТА':'ОЖИДАНИЕ'}</span></div>
     <div className="fm-hand-wrap" ref={handElementRef}><div className="fm-hand" style={{'--fm-hand-count':myHand.length,'--fm-card-width':`${handCardWidth}px`,'--fm-card-step':`${handCardStep}px`,'--fm-card-font':`${handCardFont}px`}} aria-label="Твои карты">{myHand.map(card=><GameCard key={card.id} card={card} disabled={dealInProgress} selected={selected===card.id} onHoldStart={()=>setSelected(card.id)} onHoldEnd={()=>setSelected(null)} onSwipe={handleSwipeCard}/>)}</div></div>
@@ -424,15 +428,16 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
       {isDefender&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<button className="take" disabled={dealInProgress} onClick={()=>performAction('take')}><ArrowDown size={16}/> Взять карты</button>}
       
       {isAttacker&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<button className="beat" disabled={dealInProgress} onClick={()=>performAction('finish_attack')}><Check size={17}/> Бито</button>}
-      {!isDefender&&game.attack.length>0&&!game.attackClosed&&!(game.passed||[]).includes(me)&&<button className="pass" disabled={dealInProgress} onClick={()=>performAction('pass')}>Хватит</button>}
-      {!isDefender&&(game.passed||[]).includes(me)&&<span className="fm-hint">Ты сказал «Хватит»</span>}
+      {!isDefender&&game.attack.length>0&&!game.attackClosed&&!(game.passed||[]).includes(me)&&<button className="pass" disabled={dealInProgress} onClick={()=>performAction('pass')}>Пас</button>}
+      {!isDefender&&(game.passed||[]).includes(me)&&<span className="fm-hint">Ты завершил подкидывание</span>}
       {isAttacker&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<span className="fm-hint">Можно подкинуть карту подходящего достоинства</span>}
       {isDefender&&game.attack.length>0&&game.attack.every(pair=>pair.defense)&&<span className="fm-hint">Все карты отбиты · ожидаем завершения атаки</span>}
     </div>}
     {confirmExit&&<div className="fm-confirm-overlay"><section className="fm-confirm-card"><div className="fm-confirm-icon">⚠</div><h2>Сдаться и выйти?</h2><p>Если выйдешь сейчас, тебе будет засчитано поражение, а виртуальная ставка стола — <b>{Number(table.stakeRub||0).toLocaleString('ru-RU')} ₽</b> — будет отмечена как проигрыш.</p><div><button className="fm-stay" onClick={()=>setConfirmExit(false)}>Продолжить игру</button><button className="fm-surrender" onClick={()=>{setConfirmExit(false);onExit();}}>Сдаться и выйти</button></div><small>Виртуальный результат · баланс аккаунта не изменяется</small></section></div>}{game.status==='completed'&&<div className="fm-result-overlay"><section className={`fm-result-card ${String(game.loserId)===me?'is-loss':'is-win'}`}><div className="fm-result-icon">{String(game.loserId)===me?'✕':'🏆'}</div><small>ПАРТИЯ ЗАВЕРШЕНА</small><h2>{String(game.loserId)===me?'Ты проиграл':'Ты выиграл!'}</h2><strong>{String(game.loserId)===me?'−':'+'}{Number(table.stakeRub||0).toLocaleString('ru-RU')} ₽</strong><p>{String(game.loserId)===me?'Размер проигранной виртуальной ставки':'Твоя виртуальная награда'}</p><button onClick={onExit}>Вернуться в лобби</button><em>Виртуальный игровой результат · баланс аккаунта не изменяется</em></section></div>}
     <div className="fm-mic-status">{voiceStatus}</div>
     {flyingCards.length>0&&<div className="fm-flight-layer" aria-hidden="true">{flyingCards.map(f=><div key={f.id} className={`fm-flying-card ${f.back?'is-back':''}`} style={{left:f.from.left,top:f.from.top,width:f.from.width,height:f.from.height,'--fm-fly-x':`${f.to.left-f.from.left}px`,'--fm-fly-y':`${f.to.top-f.from.top}px`,'--fm-fly-scale':Math.min(f.to.width/f.from.width,f.to.height/f.from.height),animationDelay:`${f.delay}ms`}}>{f.back?<span className="fm-flight-back-pattern"/>:<><b>{f.card?.label||f.card?.rank||''}</b><span>{({hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'})[f.card?.suit]||'♠'}</span><small>{({hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'})[f.card?.suit]||'♠'}</small></>}</div>)}</div>}
-    {chatOpen&&<div className="fm-chat-backdrop" onClick={()=>setChatOpen(false)}><section className="fm-chat-panel" onClick={e=>e.stopPropagation()}><div className="fm-chat-head"><b>Чат стола</b><button onClick={()=>setChatOpen(false)} aria-label="Закрыть чат"><X size={18}/></button></div><div className="fm-chat-list">{chatMessages.length===0?<p className="chat-empty">Сообщений пока нет</p>:chatMessages.map(message=><div className={String(message.telegram_id)===me?'chat-message own':'chat-message'} key={message.id}><b>{String(message.telegram_id)===me?'Ты':message.nickname||'Игрок'}</b><span>{message.message}</span><small>{new Date(message.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div><form className="fm-chat-form" onSubmit={sendChat}><input value={chatText} onChange={e=>setChatText(e.target.value.slice(0,500))} maxLength={500} placeholder="Сообщение…"/><button disabled={!chatText.trim()||chatSending}>{chatSending?'…':'➤'}</button></form></section></div>}
+    {actionLogOpen&&<div className="fm-chat-backdrop fm-log-backdrop" onClick={()=>setActionLogOpen(false)}><section className="fm-chat-panel fm-log-panel" onClick={e=>e.stopPropagation()}><div className="fm-chat-head"><b>История партии</b><button onClick={()=>setActionLogOpen(false)} aria-label="Закрыть историю"><X size={18}/></button></div><div className="fm-chat-list fm-log-list">{actionLog.length===0?<p className="chat-empty">Действий пока нет</p>:actionLog.map(event=><div className="fm-log-event" key={event.id}><b>{event.nickname||'Игрок'}</b><span>{event.label||event.action}</span><small>{new Date(event.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small></div>)}</div></section></div>}
+     {chatOpen&&<div className="fm-chat-backdrop" onClick={()=>setChatOpen(false)}><section className="fm-chat-panel" onClick={e=>e.stopPropagation()}><div className="fm-chat-head"><b>Чат стола</b><button onClick={()=>setChatOpen(false)} aria-label="Закрыть чат"><X size={18}/></button></div><div className="fm-chat-list">{chatMessages.length===0?<p className="chat-empty">Сообщений пока нет</p>:chatMessages.map(message=><div className={String(message.telegram_id)===me?'chat-message own':'chat-message'} key={message.id}><b>{String(message.telegram_id)===me?'Ты':message.nickname||'Игрок'}</b><span>{message.message}</span><small>{new Date(message.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></div>)}</div><form className="fm-chat-form" onSubmit={sendChat}><input value={chatText} onChange={e=>setChatText(e.target.value.slice(0,500))} maxLength={500} placeholder="Сообщение…"/><button disabled={!chatText.trim()||chatSending}>{chatSending?'…':'➤'}</button></form></section></div>}
   </div>;
 }
 
