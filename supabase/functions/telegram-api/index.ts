@@ -38,7 +38,7 @@ async function verifyInitData(initData: string, botToken: string) {
   if(!user?.id||!Number.isSafeInteger(Number(user.id))) throw new Error("В Telegram-профиле отсутствует ID.");
   return user;
 }
-async function hasUnlimitedBalance(db: ReturnType<typeof createClient>, telegramId: number) {
+async function hasUnlimitedBalance(db:any, telegramId: number) {
   const {data,error}=await db.from("player_entitlements").select("unlimited_balance").eq("telegram_id",telegramId).maybeSingle();
   if(error) throw error;
   return data?.unlimited_balance===true;
@@ -46,7 +46,7 @@ async function hasUnlimitedBalance(db: ReturnType<typeof createClient>, telegram
 function publicPlayer(row: Record<string,unknown>, unlimitedBalance=false) {
   return {telegramId:String(row.telegram_id),telegramUsername:row.telegram_username,firstName:row.first_name,lastName:row.last_name,photoUrl:row.photo_url,nickname:row.nickname,balanceRub:Number(row.balance_rub??0),unlimitedBalance};
 }
-async function markOnline(db: ReturnType<typeof createClient>, telegramId: number) {
+async function markOnline(db:any, telegramId: number) {
   const {error}=await db.from("player_presence").upsert({telegram_id:telegramId,last_seen_at:new Date().toISOString()});
   if(error) throw error;
   const cutoff=new Date(Date.now()-60_000).toISOString();
