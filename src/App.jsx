@@ -381,6 +381,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   const measuredHandWidth=handWidth||(typeof window!=='undefined'?window.innerWidth:360);
   const handCardWidth=Math.min(58,Math.max(38,measuredHandWidth*.145));
   const handCardStep=myHand.length>1?Math.max(10,(measuredHandWidth-16-handCardWidth)/(myHand.length-1)):handCardWidth;
+  const handCardFont=myHand.length>16?8:myHand.length>10?10:myHand.length>7?12:15;
   return <div className={`page match-page fm-match ${dealInProgress?'is-dealing':''}`}>
     <header className="fm-match-top">
       <button className="fm-icon-btn" onClick={()=>setConfirmExit(true)} aria-label="Выйти из партии"><LogOut size={18}/></button>
@@ -415,7 +416,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
       {!isDefender&&game.attack.length>0&&<div className="fm-center-hints"><span className="fm-center-hint throw-hint">↗ ПОДКИНЬ КАРТУ СЮДА</span></div>}
     </section>
     <div className="fm-my-seat" ref={mySeatElementRef}><div className="fm-my-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.nickname||user?.firstName||'Я').slice(0,1).toUpperCase()}</div><div><b>{user?.nickname||user?.firstName||'Ты'}</b><span>ТВОИ КАРТЫ · {myHand.length}</span></div><span className="fm-my-role">{isAttacker?'АТАКА':isDefender?'ЗАЩИТА':'ОЖИДАНИЕ'}</span></div>
-    <div className="fm-hand-wrap" ref={handElementRef}><div className="fm-hand" style={{'--fm-hand-count':myHand.length,'--fm-card-width':`${handCardWidth}px`,'--fm-card-step':`${handCardStep}px`}} aria-label="Твои карты">{myHand.map(card=><GameCard key={card.id} card={card} disabled={dealInProgress} selected={selected===card.id} onHoldStart={()=>setSelected(card.id)} onHoldEnd={()=>setSelected(null)} onSwipe={handleSwipeCard}/>)}</div></div>
+    <div className="fm-hand-wrap" ref={handElementRef}><div className="fm-hand" style={{'--fm-hand-count':myHand.length,'--fm-card-width':`${handCardWidth}px`,'--fm-card-step':`${handCardStep}px`,'--fm-card-font':`${handCardFont}px`}} aria-label="Твои карты">{myHand.map(card=><GameCard key={card.id} card={card} disabled={dealInProgress} selected={selected===card.id} onHoldStart={()=>setSelected(card.id)} onHoldEnd={()=>setSelected(null)} onSwipe={handleSwipeCard}/>)}</div></div>
     {dealInProgress?<div className="fm-actions fm-deal-status"><span>КАРТЫ РАЗДАЮТСЯ…</span></div>:game.status==='completed'?<div className="fm-actions result"><b>{String(game.loserId)===me?'Ты проиграл эту партию':'Партия завершена'}</b><button onClick={onExit}>В лобби</button></div>:<div className="fm-actions">
       {isDefender&&game.attack.length>0&&game.attack.some(pair=>!pair.defense)&&<button className="take" onClick={()=>onAction('take')}><ArrowDown size={16}/> Взять карты</button>}
       
