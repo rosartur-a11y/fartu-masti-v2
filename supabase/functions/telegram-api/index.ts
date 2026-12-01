@@ -158,7 +158,7 @@ function applyDurakAction(state:any,actor:string,action:string,payload:any={},au
     if(pending){state.turnId=pending;state.attackClosed=false;}
     else if(allDurakCovered(state)){settleDurakSuccess(state);}
     else{state.attackClosed=true;state.turnId=defender;}
-    state.phase="defend";
+    state.phase=state.attack.length===0?"attack":"defend";
   } else if(action==="throw_in") {
     if(actor===defender||state.attack.length===0)throw new Error("Сейчас нельзя подкинуть карту.");
     if(state.attackClosed||state.passed?.includes(actor))throw new Error("Ты уже завершил подкидывание в этом ходе.");
