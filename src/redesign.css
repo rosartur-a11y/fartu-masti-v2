@@ -2505,3 +2505,18 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
 .fm-player-clock.urgent{border-color:#ff7777;background:rgba(153,35,35,.38);color:#ffd0d0;animation:fm-clock-pulse .7s ease-in-out infinite alternate}
 .playing-mode .fm-opponent .fm-player-clock{margin-left:3px}
 .playing-mode .fm-my-seat .fm-player-clock{margin-left:8px!important}
+
+/* Make hidden opponent cards unmistakable card backs, not empty outlines. */
+.playing-mode .fm-op-hand-card{
+  border:1px solid #ead8aa!important;border-radius:3px!important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.16),transparent 42%),
+    repeating-linear-gradient(45deg,#142b43 0 2px,#426481 2px 4px)!important;
+  box-shadow:0 2px 5px #0009,inset 0 0 0 1px rgba(255,255,255,.12)!important;
+}
+.playing-mode .fm-op-hand-card:after{
+  content:"✦";position:absolute;inset:2px;display:grid;place-items:center;
+  border:1px solid rgba(238,211,154,.58);border-radius:2px;color:#ead39d;
+  font-size:5px;line-height:1;text-shadow:0 1px 3px #000;
+}
+.playing-mode .fm-table-brand{color:rgba(255,255,255,.075)!important}
