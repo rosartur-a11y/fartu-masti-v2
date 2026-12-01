@@ -196,6 +196,7 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   const opponentsElementRef=useRef(null);
   const previousGameRef=useRef(null);
   const cardPositionsRef=useRef(new Map());
+  const opponentCardPositionsRef=useRef(new Map());
   const flightIdRef=useRef(0);
   const [flyingCards,setFlyingCards]=useState([]);
   const me=String(user?.telegramId);
@@ -258,19 +259,12 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
   useEffect(()=>{loadChat();const timer=window.setInterval(loadChat,2500);return()=>window.clearInterval(timer);},[table.id]);
 
   useEffect(()=>{
-    const nodes=Array.from(document.querySelectorAll('.fm-match .game-card[data-card-id]'));
-    nodes.forEach(node=>{
-      const rect=node.getBoundingClientRect();
-      if(rect.width&&rect.height)cardPositionsRef.current.set(String(node.dataset.cardId),{left:rect.left,top:rect.top,width:rect.width,height:rect.height});
-    });
-  },[game]);
-  useEffect(()=>{
     const current=game, previous=previousGameRef.current;
     const centerPoint=(r,width=48,height=68)=>r?({left:r.left+r.width/2-width/2,top:r.top+r.height/2-height/2,width,height}):null;
     const elementPoint=(el)=>{const r=el?.getBoundingClientRect?.();return r?({left:r.left,top:r.top,width:r.width,height:r.height}):null;};
     const cardPoint=(id)=>{const nodes=Array.from(document.querySelectorAll('.fm-match .game-card[data-card-id]'));return elementPoint(nodes.find(node=>node.dataset.cardId===String(id)))||cardPositionsRef.current.get(String(id))||null;};
     const cardOriginPoint=(id)=>cardPositionsRef.current.get(String(id))||cardPoint(id);
-    const opponentCardPoint=(id,index=0)=>{const nodes=Array.from(document.querySelectorAll('.fm-op-hand-card'));return elementPoint(nodes.find(node=>node.dataset.playerId===String(id)&&Number(node.dataset.cardIndex)===index))||centerPoint(opponentsElementRef.current?.getBoundingClientRect?.(),38,56);};
+    const opponentCardPoint=(id,index=0)=>{const nodes=Array.from(document.querySelectorAll('.fm-op-hand-card'));return elementPoint(nodes.find(node=>node.dataset.playerId===String(id)&&Number(node.dataset.cardIndex)===index))||opponentCardPositionsRef.current.get(`${String(id)}:${index}`)||centerPoint(opponentsElementRef.current?.getBoundingClientRect?.(),38,56);};
     const deckPoint=centerPoint(deckElementRef.current?.querySelector?.('.fm-deck-card.three')?.getBoundingClientRect?.());
     const tablePoint=centerPoint(playAreaElementRef.current?.getBoundingClientRect?.());
     const handPoint=centerPoint(handElementRef.current?.getBoundingClientRect?.());
@@ -338,6 +332,20 @@ function GamePage({table,game,user,onAction,onExit,notify}) {
       if(initialDeal)window.setTimeout(()=>setDealInProgress(false),delay+850);
     }else if(initialDeal)setDealInProgress(false);
   },[game,me]);
+  useEffect(()=>{
+    const nodes=Array.from(document.querySelectorAll('.fm-match .game-card[data-card-id]'));
+    nodes.forEach(node=>{
+      const rect=node.getBoundingClientRect();
+      if(rect.width&&rect.height)cardPositionsRef.current.set(String(node.dataset.cardId),{left:rect.left,top:rect.top,width:rect.width,height:rect.height});
+    });
+  },[game]);
+  useEffect(()=>{
+    const nodes=Array.from(document.querySelectorAll('.fm-op-hand-card'));
+    nodes.forEach(node=>{
+      const rect=node.getBoundingClientRect();
+      if(rect.width&&rect.height)opponentCardPositionsRef.current.set(`${String(node.dataset.playerId)}:${Number(node.dataset.cardIndex)}`,{left:rect.left,top:rect.top,width:rect.width,height:rect.height});
+    });
+  },[game]);
 
   const sendChat=async e=>{e.preventDefault();const message=chatText.trim();if(!message||chatSending)return;setChatSending(true);try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat_send',initData:telegramInitData,tableId:table.id,message})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось отправить сообщение');setChatMessages(prev=>[...prev,d.message].slice(-50));setChatText('');}catch(e){notify(e.message||'Ошибка отправки сообщения');}finally{setChatSending(false);}};
   const isAttacker=String(game.attackerId)===me;
