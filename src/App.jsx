@@ -453,7 +453,6 @@ function StorePage() {
   useEffect(()=>{
     if(!opening)return;
     const timer=window.setTimeout(()=>{
-      setReward(rewards[Math.floor(Math.random()*rewards.length)]);
       setOpening(false);
     },3200);
     return()=>window.clearTimeout(timer);
@@ -463,7 +462,7 @@ function StorePage() {
     {title:'Банковские карты',price:'399 ₽',desc:'Коллекция оформления карт',kind:'cards',image:BANK_CASE_IMAGE},
     {title:'Оформление стола',price:'270 ₽',desc:'Новые игровые поверхности',kind:'table',image:TABLE_CASE_IMAGE}
   ];
-  const startOpening=()=>{setReward(null);setOpening(true);};
+  const startOpening=()=>{setReward(rewards[Math.floor(Math.random()*rewards.length)]);setOpening(true);};
   return <div className="page">
     <PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин"/>
     <div className="store-grid store-list">{items.map(item=><article className={"store-card store-list-card "+item.kind+"-case-card"} key={item.kind}>
@@ -477,7 +476,7 @@ function StorePage() {
         <span className="case-modal-kicker">FARTU MASTI · БЕСПЛАТНЫЙ КЕЙС</span>
         <h2>{opening?'Открываем кейс…':reward?'ТВОЯ НАГРАДА':'Что выпадет сегодня?'}</h2>
         <div className={"case-reveal-stage "+(opening?'is-opening ':'')+(reward?'has-reward':'')}>
-          {opening?<div className="case-reel-window"><div className="case-reel-track">{[...rewards,...rewards,...rewards].map((item,i)=><div className={"case-reel-item "+item.tone} key={i}><b>{item.symbol}</b><span>{item.name}</span></div>)}</div><i className="case-reel-pointer"/></div>:
+          {opening?<div className="case-reel-window"><div className="case-reel-track">{(reward?[...rewards.slice(0,7),reward,...rewards.slice(0,7)]:[...rewards,...rewards,...rewards]).map((item,i)=><div className={"case-reel-item "+item.tone} key={i}><b>{item.symbol}</b><span>{item.name}</span></div>)}</div><i className="case-reel-pointer"/></div>:
             reward?<div className={"case-reward-card "+reward.tone}><span>{reward.rarity}</span><b>{reward.symbol}</b><strong>{reward.name}</strong><small>ДЕМОНСТРАЦИОННАЯ НАГРАДА</small></div>:
             <div className="case-preview-art"><div className="case-preview-glow"/><div className="case-preview-box"><Gift size={54}/><b>FM</b></div><span>ОТКРОЙ СВОЙ КЕЙС</span></div>}
         </div>
