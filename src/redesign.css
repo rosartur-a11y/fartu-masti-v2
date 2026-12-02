@@ -2520,3 +2520,37 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
   font-size:5px;line-height:1;text-shadow:0 1px 3px #000;
 }
 .playing-mode .fm-table-brand{color:rgba(255,255,255,.075)!important}
+
+/* Preview: interactive free case opening. Scoped to the store modal; gameplay table remains untouched. */
+.case-open-button{border:0;border-radius:10px;padding:10px 15px;background:linear-gradient(135deg,#b8f34a,#8acb2e);color:#14200d;font:800 11px Manrope,sans-serif;cursor:pointer;box-shadow:0 6px 18px #9eea3a22}
+.case-modal-backdrop{position:fixed;z-index:80;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#050706d9;backdrop-filter:blur(12px);animation:caseFade .2s ease-out}
+.case-modal{position:relative;width:min(100%,430px);padding:24px 18px 18px;border:1px solid #a8ed4a38;border-radius:24px;background:radial-gradient(ellipse at 50% 24%,#334526 0%,#1a2119 43%,#111612 100%);box-shadow:0 28px 90px #000b;text-align:center;overflow:hidden}
+.case-modal:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,#ffffff0b,transparent 35%,#a8ed4a08)}
+.case-modal-close{position:absolute;right:13px;top:12px;width:32px;height:32px;border:1px solid #ffffff20;border-radius:50%;background:#0d120e;color:#dfe9dc;font-size:23px;line-height:1;cursor:pointer}
+.case-modal-kicker{display:block;color:#a8e94b;font-size:9px;font-weight:800;letter-spacing:1.6px}
+.case-modal h2{position:relative;margin:11px 0 16px;font-size:21px;letter-spacing:-.6px}
+.case-reveal-stage{position:relative;display:grid;place-items:center;min-height:230px;border:1px solid #ffffff13;border-radius:18px;background:linear-gradient(145deg,#0d120f,#171f17);overflow:hidden}
+.case-preview-art{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;color:#a8e94b}
+.case-preview-glow{position:absolute;width:170px;height:170px;border-radius:50%;background:#9eea3a20;filter:blur(28px)}
+.case-preview-box{position:relative;width:116px;height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #c8ff7955;border-radius:25px;background:linear-gradient(145deg,#3b522b,#182419 70%);box-shadow:inset 0 1px #ffffff38,0 18px 36px #0009;transform:rotate(-5deg)}
+.case-preview-box svg{filter:drop-shadow(0 5px 8px #0008)}.case-preview-box b{font-size:10px;letter-spacing:3px}
+.case-preview-art>span{font-size:8px;letter-spacing:2px;color:#a9b5a7}
+.case-reel-window{position:absolute;inset:0;overflow:hidden;display:flex;align-items:center}
+.case-reel-track{display:flex;gap:10px;width:max-content;padding:0 20px;animation:caseReel 3.2s cubic-bezier(.08,.72,.08,1) forwards}
+.case-reel-item{width:112px;height:142px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(145deg,#273027,#131a14);color:#eaf1e7;box-shadow:0 10px 25px #0007}
+.case-reel-item b{font-size:42px;text-shadow:0 5px 12px #0009}.case-reel-item span{font-size:10px;font-weight:700}
+.case-reel-item.blue,.case-reward-card.blue{border-color:#65aaff66;background:linear-gradient(145deg,#203b59,#111c2a)}
+.case-reel-item.emerald,.case-reward-card.emerald{border-color:#67db9b66;background:linear-gradient(145deg,#1d503a,#10251d)}
+.case-reel-item.aurora,.case-reward-card.aurora{border-color:#d5c77a88;background:linear-gradient(145deg,#4c4930,#1e2118)}
+.case-reel-item.steel,.case-reward-card.steel{border-color:#aab8c766;background:linear-gradient(145deg,#46515b,#1b2228)}
+.case-reel-item.graphite,.case-reward-card.graphite{border-color:#ffffff30;background:linear-gradient(145deg,#343a3b,#171c1d)}
+.case-reel-pointer{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#caff80;box-shadow:0 0 12px #b8f34a;transform:translateX(-50%)}
+.case-reward-card{width:160px;height:184px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px solid #ffffff30;border-radius:18px;background:linear-gradient(145deg,#30382e,#141a14);box-shadow:0 14px 35px #0008;animation:caseRewardPop .5s cubic-bezier(.2,.8,.2,1) both}
+.case-reward-card>span{font-size:8px;letter-spacing:1.4px;color:#c9e8a4;font-weight:900}.case-reward-card>b{font-size:55px;line-height:1;text-shadow:0 8px 18px #0009}.case-reward-card>strong{font-size:12px}.case-reward-card>small{font-size:7px;letter-spacing:1px;color:#a8b2a5}
+.case-demo-note{margin:12px 4px 0;color:#aeb9aa;font-size:9px;line-height:1.5}
+.case-modal-action{position:relative;width:100%;margin-top:16px;padding:15px;border:0;border-radius:13px;background:linear-gradient(135deg,#b8f34a,#8acb2e);color:#14200d;font:900 12px Manrope,sans-serif;letter-spacing:.3px;box-shadow:0 8px 22px #9eea3a24;cursor:pointer}
+.case-modal-action:disabled{opacity:.7}.case-modal-foot{display:block;margin-top:11px;color:#81907e;font-size:7px;letter-spacing:1px}
+@keyframes caseFade{from{opacity:0}to{opacity:1}}
+@keyframes caseRewardPop{from{opacity:0;transform:translateY(12px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes caseReel{0%{transform:translateX(0)}70%{transform:translateX(-710px)}88%{transform:translateX(-790px)}100%{transform:translateX(-760px)}}
+@media(max-width:380px){.case-modal{padding:22px 14px 16px}.case-reveal-stage{min-height:210px}.case-reel-item{width:100px;height:132px}}
