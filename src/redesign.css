@@ -2552,5 +2552,5 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
 .case-modal-action:disabled{opacity:.7}.case-modal-foot{display:block;margin-top:11px;color:#81907e;font-size:7px;letter-spacing:1px}
 @keyframes caseFade{from{opacity:0}to{opacity:1}}
 @keyframes caseRewardPop{from{opacity:0;transform:translateY(12px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes caseReel{0%{transform:translateX(0)}70%{transform:translateX(-710px)}88%{transform:translateX(-790px)}100%{transform:translateX(-760px)}}
-@media(max-width:380px){.case-modal{padding:22px 14px 16px}.case-reveal-stage{min-height:210px}.case-reel-item{width:100px;height:132px}}
+@keyframes caseReel{0%{transform:translateX(0)}70%{transform:translateX(-710px)}88%{transform:translateX(-790px)}100%{transform:translateX(calc(50% - 930px))}}
+@media(max-width:380px){.case-modal{padding:22px 14px 16px}.case-reveal-stage{min-height:210px}.case-reel-item{width:100px;height:132px}@keyframes caseReel{0%{transform:translateX(0)}70%{transform:translateX(-630px)}88%{transform:translateX(-700px)}100%{transform:translateX(calc(50% - 840px))}}}
