@@ -440,12 +440,53 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
 }
 
 function StorePage() {
+  const [caseOpen,setCaseOpen]=useState(false);
+  const [opening,setOpening]=useState(false);
+  const [reward,setReward]=useState(null);
+  const rewards=[
+    {name:'Стальная рубашка',rarity:'ОБЫЧНЫЙ',tone:'steel',symbol:'♠'},
+    {name:'Синий вихрь',rarity:'РЕДКИЙ',tone:'blue',symbol:'♦'},
+    {name:'Графитовая колода',rarity:'ОБЫЧНЫЙ',tone:'graphite',symbol:'♣'},
+    {name:'Изумрудный знак',rarity:'ЭПИЧЕСКИЙ',tone:'emerald',symbol:'♥'},
+    {name:'Северное сияние',rarity:'ЛЕГЕНДАРНЫЙ',tone:'aurora',symbol:'✦'}
+  ];
+  useEffect(()=>{
+    if(!opening)return;
+    const timer=window.setTimeout(()=>{
+      setReward(rewards[Math.floor(Math.random()*rewards.length)]);
+      setOpening(false);
+    },3200);
+    return()=>window.clearTimeout(timer);
+  },[opening]);
   const items=[
-    {title:'Бесплатный кейс',price:'Бесплатно',desc:'Каждые 24 часа',kind:'gift'},
+    {title:'Бесплатный кейс',price:'Бесплатно',desc:'Тестовое открытие · без списания баланса',kind:'gift',action:true},
     {title:'Банковские карты',price:'399 ₽',desc:'Коллекция оформления карт',kind:'cards',image:BANK_CASE_IMAGE},
     {title:'Оформление стола',price:'270 ₽',desc:'Новые игровые поверхности',kind:'table',image:TABLE_CASE_IMAGE}
   ];
-  return <div className="page"><PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин"/><div className="store-grid store-list">{items.map(item=><article className={`store-card store-list-card ${item.kind}-case-card`} key={item.kind}><div className={`store-art ${item.kind}`}>{item.image?<img src={item.image} alt={item.title}/>:<div className="free-case-art"><Gift size={34}/><span>FARTU MASTI</span></div>}</div><div className="store-copy"><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b><span>СКОРО</span></div></div></article>)}</div><p className="muted-note">Открытие кейсов и покупка предметов скоро появятся.</p></div>;
+  const startOpening=()=>{setReward(null);setOpening(true);};
+  return <div className="page">
+    <PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин"/>
+    <div className="store-grid store-list">{items.map(item=><article className={"store-card store-list-card "+item.kind+"-case-card"} key={item.kind}>
+      <div className={"store-art "+item.kind}>{item.image?<img src={item.image} alt={item.title}/>:<div className="free-case-art"><Gift size={34}/><span>FARTU MASTI</span></div>}</div>
+      <div className="store-copy"><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b>{item.action?<button className="case-open-button" onClick={()=>{setCaseOpen(true);setReward(null);}}>Открыть</button>:<span>СКОРО</span>}</div></div>
+    </article>)}</div>
+    <p className="muted-note">Открытие бесплатного кейса работает в демонстрационном режиме. Покупки и списание баланса отключены.</p>
+    {caseOpen&&<div className="case-modal-backdrop" onClick={()=>{if(!opening)setCaseOpen(false);}}>
+      <section className="case-modal" onClick={e=>e.stopPropagation()}>
+        <button className="case-modal-close" onClick={()=>{if(!opening)setCaseOpen(false);}} aria-label="Закрыть">×</button>
+        <span className="case-modal-kicker">FARTU MASTI · БЕСПЛАТНЫЙ КЕЙС</span>
+        <h2>{opening?'Открываем кейс…':reward?'ТВОЯ НАГРАДА':'Что выпадет сегодня?'}</h2>
+        <div className={"case-reveal-stage "+(opening?'is-opening ':'')+(reward?'has-reward':'')}>
+          {opening?<div className="case-reel-window"><div className="case-reel-track">{[...rewards,...rewards,...rewards].map((item,i)=><div className={"case-reel-item "+item.tone} key={i}><b>{item.symbol}</b><span>{item.name}</span></div>)}</div><i className="case-reel-pointer"/></div>:
+            reward?<div className={"case-reward-card "+reward.tone}><span>{reward.rarity}</span><b>{reward.symbol}</b><strong>{reward.name}</strong><small>ДЕМОНСТРАЦИОННАЯ НАГРАДА</small></div>:
+            <div className="case-preview-art"><div className="case-preview-glow"/><div className="case-preview-box"><Gift size={54}/><b>FM</b></div><span>ОТКРОЙ СВОЙ КЕЙС</span></div>}
+        </div>
+        {reward&&!opening&&<p className="case-demo-note">Это предварительный просмотр анимации. Предмет не добавлен в инвентарь, баланс не менялся.</p>}
+        <button className="case-modal-action" disabled={opening} onClick={startOpening}>{opening?'УДАЧИ…':reward?'Открыть ещё раз':'Открыть бесплатно'}</button>
+        <small className="case-modal-foot">ТЕСТОВОЕ ОТКРЫТИЕ · БЕЗ ПОКУПОК И СПИСАНИЙ</small>
+      </section>
+    </div>}
+  </div>;
 }
 
 function StatsPage({demo=false}) {
