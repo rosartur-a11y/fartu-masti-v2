@@ -2581,3 +2581,35 @@ button,.text-button,.choice-group button,.profile-links button{font-weight:800!i
 .balance-pill.is-open{border-color:rgba(190,205,225,.35)}
 .page-heading h1,.section-title h2{font-weight:900}
 @media(max-width:390px){.fm-store-feature{min-height:176px}.fm-store-feature-copy{padding:18px 14px;max-width:82%}.fm-store-feature h2{font-size:20px}.fm-item-art{height:116px}.fm-store-item-copy{padding:10px}.fm-store-item h3{font-size:13px}.fm-item-bottom small{font-size:6px}}
+
+
+/* Consistent graphite finish across statistics, profile and wallet surfaces. */
+:root{--bg:#080b10;--panel:#111720;--panel2:#171f2a;--line:rgba(207,218,232,.12);--muted:#8d99a8;--accent:#aeb9c8;--accent2:#d5dce5;--blue:#7189a7}
+html,body,#root{background:#080b10}
+body{background:radial-gradient(ellipse at 78% -15%,rgba(112,139,170,.13),transparent 43%),radial-gradient(ellipse at 8% 42%,rgba(80,101,127,.07),transparent 38%),#080b10}
+.stats-overview,.profile-identity,.profile-balance,.profile-panel,.profile-links{border-color:rgba(207,218,232,.12);background:linear-gradient(145deg,#141b24,#0f141b);box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+.stats-overview{padding:18px}
+.win-ring{background:conic-gradient(#a8b8cb var(--win-percent,0%),#303b49 0)}
+.win-ring:before{background:#121820}
+.stats-numbers div{padding-bottom:7px;border-bottom:1px solid rgba(207,218,232,.07)}
+.stats-numbers div:last-child{padding-bottom:0;border-bottom:0}
+.history-card{border-color:rgba(207,218,232,.11);background:linear-gradient(145deg,#171f29,#10151c)}
+.history-result.win{background:rgba(64,126,91,.18);color:#a9d0b8}
+.history-result.loss{background:rgba(155,76,83,.17);color:#ddb0b5}
+.profile-identity{padding:17px}
+.profile-avatar{border:1px solid rgba(211,222,235,.16);border-radius:50%;background:#26313e}
+.profile-identity h2{font-weight:900}
+.profile-balance strong{font-size:23px;font-weight:900;letter-spacing:-.7px}
+.profile-panel{padding:16px}
+.profile-panel>.eyebrow{color:#9ba8b7}
+.profile-links{overflow:hidden}
+.profile-links button{min-height:49px;color:#d4dce6;transition:background .16s}
+.profile-links button:active{background:rgba(255,255,255,.04)}
+.profile-links button svg:first-child{color:#a4b4c7}
+.balance-menu{border-color:rgba(207,218,232,.16);background:rgba(18,24,32,.98);box-shadow:0 18px 48px #000b}
+.currency-line{border-bottom:1px solid rgba(207,218,232,.07)}
+.menu-primary{border-color:rgba(199,211,228,.22);background:linear-gradient(180deg,#c7d0dc,#8f9eaf);color:#101720;font-weight:900}
+.payment-option{border-color:rgba(207,218,232,.1);background:rgba(255,255,255,.025)}
+.primary-button{border-color:#b9c5d3;background:linear-gradient(180deg,#c5cfdb,#8798aa);color:#111923}
+.secondary-button{border-color:rgba(193,207,225,.23);background:rgba(255,255,255,.035);color:#e0e6ee}
+@media(max-width:390px){.stats-overview{gap:15px;padding:15px}.win-ring{width:98px;height:98px}.profile-balance strong{font-size:21px}}
