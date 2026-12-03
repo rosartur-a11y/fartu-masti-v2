@@ -440,12 +440,61 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
 }
 
 function StorePage() {
-  const items=[
-    {title:'Бесплатный кейс',price:'Бесплатно',desc:'Каждые 24 часа',kind:'gift'},
-    {title:'Банковские карты',price:'399 ₽',desc:'Коллекция оформления карт',kind:'cards',image:BANK_CASE_IMAGE},
-    {title:'Оформление стола',price:'270 ₽',desc:'Новые игровые поверхности',kind:'table',image:TABLE_CASE_IMAGE}
-  ];
-  return <div className="page"><PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин"/><div className="store-grid store-list">{items.map(item=><article className={`store-card store-list-card ${item.kind}-case-card`} key={item.kind}><div className={`store-art ${item.kind}`}>{item.image?<img src={item.image} alt={item.title}/>:<div className="free-case-art"><Gift size={34}/><span>FARTU MASTI</span></div>}</div><div className="store-copy"><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b><span>СКОРО</span></div></div></article>)}</div><p className="muted-note">Открытие кейсов и покупка предметов скоро появятся.</p></div>;
+  const [category,setCategory]=useState('cases');
+  const categories=[{id:'cases',label:'Кейсы'},{id:'decks',label:'Колоды'},{id:'tables',label:'Столы'}];
+  const items={
+    cases:[
+      {title:'Банковские карты',desc:'Лимитированные дизайны карт',mark:'FM',tone:'bank',meta:'ЛИМИТИРОВАННАЯ КОЛЛЕКЦИЯ'},
+      {title:'Оформление стола',desc:'Новые игровые поверхности',mark:'▦',tone:'table',meta:'ТЕМЫ ИГРОВОГО СТОЛА'}
+    ],
+    decks:[
+      {title:'Silver',desc:'Серебряная рубашка с фирменным орнаментом',mark:'S',tone:'silver',meta:'СКИН КОЛОДЫ'},
+      {title:'Gold',desc:'Матовый металл и тёплый оттенок шампань',mark:'G',tone:'gold',meta:'СКИН КОЛОДЫ'}
+    ],
+    tables:[
+      {title:'Emerald',desc:'Глубокое зелёное сукно и сдержанная окантовка',mark:'E',tone:'emerald',meta:'ТЕМА СТОЛА'},
+      {title:'Ivory',desc:'Светлая поверхность в оттенке ivory',mark:'I',tone:'ivory',meta:'ТЕМА СТОЛА'}
+    ]
+  };
+  return <div className="page fm-store-page">
+    <PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин"/>
+    <section className="fm-store-feature">
+      <img src="/assets/fm-home-banner.webp?v=20261129c" alt="Бесплатный кейс FARTU MASTI"/>
+      <div className="fm-store-feature-shade"/>
+      <div className="fm-store-feature-copy">
+        <span className="fm-store-kicker"><i/> FARTU MASTI · БОНУС</span>
+        <h2>Бесплатный кейс</h2>
+        <p>Один бесплатный кейс каждые 24 часа</p>
+        <button type="button" disabled className="fm-store-soon">СКОРО</button>
+      </div>
+      <span className="fm-store-feature-mark">24H</span>
+    </section>
+    <div className="fm-store-toolbar">
+      <div><span className="eyebrow">ВЫБИРАЙ СВОЙ СТИЛЬ</span><h2>Коллекция</h2></div>
+      <span className="fm-store-count">FARTU MASTI</span>
+    </div>
+    <div className="fm-store-tabs" role="tablist" aria-label="Категории магазина">
+      {categories.map(item=><button type="button" role="tab" aria-selected={category===item.id} key={item.id} className={category===item.id?'active':''} onClick={()=>setCategory(item.id)}>{item.label}</button>)}
+    </div>
+    <div className="fm-store-grid">
+      {items[category].map(item=><article className="fm-store-item" key={item.title}>
+        <div className={`fm-item-art ${item.tone}`}>
+          <div className="fm-item-art-frame"/>
+          <span className="fm-item-symbol">{item.mark}</span>
+          {category==='decks'&&<span className="fm-mini-card"><i/><b>{item.mark}</b><small>F M</small></span>}
+          {category==='tables'&&<span className="fm-table-swatch"><i>FARTU MASTI</i></span>}
+          {category==='cases'&&item.tone==='bank'&&<span className="fm-bank-cards"><i/><i/><i/></span>}
+        </div>
+        <div className="fm-store-item-copy">
+          <span className="fm-item-meta">{item.meta}</span>
+          <h3>{item.title}</h3>
+          <p>{item.desc}</p>
+          <div className="fm-item-bottom"><span>СКОРО</span><small>Недоступно для покупки</small></div>
+        </div>
+      </article>)}
+    </div>
+    <p className="fm-store-footnote">Коллекции появятся в магазине после подключения выдачи предметов и сохранения инвентаря.</p>
+  </div>;
 }
 
 function StatsPage({demo=false}) {
