@@ -84,7 +84,7 @@ function Header({ user, balance, unlimitedBalance=false, online, section, onProf
     </div>}
     {balanceOpen && <div className="balance-menu">
       <div className="currency-line"><span>{demo?'Демо-рубли':'Рубли'}</span><b>{unlimitedBalance ? '∞ ₽' : balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></div>
-      {demo ? <p className="demo-lock-note">Демо-баланс нельзя пополнить или вывести. Войди через Telegram, чтобы использовать свой аккаунт.</p> : <><div className="currency-line"><span>Доллары</span><b>— $</b></div><button className="menu-primary" onClick={()=>{setBalanceOpen(false);onTopUp();}}>Пополнить</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Wallet size={16}/> СБП</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Coins size={16}/> USDT</button></>}
+      {demo ? <p className="demo-lock-note">Демо-баланс нельзя пополнить или вывести. Войди через Telegram, чтобы использовать свой аккаунт.</p> : <><div className="currency-line"><span>Доллары</span><b>— $</b></div><button className="menu-primary" onClick={()=>{setBalanceOpen(false);onTopUp('deposit');}}>Пополнить</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('withdraw');}}><ArrowDown size={16}/> Вывести</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Wallet size={16}/> СБП</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Coins size={16}/> USDT</button></>}
     </div>}
   </header>;
 }
