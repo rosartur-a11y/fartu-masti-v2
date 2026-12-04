@@ -1,0 +1,133 @@
+/* FARTU MASTI — mobile dark-table preview.
+   Original game logic, Telegram auth and Supabase flows remain untouched.
+   Visual direction: compact graphite table, restrained steel-blue and warm metal accents. */
+:root{
+  --bg:#080d12!important;
+  --panel:#111820!important;
+  --panel2:#18212b!important;
+  --line:rgba(207,220,235,.12)!important;
+  --muted:#8996a5!important;
+  --green:#b7c3d2!important;
+  --green2:#8d9bad!important;
+  --purple:#71839a!important;
+  --gold:#c5a66b!important;
+}
+html,body,#root{background:#080d12!important;color:#eef2f6}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(83,105,132,.16),transparent 42%),#080d12!important}
+.app-shell{background:transparent!important}
+.topbar{background:rgba(8,13,18,.96)!important;border-bottom:1px solid rgba(207,220,235,.11)!important}
+.brand-orbit,.brand-orbit-two{border-top-color:transparent!important;border-bottom-color:#9eacbd!important;opacity:.72}
+.brand-name strong{color:#c4a873!important}
+.online-count i,.live-dot,.table-open-dot{background:#83a995!important;box-shadow:none!important}
+.balance-pill{background:linear-gradient(180deg,#17212c,#101720)!important;border-color:rgba(190,207,225,.16)!important;box-shadow:none!important}
+.balance-add{background:#b8c2ce!important;color:#101720!important}
+.balance-menu{background:#121c27!important;border-color:rgba(190,207,225,.16)!important}
+.menu-primary{background:#344356!important;color:#f0f3f7!important}
+.payment-option{background:#172331!important;color:#c5d0dc!important}
+.page{color:#eef2f6}
+.eyebrow,.home-overline,.home-kicker{color:#9ba9b9!important}
+.home-hero{
+  border:1px solid rgba(190,207,225,.13)!important;
+  border-radius:17px!important;
+  background:linear-gradient(120deg,#151e28 0%,#101720 60%,#0b1118 100%)!important;
+  box-shadow:0 16px 34px rgba(0,0,0,.24)!important;
+}
+.home-hero:before{background:radial-gradient(ellipse at 82% 48%,rgba(106,132,165,.18),transparent 46%)!important}
+.home-hero-shade{background:linear-gradient(90deg,rgba(8,13,18,.83),rgba(8,13,18,.08) 82%)!important}
+.home-hero-copy h1 em{color:#c4a873!important}
+.home-hero-copy p{color:#a7b2bf!important}
+.home-hero-cta{background:linear-gradient(180deg,#c7b184,#a88c5c)!important;color:#111820!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.16)!important}
+.home-hero-label,.home-hero-dots{display:none!important}
+.home-quick-card,.home-quick-start,.setup-panel,.home-lobby-section,.lobby-table-card{
+  border-color:rgba(190,207,225,.12)!important;
+  background:linear-gradient(145deg,#151f2a,#101720)!important;
+  box-shadow:none!important;
+}
+.home-quick-icon{background:#263548!important;color:#c0ccda!important}
+.home-quick-start>svg,.home-see-all,.home-private-link{color:#b9c6d5!important}
+.home-create-link{color:#d0b887!important}
+.primary-button,.home-quick-start,.secondary-button{
+  box-shadow:none!important;
+}
+.primary-button{background:linear-gradient(180deg,#c5ad7f,#a88d60)!important;border:1px solid rgba(255,255,255,.15)!important;color:#101720!important}
+.secondary-button{background:#1b2938!important;border:1px solid rgba(169,190,214,.22)!important;color:#d9e2ec!important}
+.home-create-link,.home-private-link{background:#141e29!important;border-color:rgba(190,207,225,.14)!important}
+.home-section-head h2,.page-heading h1,.page-title h1{color:#f1f4f8!important}
+.lobby-table-card{border-radius:14px!important}
+.lobby-stake{color:#d0b887!important}
+.bottom-nav{
+  background:rgba(8,13,18,.94)!important;
+  border-top:1px solid rgba(190,207,225,.10)!important;
+  backdrop-filter:blur(18px)!important;
+}
+.bottom-nav button{color:#8290a1!important}
+.bottom-nav button.active{background:rgba(121,146,177,.17)!important;color:#f1f4f8!important;border-radius:13px!important}
+.section-block,.room-summary,.private-code-card,.profile-identity,.profile-balance,.profile-panel,.stats-overview,.store-card,.settings-block{
+  border-color:rgba(190,207,225,.12)!important;
+  background:linear-gradient(145deg,#141e29,#101720)!important;
+  box-shadow:none!important;
+}
+.store-card{border-radius:15px!important}
+.store-foot b,.profile-balance strong,.room-summary strong{color:#d0b887!important}
+.table-empty{background:linear-gradient(145deg,#141e29,#101720)!important;border-color:rgba(190,207,225,.12)!important}
+.empty-mark,.heading-icon{background:#1b2938!important;border-color:rgba(169,190,214,.18)!important;color:#b8c6d7!important}
+.balance-menu,.modal-card,.sheet-card{background:#121c27!important}
+
+/* Mobile game table: retain FARTU's live game mechanics, but replace green felt with matte graphite. */
+.playing-mode .fm-match{
+  --fm-line:rgba(205,219,235,.15)!important;
+  --fm-muted:#a4b0bf!important;
+  background:radial-gradient(ellipse at 50% 42%,#182432 0%,#0b1119 68%)!important;
+}
+.fm-match-top{border-bottom:1px solid rgba(205,219,235,.08)!important}
+.fm-icon-btn{background:rgba(255,255,255,.055)!important;border-color:rgba(205,219,235,.15)!important;color:#e8edf4!important}
+.fm-icon-btn.active{background:rgba(119,145,179,.20)!important;border-color:#8399b7!important}
+.fm-icon-btn i{background:#b89a68!important;color:#101720!important}
+.fm-match-title b{color:#f2f4f7!important}
+.fm-match-title span{color:#8e9cad!important}
+.fm-stake{background:#141e29!important;border-color:rgba(205,219,235,.15)!important;color:#d3bc91!important}
+.fm-opponent{background:rgba(255,255,255,.045)!important;border-color:rgba(205,219,235,.12)!important}
+.fm-opponent.attacking{border-color:rgba(190,157,101,.62)!important;background:rgba(190,157,101,.10)!important}
+.fm-opponent.defending{border-color:rgba(126,154,190,.62)!important;background:rgba(126,154,190,.10)!important}
+.fm-op-avatar,.fm-my-avatar{background:#263548!important;border-color:#aab8c8!important;color:#f3f5f8!important}
+.fm-op-meta span,.fm-my-seat>div:nth-child(2) span{color:#94a2b3!important}
+.fm-role,.fm-my-role{color:#c2aa7d!important}
+.fm-player-clock{color:#d2bd96!important}
+.fm-table{
+  border:1px solid rgba(205,219,235,.17)!important;
+  border-radius:16px!important;
+  background:
+    radial-gradient(ellipse at 52% 46%,rgba(75,96,121,.32) 0%,rgba(31,45,62,.94) 56%,#111a25 100%)!important;
+  box-shadow:inset 0 0 0 5px rgba(0,0,0,.18),inset 0 0 34px rgba(0,0,0,.34),0 14px 34px rgba(0,0,0,.30)!important;
+}
+.fm-table:before{border-color:rgba(206,220,236,.13)!important}
+.fm-table-brand{color:rgba(214,225,238,.075)!important;text-shadow:none!important}
+.fm-deck-card{border-color:#b9c6d5!important;background:repeating-linear-gradient(45deg,#26394e 0 3px,#8495a9 3px 4px)!important}
+.fm-deck-count{background:rgba(8,13,19,.88)!important;border-color:rgba(205,219,235,.2)!important;color:#f0f3f7!important}
+.fm-deck-count small{color:#aab8c8!important}
+.fm-trump small{color:#c4b18b!important}
+.fm-cover-slot{border-color:rgba(205,219,235,.30)!important;background:rgba(8,13,19,.12)!important;color:rgba(221,230,240,.55)!important}
+.fm-empty-table{color:rgba(226,234,243,.64)!important}
+.fm-table-status{color:#e4eaf1!important}
+.fm-hand .game-card,.fm-card-pair .game-card,.fm-trump .game-card{
+  border-color:#cbd4df!important;
+  box-shadow:0 5px 13px rgba(0,0,0,.38)!important;
+}
+.fm-hand .game-card.selected{border-color:#c7ae7d!important;box-shadow:0 8px 18px rgba(0,0,0,.5),0 0 0 1px rgba(199,174,125,.36)!important}
+.fm-actions button{border-color:rgba(205,219,235,.20)!important;box-shadow:none!important}
+.fm-actions .take{background:#34485f!important;border-color:#7188a5!important;color:#f1f4f8!important}
+.fm-actions .beat{background:#526b60!important;border-color:#7c9a89!important;color:#f4f7f5!important}
+.fm-actions .transfer{background:#786342!important;border-color:#b59a6d!important;color:#fff!important}
+.fm-actions .pass{background:#202d3b!important;border-color:#5a6c80!important;color:#e5ebf2!important}
+.fm-actions.result button{background:#34485f!important}
+.fm-chat-panel,.fm-confirm-card,.fm-result-card{background:#111b27!important;border-color:rgba(205,219,235,.15)!important}
+.fm-chat-head{border-color:rgba(205,219,235,.12)!important}
+.fm-chat-form input{background:#0b131d!important;border-color:rgba(205,219,235,.16)!important}
+.fm-mic-status{color:#8493a5!important}
+@media(max-width:380px){
+  .home-hero{height:170px;min-height:170px;max-height:170px}
+  .home-hero-copy{width:74%;padding-left:13px}
+  .fm-match-top{gap:6px}
+  .fm-top-actions{gap:4px}
+  .fm-icon-btn{width:31px;height:31px;flex-basis:31px}
+}
