@@ -193,6 +193,9 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
   const voiceSessionsRef=useRef(new Map());
   const lastVoiceSignalRef=useRef(0);
   const pendingIceCandidatesRef=useRef(new Map());
+  const startVoiceOffersRef=useRef(null);
+  const gamePlayersRef=useRef(game.players||[]);
+  gamePlayersRef.current=game.players||[];
   const deckElementRef=useRef(null);
   const playAreaElementRef=useRef(null);
   const handElementRef=useRef(null);
@@ -222,7 +225,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
       peersRef.current.set(peerId,pc);return pc;
     };
     const startOffers=async()=>{
-      for(const player of game.players){
+      for(const player of gamePlayersRef.current){
         const peerId=String(player.telegramId);
         if(peerId===me||peersRef.current.has(peerId))continue;
         if(BigInt(me)<BigInt(peerId)){
@@ -259,11 +262,13 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
         }
       }catch(e){console.warn('Voice poll:',e);}finally{polling=false;}
     };
+    startVoiceOffersRef.current=startOffers;
     startOffers();
     const timer=window.setInterval(pollSignals,900);
     pollSignals();
-    return()=>{active=false;window.clearInterval(timer);for(const pc of peersRef.current.values())pc.close();peersRef.current.clear();voiceSessionsRef.current.clear();for(const audio of remoteAudioRef.current.values()){audio.pause();audio.srcObject=null;}remoteAudioRef.current.clear();localStreamRef.current?.getTracks().forEach(track=>track.stop());localStreamRef.current=null;};
-  },[voiceOn,table.id,me,playerIds]);
+    return()=>{active=false;startVoiceOffersRef.current=null;window.clearInterval(timer);for(const pc of peersRef.current.values())pc.close();peersRef.current.clear();voiceSessionsRef.current.clear();for(const audio of remoteAudioRef.current.values()){audio.pause();audio.srcObject=null;}remoteAudioRef.current.clear();localStreamRef.current?.getTracks().forEach(track=>track.stop());localStreamRef.current=null;};
+  },[voiceOn,table.id,me]);
+  useEffect(()=>{if(voiceOn)startVoiceOffersRef.current?.();},[voiceOn,playerIds]);
 
   const loadChat=async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat_history',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(r.ok)setChatMessages(d.messages||[]);}catch(e){console.error('Chat refresh:',e);}};
   useEffect(()=>{loadChat();const timer=window.setInterval(loadChat,2500);return()=>window.clearInterval(timer);},[table.id]);
