@@ -211,7 +211,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
     if(!voiceOn)return;
     let active=true;
     let polling=false;
-    const flushCandidates=async(peerId,pc)=>{const queued=pendingIceCandidatesRef.current.get(peerId)||[];pendingIceCandidatesRef.current.delete(peerId);for(const candidate of queued){try{await pc.addIceCandidate(new RTCIceCandidate(candidate));}catch(error){console.warn('Queued ICE candidate:',error);}}};
+    const flushCandidates=async(peerId,pc)=>{const queued=pendingIceCandidatesRef.current.get(peerId)||[],sessionId=voiceSessionsRef.current.get(peerId),ready=queued.filter(item=>item.sessionId===sessionId),remaining=queued.filter(item=>item.sessionId!==sessionId);if(remaining.length)pendingIceCandidatesRef.current.set(peerId,remaining);else pendingIceCandidatesRef.current.delete(peerId);for(const item of ready){try{await pc.addIceCandidate(new RTCIceCandidate(item.candidate));}catch(error){console.warn('Queued ICE candidate:',error);}}};
     const makePeer=(peerId,sessionId)=>{
       const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
       localStreamRef.current?.getTracks().forEach(track=>pc.addTrack(track,localStreamRef.current));
@@ -240,8 +240,8 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
         const d=await r.json();if(!r.ok)throw new Error(d.error||'Voice signaling unavailable');
         for(const signal of d.signals||[]){
           if(!active)break;
-          if(signal.created_at&&Date.now()-new Date(signal.created_at).getTime()>30000)continue;
           lastVoiceSignalRef.current=Math.max(lastVoiceSignalRef.current,Number(signal.id)||0);
+          if(signal.created_at&&Date.now()-new Date(signal.created_at).getTime()>30000)continue;
           const peerId=String(signal.fromTelegramId),payload=signal.payload||{},sessionId=String(payload.sessionId||'');
           let pc=peersRef.current.get(peerId);
           if(signal.type==='offer'){
@@ -254,7 +254,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
           }else if(signal.type==='answer'){
             if(pc&&voiceSessionsRef.current.get(peerId)===sessionId&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription(new RTCSessionDescription(payload.description));await flushCandidates(peerId,pc);}
           }else if(signal.type==='candidate'&&payload.candidate){
-            if(!pc||voiceSessionsRef.current.get(peerId)!==sessionId||!pc.remoteDescription){const queued=pendingIceCandidatesRef.current.get(peerId)||[];queued.push(payload.candidate);pendingIceCandidatesRef.current.set(peerId,queued);}else{try{await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));}catch(e){console.warn('ICE candidate:',e);}}
+            if(!pc||voiceSessionsRef.current.get(peerId)!==sessionId||!pc.remoteDescription){const queued=pendingIceCandidatesRef.current.get(peerId)||[];queued.push({candidate:payload.candidate,sessionId});pendingIceCandidatesRef.current.set(peerId,queued);}else{try{await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));}catch(e){console.warn('ICE candidate:',e);}}
           }
         }
       }catch(e){console.warn('Voice poll:',e);}finally{polling=false;}
