@@ -192,6 +192,7 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
   const remoteAudioRef=useRef(new Map());
   const voiceSessionsRef=useRef(new Map());
   const lastVoiceSignalRef=useRef(0);
+  const pendingIceCandidatesRef=useRef(new Map());
   const deckElementRef=useRef(null);
   const playAreaElementRef=useRef(null);
   const handElementRef=useRef(null);
@@ -203,11 +204,14 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
   const flightIdRef=useRef(0);
   const [flyingCards,setFlyingCards]=useState([]);
   const me=String(user?.telegramId);
-  const sendVoiceSignal=async(toTelegramId,signalType,payload)=>{try{await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'voice_send',initData:telegramInitData,tableId:table.id,toTelegramId,signalType,payload})});}catch(e){console.error('Voice signaling:',e);}};
+  const playerIds=(game.players||[]).map(player=>String(player.telegramId)).filter(Boolean).sort().join(',');
+  const sendVoiceSignal=async(toTelegramId,signalType,payload)=>{try{const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'voice_send',initData:telegramInitData,tableId:table.id,toTelegramId,signalType,payload})});if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.error||`HTTP ${response.status}`);}}catch(e){console.error('Voice signaling:',e);}};
   const toggleVoice=async()=>{if(voiceOn){setVoiceOn(false);setVoiceStatus('Микрофон выключен');return;}if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){setVoiceStatus('Голосовая связь не поддерживается этим браузером');return;}setVoiceBusy(true);try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});localStreamRef.current=stream;lastVoiceSignalRef.current=0;setVoiceOn(true);setVoiceStatus('Подключаем голосовую связь…');}catch(e){setVoiceStatus(e?.name==='NotAllowedError'?'Разреши доступ к микрофону в настройках браузера':'Не удалось включить микрофон');}finally{setVoiceBusy(false);}};
   useEffect(()=>{
     if(!voiceOn)return;
     let active=true;
+    let polling=false;
+    const flushCandidates=async(peerId,pc)=>{const queued=pendingIceCandidatesRef.current.get(peerId)||[];pendingIceCandidatesRef.current.delete(peerId);for(const candidate of queued){try{await pc.addIceCandidate(new RTCIceCandidate(candidate));}catch(error){console.warn('Queued ICE candidate:',error);}}};
     const makePeer=(peerId,sessionId)=>{
       const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
       localStreamRef.current?.getTracks().forEach(track=>pc.addTrack(track,localStreamRef.current));
@@ -229,6 +233,8 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
       }
     };
     const pollSignals=async()=>{
+      if(!active||polling)return;
+      polling=true;
       try{
         const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'voice_poll',initData:telegramInitData,tableId:table.id,since:lastVoiceSignalRef.current})});
         const d=await r.json();if(!r.ok)throw new Error(d.error||'Voice signaling unavailable');
@@ -242,21 +248,22 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
             if(pc&&voiceSessionsRef.current.get(peerId)!==sessionId){pc.close();peersRef.current.delete(peerId);pc=null;}
             if(!pc)pc=makePeer(peerId,sessionId);
             await pc.setRemoteDescription(new RTCSessionDescription(payload.description));
+            await flushCandidates(peerId,pc);
             const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
             await sendVoiceSignal(peerId,'answer',{description:pc.localDescription,sessionId});
           }else if(signal.type==='answer'){
-            if(pc&&voiceSessionsRef.current.get(peerId)===sessionId&&pc.signalingState==='have-local-offer')await pc.setRemoteDescription(new RTCSessionDescription(payload.description));
-          }else if(signal.type==='candidate'){
-            if(pc&&voiceSessionsRef.current.get(peerId)===sessionId&&payload.candidate)try{await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));}catch(e){console.warn('ICE candidate:',e);}
+            if(pc&&voiceSessionsRef.current.get(peerId)===sessionId&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription(new RTCSessionDescription(payload.description));await flushCandidates(peerId,pc);}
+          }else if(signal.type==='candidate'&&payload.candidate){
+            if(!pc||voiceSessionsRef.current.get(peerId)!==sessionId||!pc.remoteDescription){const queued=pendingIceCandidatesRef.current.get(peerId)||[];queued.push(payload.candidate);pendingIceCandidatesRef.current.set(peerId,queued);}else{try{await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));}catch(e){console.warn('ICE candidate:',e);}}
           }
         }
-      }catch(e){console.warn('Voice poll:',e);}
+      }catch(e){console.warn('Voice poll:',e);}finally{polling=false;}
     };
     startOffers();
     const timer=window.setInterval(pollSignals,900);
     pollSignals();
     return()=>{active=false;window.clearInterval(timer);for(const pc of peersRef.current.values())pc.close();peersRef.current.clear();voiceSessionsRef.current.clear();for(const audio of remoteAudioRef.current.values()){audio.pause();audio.srcObject=null;}remoteAudioRef.current.clear();localStreamRef.current?.getTracks().forEach(track=>track.stop());localStreamRef.current=null;};
-  },[voiceOn,table.id,me]);
+  },[voiceOn,table.id,me,playerIds]);
 
   const loadChat=async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat_history',initData:telegramInitData,tableId:table.id})});const d=await r.json();if(r.ok)setChatMessages(d.messages||[]);}catch(e){console.error('Chat refresh:',e);}};
   useEffect(()=>{loadChat();const timer=window.setInterval(loadChat,2500);return()=>window.clearInterval(timer);},[table.id]);
