@@ -4,6 +4,7 @@ import App from './App.jsx';
 import './styles.css';
 import './redesign.css';
 import './home-lobby.css';
+import './royale-durak-preview.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
