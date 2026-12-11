@@ -4,6 +4,7 @@ import App from './App.jsx';
 import './styles.css';
 import './redesign.css';
 import './home-lobby.css';
+import './slot-preview.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
