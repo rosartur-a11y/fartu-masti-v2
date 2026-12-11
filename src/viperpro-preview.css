@@ -1,0 +1,114 @@
+/* Full ViperPro-inspired preview skin for FARTU MASTI.
+   Layout/surface overhaul only. Existing button elements, labels and handlers are intentionally untouched. */
+:root{
+ --vip-bg:#090b0e;--vip-panel:#11151a;--vip-panel2:#171c22;--vip-panel3:#20262d;
+ --vip-line:rgba(255,255,255,.09);--vip-muted:#929ba6;--vip-white:#f5f6f7;
+ --vip-gold:#d7b56d;--vip-blue:#3c78c9;--vip-green:#53c58b;
+ color-scheme:dark;
+}
+html,body,#root,.app-shell{background:var(--vip-bg)!important;color:var(--vip-white)!important}
+body{background:radial-gradient(ellipse at 50% -24%,rgba(73,91,112,.24),transparent 43%),#090b0e!important}
+.app-shell{min-height:100vh!important;overflow-x:hidden!important}
+.app-content{width:min(100%,560px)!important;max-width:560px!important;padding-left:17px!important;padding-right:17px!important;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+.ambient{display:none!important}
+/* Header and wallet */
+.topbar{height:70px!important;position:sticky!important;top:0!important;z-index:25!important;margin:0 -17px!important;padding:0 17px!important;background:rgba(12,15,19,.96)!important;border-bottom:1px solid var(--vip-line)!important;backdrop-filter:blur(20px)!important;box-shadow:0 7px 25px #0005!important}
+.brand-area{gap:4px!important}.brand{width:auto!important;height:43px!important;justify-content:flex-start!important}
+.brand-name{transform:none!important;letter-spacing:-1px!important;text-shadow:none!important}
+.brand-name b{font-size:19px!important;color:#fff!important}.brand-name strong{font-size:18px!important;color:var(--vip-gold)!important}
+.brand-orbit,.brand-orbit-two{display:none!important}
+.online-count{font-size:9px!important;color:#a6afb8!important}.online-count i{background:var(--vip-green)!important;box-shadow:0 0 8px #53c58b66!important}
+.top-actions{gap:8px!important}.balance-pill{height:39px!important;border:1px solid var(--vip-line)!important;border-radius:9px!important;background:#171c22!important;box-shadow:none!important}
+.balance-value{font-size:8px!important;color:#98a1aa!important}.balance-value b{font-size:12px!important;color:#fff!important}
+.coin{width:21px!important;height:21px!important;background:linear-gradient(145deg,#f3d996,#b58d43)!important;color:#17130a!important;box-shadow:none!important}
+.balance-add{background:#2c6ec3!important;color:#fff!important}
+.avatar-button{border:1px solid #6b7784!important;background:#20262d!important}
+.avatar-placeholder{background:#303943!important;color:#fff!important}
+.balance-menu{top:62px!important;right:53px!important;background:#171c22!important;border:1px solid var(--vip-line)!important;border-radius:12px!important;box-shadow:0 18px 48px #000b!important}
+.currency-line{border-bottom:1px solid var(--vip-line)!important;color:#aab2bb!important}.currency-line b{color:#fff!important}
+/* Page hierarchy */
+main{padding-top:0!important}.page{padding-top:19px!important}
+.page-heading,.section-title,.page-title{margin-bottom:14px!important}
+.page-heading h1,.page-title h1{font-size:25px!important;font-weight:850!important;letter-spacing:-.7px!important;color:#fff!important}
+.eyebrow,.home-overline,.lobby-card-top,.muted-note{color:#9ba5af!important;letter-spacing:1px!important}
+.section-title h2,.home-section-head h2{font-size:16px!important;font-weight:850!important;color:#fff!important;letter-spacing:-.2px!important}
+.section-block{margin-top:22px!important}
+.section-title{padding-bottom:8px!important;border-bottom:1px solid var(--vip-line)!important}
+/* Home hero: full-width premium promotional panel */
+.home-v2{gap:14px!important}
+.home-hero{position:relative!important;min-height:196px!important;border:1px solid rgba(215,181,109,.25)!important;border-radius:13px!important;background:linear-gradient(115deg,#171d24 0%,#202831 53%,#12171d 100%)!important;box-shadow:0 14px 35px #0007!important;overflow:hidden!important}
+.home-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,11,15,.8),transparent 80%),radial-gradient(ellipse at 78% 45%,rgba(215,181,109,.16),transparent 45%)!important;pointer-events:none}
+.home-hero-shade{background:linear-gradient(90deg,rgba(8,11,15,.82),rgba(8,11,15,.12) 90%)!important}
+.home-hero-copy{position:relative!important;z-index:2!important}
+.home-kicker{color:#e0c98e!important;font-size:9px!important;letter-spacing:1.2px!important}
+.home-kicker i,.home-meta-dot{background:var(--vip-gold)!important}
+.home-hero h1,.home-hero-copy h1{color:#fff!important;font-size:25px!important;font-weight:900!important;letter-spacing:-.7px!important}
+.home-hero h1 em{color:var(--vip-gold)!important}
+.home-hero p,.home-hero-meta{color:#c0c8d0!important}
+.home-hero-image{filter:saturate(.88) contrast(1.05)!important}
+.home-hero-label{color:#e8d39e!important}
+.home-hero-dots span{background:#6e7883!important}.home-hero-dots span.active{background:var(--vip-gold)!important}
+/* Lobby and table cards */
+.home-lobby-section{gap:11px!important}
+.home-section-head{padding-bottom:8px!important;border-bottom:1px solid var(--vip-line)!important}
+.tables-carousel{gap:10px!important;padding:2px 1px 9px!important}
+.lobby-table-card,.table-empty,.room-summary,.private-code-card,.room-player,.room-waiting{
+ background:linear-gradient(145deg,#1a2027,#12171d)!important;border:1px solid var(--vip-line)!important;border-radius:12px!important;box-shadow:0 9px 24px #0005!important
+}
+.lobby-table-card{flex-basis:168px!important;min-width:168px!important;padding:12px!important;border-top:1px solid rgba(215,181,109,.36)!important}
+.lobby-card-top{font-size:8px!important;color:#9da7b1!important}
+.table-open-dot,.room-live{color:var(--vip-green)!important}
+.lobby-stake{font-size:21px!important;color:var(--vip-gold)!important;font-weight:900!important}
+.lobby-details{color:#c0c7ce!important}.lobby-details span{background:#0d1116!important;border:1px solid var(--vip-line)!important;border-radius:6px!important}
+.table-empty{min-height:120px!important;color:#fff!important}.table-empty p{color:#9aa4ae!important}
+.home-lobby-section .home-see-all{color:#d9c18a!important}
+/* Store / category shelves */
+.store-grid.store-list{gap:11px!important;margin-top:13px!important}
+.store-grid.store-list .store-list-card{height:116px!important;min-height:116px!important;max-height:116px!important;border:1px solid var(--vip-line)!important;border-radius:12px!important;background:linear-gradient(110deg,#1b2128,#12171d)!important;box-shadow:0 8px 24px #0005!important}
+.store-grid.store-list .store-list-card .store-art{height:116px!important;min-height:116px!important;max-height:116px!important;background:linear-gradient(145deg,#29333e,#151b22)!important}
+.store-grid.store-list .store-list-card .store-copy{padding:11px 12px!important}
+.store-grid.store-list .store-list-card .store-copy h3{font-size:12px!important;color:#fff!important;font-weight:850!important}
+.store-grid.store-list .store-list-card .store-copy p{font-size:9px!important;color:#a1abb5!important}
+.store-grid.store-list .store-list-card .store-foot b{color:var(--vip-gold)!important}
+.store-grid.store-list .store-list-card .store-foot span{background:rgba(215,181,109,.13)!important;border:1px solid rgba(215,181,109,.24)!important;color:#e5ca8c!important}
+.free-case-art{background:linear-gradient(145deg,#303a45,#171e26)!important;color:var(--vip-gold)!important}
+.muted-note{line-height:1.5!important}
+/* Stats, profile, wallet and inventory: consistent card system */
+.stats-overview,.earnings-hero,.stat-card,.history-card,.profile-identity,.profile-card,.profile-balance,.profile-panel,.inventory-panel,.profile-links,.daily-bonus,.payment-hero,.payment-method-card,.payment-notice{
+ background:linear-gradient(145deg,#1a2027,#12171d)!important;border:1px solid var(--vip-line)!important;border-radius:12px!important;box-shadow:0 9px 24px #0005!important
+}
+.stats-overview{padding:17px!important}.win-ring{border-color:rgba(215,181,109,.25)!important;border-top-color:var(--vip-gold)!important}
+.win-ring span,.stat-card>b,.profile-balance strong,.payment-balance strong{color:var(--vip-gold)!important}
+.stats-numbers div,.stat-card>span{color:#a5afb8!important}.stats-numbers b{color:#fff!important}
+.profile-identity,.profile-card{padding:13px!important}
+.profile-avatar{background:#303943!important;border:1px solid rgba(215,181,109,.28)!important;color:#fff!important}
+.profile-identity h2,.profile-card h2,.profile-panel h2{color:#fff!important}
+.profile-identity p,.profile-card p,.profile-panel p{color:#9da7b1!important}
+.profile-balance,.profile-panel,.inventory-panel{padding:13px!important}
+.profile-links{overflow:hidden!important}.profile-links button{border-bottom:1px solid var(--vip-line)!important;color:#e6e9ec!important}
+.profile-links button svg:first-child{color:var(--vip-gold)!important}
+.inventory-empty p{color:#9da7b1!important}
+.daily-bonus{background:linear-gradient(110deg,#252b30,#171d23)!important}
+.gift-art,.payment-method-icon{background:#2b333c!important;color:var(--vip-gold)!important}
+.payment-methods{gap:9px!important}.payment-method-card{padding:12px!important}
+.payment-soon{color:var(--vip-gold)!important}
+.demo-banner{background:#282419!important;border-color:rgba(215,181,109,.25)!important;color:#e5d39f!important}
+/* Create table and dialogs */
+.modal-backdrop,.sheet-backdrop{background:rgba(0,0,0,.76)!important;backdrop-filter:blur(9px)!important}
+.modal-card,.info-sheet,.fm-chat-panel,.fm-confirm-card,.fm-result-card{
+ background:linear-gradient(145deg,#20272f,#11161c)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:16px!important;box-shadow:0 25px 80px #000c!important
+}
+.modal-head,.fm-chat-head{border-bottom:1px solid var(--vip-line)!important}
+.modal-head h2{color:#fff!important}.field-label{color:#b4bdc5!important}
+.modal-input,.profile-panel input,.fm-chat-form input{background:#0c1116!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;border-radius:9px!important}
+.close-button,.sheet-close{background:#252d35!important;border:1px solid var(--vip-line)!important;color:#dce1e5!important}
+.sheet-handle{background:#56616d!important}
+.toast{background:#1b2229!important;border:1px solid var(--vip-line)!important;color:#fff!important}
+/* Preserve button geometry, labels, colors and all click behavior. Only keep existing controls above the skin. */
+.primary-button,.secondary-button,.menu-primary,.payment-option,.home-hero-cta,.home-create-link,.home-private-link,.home-see-all,.bottom-nav button{position:relative;z-index:1}
+/* Keep the actual Durak table structure and card-play interaction intact; only unify its outer frame. */
+.room-page{padding-top:12px!important}.room-page .page-heading{border-bottom:1px solid var(--vip-line)!important}
+.room-summary,.private-code-card{padding:12px!important}
+.room-player{padding:10px!important}.room-player-avatar{background:#303943!important;border:1px solid rgba(215,181,109,.2)!important}
+@media(min-width:700px){.app-content{max-width:560px!important}.topbar{margin-left:-17px!important;margin-right:-17px!important}}
+@media(max-width:370px){.app-content{padding-left:12px!important;padding-right:12px!important}.topbar{margin-left:-12px!important;margin-right:-12px!important;padding-left:12px!important;padding-right:12px!important}.home-hero{min-height:184px!important}}
