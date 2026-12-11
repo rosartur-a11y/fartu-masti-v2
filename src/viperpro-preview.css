@@ -62,8 +62,6 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.055),trans
 .profile-identity p,.profile-panel p,.inventory-empty p{color:var(--vip-muted)!important}
 .profile-avatar,.room-player-avatar{background:#292d32!important;border:1px solid rgba(214,180,106,.24)!important}
 .profile-links{overflow:hidden}
-.profile-links button{border-bottom-color:var(--vip-line)!important}
-.profile-links button svg:first-child{color:var(--vip-gold)!important}
 .stats-numbers>div,.stats-history .history-card{background:transparent}
 .win-ring{border-color:rgba(214,180,106,.22)!important}
 .payment-hero{
