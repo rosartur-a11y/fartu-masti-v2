@@ -126,7 +126,7 @@ function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,onOpenCases,onOpenSlot,
       <button type="button" className="home-private-link" onClick={onJoinPrivate}>Войти по коду <ArrowRight size={14}/></button>
     </div>
 
-    <button type="button" className="fm-slot-promo" onClick={onOpenSlot} aria-label="Открыть демо-слот Сладкий куш"><span className="fm-slot-promo-art"><i>🍬</i><i>🍓</i><i>🍭</i></span><span className="fm-slot-promo-copy"><small>НОВИНКА · ДЕМО-СЛОТ</small><b>СЛАДКИЙ КУШ</b><em>Кластеры, каскады и множители</em></span><span className="fm-slot-promo-cta">Играть <ArrowRight size={15}/></span></button>
+    <button type="button" className="fm-slot-promo" onClick={onOpenSlot} aria-label="Открыть демо-слот Сладкий куш"><span className="fm-slot-promo-art"><i>🍬</i><i>🍓</i><i>🍭</i></span><span className="fm-slot-promo-copy"><small>НОВИНКА · ДЕМО-СЛОТ</small><b>СЛАДКИЙ КУШ</b><em>Кластеры и множители</em></span><span className="fm-slot-promo-cta">Играть <ArrowRight size={15}/></span></button>
 
     <section className="home-lobby-section">
       <div className="home-section-head"><div><span className="home-overline">ИГРАЙ С ДРУГИМИ</span><h2>Открытые столы</h2></div><button className="home-see-all" onClick={()=>setShowAll(v=>!v)}>{showAll?'Свернуть':'Все'} <ArrowRight size={15}/></button></div>
