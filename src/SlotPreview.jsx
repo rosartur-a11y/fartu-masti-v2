@@ -88,7 +88,7 @@ export default function SlotPreview({ onBack }) {
         ? result.symbol + '  КЛАСТЕР ' + result.cluster + '  ·  x' + result.multiplier
         : 'Нет выигрышной комбинации. Попробуй ещё раз.');
       setSpinning(false);
-    }, 2550);
+    }, 3150);
   };
 
   const resetDemo = () => {
