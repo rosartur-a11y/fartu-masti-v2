@@ -93,3 +93,51 @@
     flex-basis:120px!important;width:120px!important;min-width:120px!important;max-width:120px!important;
   }
 }
+
+/* Final fixes for statistics ring and profile information dialogs */
+.win-ring{
+  position:relative!important;
+  isolation:isolate!important;
+  flex:0 0 112px!important;
+  width:112px!important;
+  height:112px!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:conic-gradient(#91a8cf 0 var(--win-percent,0%),#34445c var(--win-percent,0%) 100%)!important;
+}
+.win-ring::before{
+  content:""!important;
+  position:absolute!important;
+  inset:8px!important;
+  z-index:0!important;
+  display:block!important;
+  border-radius:50%!important;
+  background:#141f2d!important;
+}
+.win-ring span,.win-ring small{position:relative!important;z-index:1!important}
+.sheet-backdrop{
+  align-items:center!important;
+  justify-content:center!important;
+  padding:calc(18px + env(safe-area-inset-top)) 16px calc(88px + env(safe-area-inset-bottom))!important;
+}
+.info-sheet.profile-sheet{
+  width:min(100%,520px)!important;
+  min-height:0!important;
+  max-height:calc(100svh - 130px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+  margin:auto!important;
+  padding:20px 18px calc(20px + env(safe-area-inset-bottom))!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  border:1px solid rgba(126,192,224,.22)!important;
+  border-radius:20px!important;
+  background:linear-gradient(155deg,#142b40,#0b1929 80%)!important;
+  box-shadow:0 22px 60px rgba(0,0,0,.65)!important;
+  animation:profile-dialog-in .18s ease-out!important;
+}
+.info-sheet.profile-sheet .sheet-handle{margin-bottom:17px}
+.info-sheet.profile-sheet .sheet-close{z-index:2}
+@keyframes profile-dialog-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-height:650px){
+  .sheet-backdrop{padding-top:calc(10px + env(safe-area-inset-top))!important;padding-bottom:calc(74px + env(safe-area-inset-bottom))!important}
+  .info-sheet.profile-sheet{max-height:calc(100svh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+}
