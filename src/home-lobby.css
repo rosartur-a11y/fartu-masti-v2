@@ -829,24 +829,156 @@ footer.bottom-nav button:active,
 }
 
 
-/* Shared lobby background: all app sections except the live game table */
-.app-shell:not(.playing-mode){
+
+
+/* Doop home screen — scoped to the lobby only; every other screen keeps its existing styling. */
+.app-shell.home-screen{
   background-color:#050911!important;
   background-image:
-    linear-gradient(180deg,rgba(5,9,17,.58),rgba(5,9,17,.72) 58%,rgba(4,7,13,.82)),
-    url("https://doop.design/a/VgC7DXAdQC.jpg")!important;
-  background-size:cover!important;
-  background-position:center center!important;
+    linear-gradient(180deg,rgba(5,9,17,.42),rgba(5,9,17,.56) 58%,rgba(4,7,13,.72)),
+    url("https://doop.design/a/VgC7DXAdQC.jpg"),
+    radial-gradient(ellipse at 90% 12%,#12345a88,transparent 36%)!important;
+  background-size:cover,cover,100% 100%!important;
+  background-position:center,center,center!important;
   background-repeat:no-repeat!important;
   background-attachment:fixed!important;
 }
-.app-shell:not(.playing-mode) .app-content{
+.app-shell.home-screen .app-content{
+  width:100%!important;max-width:430px!important;
+  padding:0 12px calc(88px + env(safe-area-inset-bottom))!important;
   background:transparent!important;
 }
-.app-shell.playing-mode{
-  background:#0B0E14!important;
-  background-image:none!important;
+.app-shell.home-screen .topbar{
+  position:relative!important;top:auto!important;
+  width:calc(100% + 24px)!important;height:auto!important;min-height:58px!important;
+  margin:0 -12px!important;padding:8px 12px!important;
+  border-bottom:1px solid rgba(255,255,255,.07)!important;
+  background:rgba(7,11,19,.72)!important;
+  box-shadow:none!important;backdrop-filter:blur(16px)!important;
 }
-.app-shell.playing-mode .app-content{
-  background:#0B0E14!important;
+.app-shell.home-screen .header-main-row{min-height:42px!important}
+.app-shell.home-screen .balance-pill{
+  min-width:94px!important;height:42px!important;
+  border:1px solid rgba(255,255,255,.08)!important;border-radius:14px!important;
+  background:#101a29!important;
+}
+.app-shell.home-screen .avatar-button{
+  width:39px!important;height:39px!important;
+  border:2px solid #329cff!important;background:#101a29!important;
+}
+.app-shell.home-screen main{padding-top:0!important}
+.app-shell.home-screen .doop-home{
+  display:flex!important;flex-direction:column!important;gap:14px!important;
+  padding:17px 4px 20px!important;
+}
+.app-shell.home-screen .doop-hero{
+  position:relative!important;isolation:isolate!important;
+  width:100%!important;height:215px!important;min-height:215px!important;max-height:215px!important;
+  overflow:hidden!important;padding:15px!important;
+  border:1px solid rgba(45,131,215,.4)!important;border-radius:20px!important;
+  background-color:#07101d!important;
+  background-image:
+    linear-gradient(90deg,rgba(5,10,20,.50) 0%,rgba(5,10,20,.27) 48%,rgba(5,10,20,.06) 100%),
+    url("https://doop.design/a/GqGggtGXbA.jpg"),
+    radial-gradient(circle at 78% 48%,#1468b955,transparent 39%)!important;
+  background-size:cover,cover,100% 100%!important;
+  background-position:center,right center,center!important;background-repeat:no-repeat!important;
+  box-shadow:0 13px 30px rgba(0,0,0,.6),inset 0 0 30px rgba(22,117,208,.1)!important;
+}
+.app-shell.home-screen .doop-hero:after{
+  content:""!important;position:absolute!important;width:175px!important;height:175px!important;
+  right:-28px!important;top:17px!important;border-radius:50%!important;
+  background:rgba(22,127,255,.15)!important;filter:blur(24px)!important;pointer-events:none!important;
+}
+.app-shell.home-screen .doop-hero-copy{position:relative!important;z-index:2!important;width:70%!important}
+.app-shell.home-screen .doop-hero h1{
+  margin:0!important;color:#f8fafc!important;font-size:27px!important;
+  line-height:.98!important;font-weight:900!important;font-style:italic!important;letter-spacing:-1px!important;
+}
+.app-shell.home-screen .doop-hero h1 strong{
+  display:block!important;color:#48aaff!important;font-size:39px!important;font-weight:900!important;
+}
+.app-shell.home-screen .doop-hero p{
+  margin:10px 0 0!important;color:#c3d0df!important;font-size:11px!important;line-height:1.45!important;
+}
+.app-shell.home-screen .doop-hero p b{color:#5bb8ff!important}
+.app-shell.home-screen .doop-hero-bottom{
+  position:absolute!important;z-index:3!important;bottom:13px!important;left:15px!important;right:15px!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+}
+.app-shell.home-screen .doop-slide-dots i{
+  display:block!important;width:19px!important;height:7px!important;border-radius:9px!important;background:#299aff!important;
+}
+.app-shell.home-screen .doop-go{
+  min-height:0!important;padding:8px 13px!important;border:1px solid rgba(255,255,255,.16)!important;
+  border-radius:30px!important;background:rgba(16,29,49,.87)!important;color:#fff!important;
+  font-size:11px!important;font-weight:700!important;box-shadow:none!important;
+}
+.app-shell.home-screen .doop-quick{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  width:100%!important;height:58px!important;min-height:58px!important;padding:0 18px!important;
+  border:0!important;border-radius:18px!important;
+  background:linear-gradient(100deg,#168bff,#0863dd)!important;
+  box-shadow:0 8px 24px rgba(8,118,255,.33),inset 0 1px rgba(255,255,255,.33)!important;
+  color:#fff!important;font-size:17px!important;font-weight:800!important;
+}
+.app-shell.home-screen .doop-quick:disabled,.app-shell.home-screen .doop-create:disabled{opacity:.55!important}
+.app-shell.home-screen .doop-actions{
+  display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;
+  margin:0 0 7px!important;
+}
+.app-shell.home-screen .doop-create,.app-shell.home-screen .doop-code{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  width:100%!important;height:54px!important;min-height:54px!important;padding:0 8px!important;
+  border-radius:16px!important;color:#fff!important;font-size:13px!important;font-weight:750!important;
+}
+.app-shell.home-screen .doop-create{
+  border:0!important;background:linear-gradient(135deg,#15c96b,#0b9148)!important;
+  box-shadow:0 6px 18px rgba(14,170,85,.25)!important;
+}
+.app-shell.home-screen .doop-code{
+  border:1px solid rgba(255,255,255,.08)!important;background:#111a28!important;
+}
+.app-shell.home-screen .doop-tables{display:flex!important;flex-direction:column!important;gap:10px!important}
+.app-shell.home-screen .doop-section-head{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 1px!important;
+}
+.app-shell.home-screen .doop-section-head h2{
+  margin:0!important;color:#f8fafc!important;font-size:18px!important;font-weight:800!important;
+}
+.app-shell.home-screen .doop-all{
+  display:inline-flex!important;align-items:center!important;gap:4px!important;padding:0!important;
+  border:0!important;background:transparent!important;color:#45a4ff!important;
+  font-size:12px!important;font-weight:700!important;
+}
+.app-shell.home-screen .doop-empty{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:124px!important;min-height:124px!important;padding:14px!important;
+  border:1px solid rgba(255,255,255,.07)!important;border-radius:20px!important;
+  background-color:#080e18!important;
+  background-image:
+    linear-gradient(180deg,rgba(6,11,20,.43),rgba(6,11,20,.56)),
+    url("https://doop.design/a/RfklVbvNUV.jpg"),
+    radial-gradient(ellipse at 82% 100%,#0e885044,transparent 40%)!important;
+  background-size:cover,cover,100% 100%!important;background-position:center,center,center!important;
+  color:#e5edf7!important;text-align:center!important;font-size:12px!important;font-weight:650!important;gap:9px!important;
+}
+.app-shell.home-screen .doop-table-list{margin:0!important;padding:2px 1px 9px!important}
+.app-shell.home-screen .doop-table-list .lobby-table-card{
+  flex:0 0 155px!important;min-width:155px!important;border-radius:16px!important;
+  background:rgba(8,14,24,.92)!important;
+}
+.app-shell.home-screen footer.bottom-nav{
+  left:50%!important;right:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;width:calc(100% - 24px)!important;max-width:406px!important;
+  padding:6px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:28px!important;
+  background:rgba(5,9,17,.82)!important;box-shadow:0 10px 30px rgba(0,0,0,.5)!important;
+}
+.app-shell.home-screen footer.bottom-nav button{min-height:42px!important;border-radius:22px!important;font-size:10px!important}
+@media(max-width:370px){
+  .app-shell.home-screen .doop-hero{height:205px!important;min-height:205px!important}
+  .app-shell.home-screen .doop-hero h1{font-size:24px!important}
+  .app-shell.home-screen .doop-hero h1 strong{font-size:35px!important}
+  .app-shell.home-screen .doop-quick{font-size:15px!important}
+  .app-shell.home-screen .doop-create,.app-shell.home-screen .doop-code{font-size:11px!important}
 }
