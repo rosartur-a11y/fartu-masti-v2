@@ -21,5 +21,3 @@
 .profile-panel input,.fm-card input{border-color:rgba(89,201,238,.22)!important;background:#08121d!important}
 .bottom-nav{background:rgba(10,18,28,.82)!important;border-top-color:rgba(89,201,238,.12)!important}
 .bottom-nav button.active{color:#fff!important;background:rgba(45,157,211,.2)!important;box-shadow:inset 0 0 0 1px rgba(89,201,238,.22)}
-/* Preserve the current homepage background asset and all case artwork. */
-.home-screen{background-image:var(--fm-existing-home-background)!important}
