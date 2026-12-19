@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronRight, Copy, FileText, Gift, Headphones, History, LoaderCircle, Send, Trophy, Users, X } from 'lucide-react';
+import { ChevronRight, Copy, FileText, Gift, Headphones, History, LoaderCircle, Send, Trophy, Users, X, Star } from 'lucide-react';
 
 const BOT_URL = 'https://t.me/Fartumastiibot';
 
@@ -32,13 +32,26 @@ export function StatsPage({demo=false,apiUrl,initData}) {
   </div>;
 }
 
-export function ProfilePage({user,balance,unlimitedBalance=false,onSaveNickname,saving,onTopUp,demo=false}) {
+export function ProfilePage({user,balance,unlimitedBalance=false,onSaveNickname,saving,onTopUp,apiUrl,initData,demo=false}) {
   const [nickname,setNickname]=useState(user?.nickname||'');
   const [editing,setEditing]=useState(!user?.nickname);
   const [panel,setPanel]=useState('');
   const [copied,setCopied]=useState(false);
+  const [levelData,setLevelData]=useState(null);
+  const [levelLoading,setLevelLoading]=useState(!demo);
   const sheetTouch=useRef(null);
   useEffect(()=>setNickname(user?.nickname||''),[user?.nickname]);
+  useEffect(()=>{
+    if(demo){setLevelData({level:1,xp:0,shards:0,freeNameChanges:0,currentThreshold:0,nextThreshold:100,progress:0,unlocks:[]});setLevelLoading(false);return;}
+    let active=true;
+    (async()=>{try{
+      const response=await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'level',initData})});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить уровень');
+      if(active)setLevelData(data);
+    }catch(error){console.error('Level data:',error);}finally{if(active)setLevelLoading(false);}})();
+    return()=>{active=false;};
+  },[demo,apiUrl,initData]);
+
 
   const copyInvite=async()=>{
     try{
@@ -60,8 +73,21 @@ export function ProfilePage({user,balance,unlimitedBalance=false,onSaveNickname,
 
   return <div className="page"><PageHeading eyebrow="ТВОЙ АККАУНТ" title="Профиль"/>
     <section className="profile-identity"><div className="profile-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.firstName||'FM').slice(0,1).toUpperCase()}</div><div><span className="eyebrow">{demo?'ГОСТЕВОЙ РЕЖИМ':'TELEGRAM'}</span><h2>{user?.nickname||user?.firstName||'Игрок'}</h2><p>{demo?'Демо-профиль · прогресс не сохраняется':'Профиль привязан к Telegram'}</p></div></section>
+
+    <section className="level-card">
+      <div className="level-card-top">
+        <div className="level-emblem"><Star size={19}/><b>{levelLoading?'—':levelData?.level||1}</b></div>
+        <div className="level-heading"><span className="eyebrow">ПРОГРЕСС ИГРОКА</span><h2>{levelLoading?'Загружаем уровень':'Уровень '+(levelData?.level||1)}</h2><p>{levelData?.level===30?'Максимальный уровень достигнут':Number(levelData?.xp||0).toLocaleString('ru-RU')+' XP'}</p></div>
+      </div>
+      <div className="level-progress-track"><div className="level-progress-fill" style={{width:Math.round((levelData?.progress||0)*100)+'%'}}/></div>
+      <div className="level-progress-meta"><span>{levelData?.level===30?'Легенда FARTU MASTI':Number(levelData?.xp||0).toLocaleString('ru-RU')+' / '+Number(levelData?.nextThreshold||100).toLocaleString('ru-RU')+' XP'}</span><b>{levelData?.level===30?'MAX':Math.max(0,Number(levelData?.nextThreshold||100)-Number(levelData?.xp||0))+' XP до следующего'}</b></div>
+      <div className="level-wallet"><span>Осколки: <b>{Number(levelData?.shards||0).toLocaleString('ru-RU')}</b></span><span>Бесплатные смены имени: <b>{Number(levelData?.freeNameChanges||0)}</b></span></div>
+      <details className="level-rewards"><summary>Все награды · 30 уровней</summary><div className="level-reward-list">
+        {[[2,'10 осколков'],[3,'50 ₽'],[4,'15 осколков'],[5,'Рамка «Новичок»'],[6,'20 осколков'],[7,'100 ₽'],[8,'25 осколков'],[9,'Бонусный кейс'],[10,'Бесплатная смена имени'],[11,'30 осколков'],[12,'150 ₽'],[13,'Рамка «Опытный»'],[14,'35 осколков'],[15,'Рубашка карт «Royal»'],[16,'40 осколков'],[17,'200 ₽'],[18,'Бонусный кейс'],[19,'50 осколков'],[20,'Эксклюзивный скин карт'],[21,'250 ₽'],[22,'60 осколков'],[23,'Рамка «Мастер»'],[24,'300 ₽'],[25,'Эксклюзивный скин стола'],[26,'75 осколков'],[27,'Бонусный кейс'],[28,'400 ₽'],[29,'Легендарная рамка'],[30,'Титул «Легенда» + легендарный скин']].map(([lvl,reward])=><div className={'level-reward-row '+(Number(levelData?.level||1)>=lvl?'earned':'')} key={lvl}><b>{lvl}</b><span>{reward}</span><small>{Number(levelData?.level||1)>=lvl?'Получено':'Закрыто'}</small></div>)}
+      </div></details>
+    </section>
     <section className="profile-balance"><div><span className="eyebrow">{demo?'ДЕМО-БАЛАНС':'БАЛАНС'}</span><strong>{unlimitedBalance?'∞ ₽':balance==null?'—':`${Number(balance).toLocaleString('ru-RU')} ₽`}</strong></div><div><button className="primary-button" disabled={demo} onClick={()=>onTopUp()}>Пополнить</button><button className="secondary-button" disabled={demo} onClick={()=>onTopUp('withdraw')}>Вывести</button></div></section>{demo&&<div className="demo-banner">Ты смотришь демоверсию. Финансовые операции и игровые действия доступны после входа через Telegram.</div>}
-    <section className="profile-panel"><span className="eyebrow">ИГРОВОЕ ИМЯ</span>{demo?<div className="nickname-line"><b>Гость</b><span className="muted-note">Доступно после входа</span></div>:editing?<><form onSubmit={async e=>{e.preventDefault();if(await onSaveNickname(nickname))setEditing(false);}}><input value={nickname} onChange={e=>setNickname(e.target.value.replace(/[^a-zA-Z0-9]/g,'').slice(0,8))} minLength={4} maxLength={8} placeholder="4–8 латинских символов" required/><button className="primary-button" disabled={saving}>{saving?'Сохраняю…':user?.nickname?'Сменить за 50 ₽':'Сохранить'}</button></form><p className="nickname-price-note">{user?.nickname?'Изменение игрового имени стоит 50 ₽.':'Первое игровое имя можно задать бесплатно.'}</p>{user?.nickname&&<button className="text-button nickname-cancel" type="button" onClick={()=>{setNickname(user?.nickname||'');setEditing(false);}}>Отмена</button>}</>:<div className="nickname-line"><b>{user?.nickname}</b><button className="text-button" onClick={()=>setEditing(true)}>Изменить · 50 ₽</button></div>}</section>
+    <section className="profile-panel"><span className="eyebrow">ИГРОВОЕ ИМЯ</span>{demo?<div className="nickname-line"><b>Гость</b><span className="muted-note">Доступно после входа</span></div>:editing?<><form onSubmit={async e=>{e.preventDefault();if(await onSaveNickname(nickname))setEditing(false);}}><input value={nickname} onChange={e=>setNickname(e.target.value.replace(/[^a-zA-Z0-9]/g,'').slice(0,8))} minLength={4} maxLength={8} placeholder="4–8 латинских символов" required/><button className="primary-button" disabled={saving}>{saving?'Сохраняю…':user?.nickname?(Number(levelData?.freeNameChanges||0)>0?'Сменить бесплатно':'Сменить за 50 ₽'):'Сохранить'}</button></form><p className="nickname-price-note">{user?.nickname?(Number(levelData?.freeNameChanges||0)>0?'У тебя есть бесплатная смена имени за 10-й уровень.':'Изменение игрового имени стоит 50 ₽.'):'Первое игровое имя можно задать бесплатно.'}</p>{user?.nickname&&<button className="text-button nickname-cancel" type="button" onClick={()=>{setNickname(user?.nickname||'');setEditing(false);}}>Отмена</button>}</>:<div className="nickname-line"><b>{user?.nickname}</b><button className="text-button" onClick={()=>setEditing(true)}>Изменить · 50 ₽</button></div>}</section>
     <section className="profile-panel"><span className="eyebrow">ПРОМОКОД</span><form onSubmit={e=>{e.preventDefault();}}><input placeholder="Введи промокод" disabled={demo}/><button className="secondary-button" type="submit" disabled={demo}>Активировать</button></form></section>
     <section className="profile-panel inventory-panel"><div className="section-title"><div><span className="eyebrow">ТВОИ ПРЕДМЕТЫ</span><h2>Инвентарь</h2></div><span className="inventory-count">0 предметов</span></div><div className="inventory-empty"><Gift size={20}/><b>Пока пусто</b><p>Предметы появятся здесь после включения кейсов.</p></div></section>
     <div className="profile-links">
