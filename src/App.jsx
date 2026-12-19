@@ -98,36 +98,37 @@ function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,onOpenCases,tables,load
   const [deck,setDeck]=useState(36);
   const [showAll,setShowAll]=useState(false);
   const visibleTables=showAll?tables:tables.slice(0,3);
-  return <div className="page games-page home-v2">
-    <section className="home-hero">
-      <div className="home-hero-shade"/>
-      <div className="home-hero-copy">
-        <span className="home-kicker"><i/> FARTU MASTI · ОНЛАЙН</span>
-        <h1>ТВОЙ ХОД.<br/><em>ТВОЯ МАСТЬ.</em></h1>
-        <p>Найди соперника и сыграй партию в Дурака</p>
-        <div className="home-hero-meta"><span><Users size={14}/> {tables.length} столов в лобби</span><span className="home-meta-dot"/></div>
+  return <div className="page games-page home-v2 doop-home">
+    <section className="doop-hero">
+      <div className="doop-hero-copy">
+        <h1>БЕСПЛАТНЫЙ<strong>КЕЙС</strong></h1>
+        <p>Открывай кейс каждые<br/><b>24 часа</b> и получай крутые призы!</p>
       </div>
-      <img className="home-hero-image" src="/assets/fm-home-banner.webp?v=20261129c" alt="Бесплатный кейс — открывай каждые 24 часа"/><button type="button" className="home-hero-cta" onClick={onOpenCases}>Перейти</button>
-      <div className="home-hero-label">PLAY<br/>SMART</div>
-      <div className="home-hero-dots" aria-label="Слайд 1 из 1"><i className="active"/><i/><i/></div>
+      <div className="doop-hero-bottom">
+        <span className="doop-slide-dots"><i/></span>
+        <button type="button" className="doop-go" onClick={onOpenCases}>Перейти</button>
+      </div>
     </section>
-
-    <section className="home-quick-card home-quick-card-wide" aria-label="Быстрый старт">
-      <button type="button" className="home-quick-start" onClick={()=>onFind(mode,deck)} disabled={demo}>
-        <span className="home-quick-icon"><Gamepad2 size={22}/></span>
-        <span className="home-quick-copy"><b>Быстрый старт</b></span>
-        <ArrowRight size={21}/>
-      </button>
-    </section>
-
-    <div className="home-secondary-actions">
-      <button type="button" className="home-create-link" onClick={()=>onCreate(mode,deck)} disabled={demo}><Plus size={15}/> Создать стол</button>
-      <button type="button" className="home-private-link" onClick={onJoinPrivate}>Войти по коду <ArrowRight size={14}/></button>
+    <button type="button" className="doop-quick" onClick={()=>onFind(mode,deck)} disabled={demo}>
+      <span>Быстрый старт</span><ArrowRight size={21}/>
+    </button>
+    <div className="doop-actions">
+      <button type="button" className="doop-create" onClick={()=>onCreate(mode,deck)} disabled={demo}>Создать стол</button>
+      <button type="button" className="doop-code" onClick={onJoinPrivate}>Войти по коду <ArrowRight size={14}/></button>
     </div>
-
-    <section className="home-lobby-section">
-      <div className="home-section-head"><div><span className="home-overline">ИГРАЙ С ДРУГИМИ</span><h2>Открытые столы</h2></div><button className="home-see-all" onClick={()=>setShowAll(v=>!v)}>{showAll?'Свернуть':'Все'} <ArrowRight size={15}/></button></div>
-      {loading?<div className="table-empty"><LoaderCircle className="spinner"/><b>Загружаем столы</b></div>:visibleTables.length===0?<div className="table-empty"><div className="empty-mark"><Spade size={22}/></div><b>Пока нет открытых столов</b><p>Создай свой стол или попробуй быстрый поиск соперника.</p></div>:<div className="tables-carousel">{visibleTables.map(table=><article className="lobby-table-card" key={table.id}><div className="lobby-card-top"><span>СТОЛ #{String(table.id).slice(0,6).toUpperCase()}</span><span className="table-open-dot">ОТКРЫТ</span></div><div className="lobby-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div><div className="lobby-details"><span><Users size={13}/> {table.players}/{table.maxPlayers}</span><span>{table.deck} карт</span><span>{table.mode}</span></div><button className="secondary-button" disabled={demo||table.players>=table.maxPlayers} onClick={()=>onJoin(table)}>{demo?'Только просмотр':'Войти за стол'}</button></article>)}</div>}
+    <section className="doop-tables">
+      <div className="doop-section-head">
+        <h2>Открытые столы</h2>
+        <button type="button" className="doop-all" onClick={()=>setShowAll(v=>!v)}>{showAll?'Свернуть':'Все'} <ArrowRight size={14}/></button>
+      </div>
+      {loading?<div className="doop-empty"><LoaderCircle className="spinner"/><span>Загружаем столы…</span></div>:visibleTables.length===0?
+        <div className="doop-empty"><span>Сейчас нет открытых столов</span></div>:
+        <div className="tables-carousel doop-table-list">{visibleTables.map(table=><article className="lobby-table-card" key={table.id}>
+          <div className="lobby-card-top"><span>СТОЛ #{String(table.id).slice(0,6).toUpperCase()}</span><span className="table-open-dot">ОТКРЫТ</span></div>
+          <div className="lobby-stake">{Number(table.stakeRub).toLocaleString('ru-RU')} ₽</div>
+          <div className="lobby-details"><span><Users size={13}/> {table.players}/{table.maxPlayers}</span><span>{table.deck} карт</span><span>{table.mode}</span></div>
+          <button className="secondary-button" disabled={demo||table.players>=table.maxPlayers} onClick={()=>onJoin(table)}>{demo?'Только просмотр':'Войти за стол'}</button>
+        </article>)}</div>}
     </section>
   </div>;
 }
@@ -576,7 +577,7 @@ export default function App() {
   const isDemo=authStatus==='demo';
   const topUp=(type='deposit')=>{if(isDemo){notify('Пополнение и вывод доступны после входа через Telegram.');return;}setPaymentPanel(type==='withdraw'?'withdraw':'deposit');window.scrollTo({top:0,behavior:'smooth'});};
   if(authStatus==='loading'||authStatus==='guest')return <AuthGate status={authStatus==='guest'?'guest':authStatus} error={authError} onRetry={authenticate}/>;
-  return <div className={`app-shell ${isDemo?'demo-mode':''} ${gameState?'playing-mode':''}`}><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp} onNavigate={changeTab} unlimitedBalance={Boolean(user?.unlimitedBalance)} demo={isDemo}/><main>
+  return <div className={'app-shell '+(isDemo?'demo-mode ':'')+(gameState?'playing-mode ':'')+(active==='games'&&!currentRoom&&!gameState&&!paymentPanel?'home-screen':'')}><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp} onNavigate={changeTab} unlimitedBalance={Boolean(user?.unlimitedBalance)} demo={isDemo}/><main>
      {paymentPanel?<PaymentPage type={paymentPanel} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)} onBack={()=>setPaymentPanel(null)}/>:<>
        {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} notify={notify} animateInitialDeal={shouldAnimateInitialDeal} onInitialDealConsumed={()=>setShouldAnimateInitialDeal(false)} onExit={()=>{setShouldAnimateInitialDeal(false);setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} onOpenCases={()=>setActive("cases")} tables={tables} loading={lobbyLoading} demo={isDemo}/>)}
        {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage demo={isDemo}/>}{active==='profile'&&<ProfilePage user={user} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp} demo={isDemo}/>}
