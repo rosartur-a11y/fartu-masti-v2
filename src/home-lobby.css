@@ -1046,3 +1046,34 @@ footer.bottom-nav button:active,
   margin-top:17px!important;
   transform:translateY(3px)!important;
 }
+
+
+/* Shared Doop background across app pages; keep the active game table untouched. */
+.app-shell:not(.playing-mode){
+  width:100vw!important;
+  max-width:none!important;
+  min-height:100vh!important;
+  min-height:100dvh!important;
+  margin-left:calc(50% - 50vw)!important;
+  background-color:#050911!important;
+  background-image:
+    linear-gradient(180deg,rgba(5,9,17,.18),rgba(5,9,17,.28) 58%,rgba(4,7,13,.42)),
+    url("https://doop.design/a/VgC7DXAdQC.jpg")!important;
+  background-size:cover,cover!important;
+  background-position:center center,center center!important;
+  background-repeat:no-repeat!important;
+  background-attachment:scroll!important;
+}
+.app-shell:not(.playing-mode) .app-content,
+.app-shell:not(.playing-mode) main,
+.app-shell:not(.playing-mode) .page{
+  background-color:transparent!important;
+}
+.app-shell:not(.playing-mode) .topbar{
+  background:rgba(5,9,17,.76)!important;
+  backdrop-filter:blur(16px)!important;
+}
+.app-shell:not(.playing-mode) footer.bottom-nav{
+  background:rgba(5,9,17,.78)!important;
+  backdrop-filter:blur(16px)!important;
+}
