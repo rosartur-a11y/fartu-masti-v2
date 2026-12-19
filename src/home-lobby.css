@@ -1029,3 +1029,20 @@ footer.bottom-nav button:active,
 }
 .app-shell.home-screen .doop-hero-bottom{justify-content:flex-end!important}
 .app-shell.home-screen .doop-slide-dots{display:none!important}
+
+
+/* Home-only spacing refinement requested: tighten online label and lower banner copy. */
+.app-shell.home-screen .topbar .brand-area{
+  gap:1px!important;
+}
+.app-shell.home-screen .topbar .brand-area .online-count{
+  margin-left:-5px!important;
+}
+.app-shell.home-screen .doop-hero h1 strong{
+  margin-top:5px!important;
+  transform:translateY(3px)!important;
+}
+.app-shell.home-screen .doop-hero p{
+  margin-top:17px!important;
+  transform:translateY(3px)!important;
+}
