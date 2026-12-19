@@ -982,3 +982,50 @@ footer.bottom-nav button:active,
   .app-shell.home-screen .doop-quick{font-size:15px!important}
   .app-shell.home-screen .doop-create,.app-shell.home-screen .doop-code{font-size:11px!important}
 }
+/* Home-screen correction: full-width Doop background, Doop wordmark, no banner dash. */
+.app-shell.home-screen{
+  width:100vw!important;
+  max-width:none!important;
+  min-height:100vh!important;
+  min-height:100dvh!important;
+  margin-left:calc(50% - 50vw)!important;
+  background-color:#050911!important;
+  background-image:
+    linear-gradient(180deg,rgba(5,9,17,.16),rgba(5,9,17,.24) 58%,rgba(4,7,13,.38)),
+    url("https://doop.design/a/VgC7DXAdQC.jpg")!important;
+  background-size:cover,cover!important;
+  background-position:center center,center center!important;
+  background-repeat:no-repeat!important;
+  background-attachment:scroll!important;
+}
+.app-shell.home-screen .app-content,
+.app-shell.home-screen main,
+.app-shell.home-screen .page.games-page.doop-home{
+  background:transparent!important;
+}
+.app-shell.home-screen .brand{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:0!important;
+  width:max-content!important;
+  font-size:22px!important;
+  line-height:.83!important;
+  font-weight:900!important;
+  font-style:italic!important;
+  letter-spacing:-1.6px!important;
+}
+.app-shell.home-screen .brand img{display:none!important}
+.app-shell.home-screen .brand:before{
+  content:"FARTU"!important;
+  display:block!important;
+  color:#f8fafc!important;
+}
+.app-shell.home-screen .brand:after{
+  content:"MASTI"!important;
+  display:block!important;
+  color:#55b5ff!important;
+}
+.app-shell.home-screen .doop-hero-bottom{justify-content:flex-end!important}
+.app-shell.home-screen .doop-slide-dots{display:none!important}
