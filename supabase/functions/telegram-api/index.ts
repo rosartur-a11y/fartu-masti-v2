@@ -97,7 +97,11 @@ function checkDurakFinish(state:any){
   if(state.drawPile.length>0)return;
   for(const p of state.players){if(state.hands[String(p.telegramId)].length===0)p.out=true;}
   const alive=activePlayers(state);
-  if(alive.length<=1){state.status="completed";state.loserId=alive[0]?String(alive[0].telegramId):null;state.winnerIds=state.players.filter((p:any)=>String(p.telegramId)!==state.loserId).map((p:any)=>String(p.telegramId));}
+  if(alive.length<=1){
+    state.status="completed";
+    state.loserId=alive[0]?String(alive[0].telegramId):String(state.defenderId||state.players[state.players.length-1]?.telegramId);
+    state.winnerIds=state.players.filter((p:any)=>String(p.telegramId)!==state.loserId).map((p:any)=>String(p.telegramId));
+  }
 }
 function settleDurakSuccess(state:any){
   const oldDefender=String(state.defenderId),oldAttacker=String(state.attackerId);
@@ -313,15 +317,18 @@ Deno.serve(async(req:Request)=>{
     if(action==="nickname") {
       const nickname=String(body.nickname||"").trim();
       if(!/^[a-zA-Z0-9]{4,8}$/.test(nickname)) return response({error:"Ник должен содержать 4–8 латинских букв или цифр."},400);
-      const {data,error}=await db.from("players").update({nickname,updated_at:new Date().toISOString()})
-        .eq("telegram_id",telegramId)
-        .select("telegram_id,telegram_username,first_name,last_name,photo_url,nickname,balance_rub").single();
-      if(error) {
-        if(error.code==="23505") return response({error:"Этот ник уже занят. Выбери другой."},409);
-        throw error;
+      const {data:existing,error:existingError}=await db.from("players").select("nickname").eq("telegram_id",telegramId).single();
+      if(existingError) throw existingError;
+      const {error:changeError}=await db.rpc("fm_change_nickname",{p_telegram_id:telegramId,p_nickname:nickname});
+      if(changeError) {
+        if(changeError.code==="23505") return response({error:"Этот ник уже занят. Выбери другой."},409);
+        if(String(changeError.message||"").includes("50 ₽")) return response({error:"Для смены игрового имени нужно 50 ₽. Недостаточно средств."},400);
+        throw changeError;
       }
+      const {data,error}=await db.from("players").select("telegram_id,telegram_username,first_name,last_name,photo_url,nickname,balance_rub").eq("telegram_id",telegramId).single();
+      if(error) throw error;
       const unlimitedBalance=await hasUnlimitedBalance(db,telegramId);
-      return response({user:publicPlayer(data,unlimitedBalance)});
+      return response({user:publicPlayer(data,unlimitedBalance),charged:Boolean(existing.nickname&&existing.nickname!==nickname)});
     }
 
     if(action==="presence") {
@@ -453,17 +460,16 @@ Deno.serve(async(req:Request)=>{
     }
 
     if(action==="stats") {
-      const [winsQuery,lossesQuery,drawsQuery,historyQuery]=await Promise.all([
+      const [winsQuery,lossesQuery,historyQuery]=await Promise.all([
         db.from("game_results").select("id",{count:"exact",head:true}).eq("telegram_id",telegramId).eq("result","win"),
         db.from("game_results").select("id",{count:"exact",head:true}).eq("telegram_id",telegramId).eq("result","loss"),
-        db.from("game_results").select("id",{count:"exact",head:true}).eq("telegram_id",telegramId).eq("result","draw"),
         db.from("game_results").select("table_id,result,stake_rub,game_mode,deck_size,players_count,rounds,created_at")
-          .eq("telegram_id",telegramId).order("created_at",{ascending:false}).limit(50)
+          .eq("telegram_id",telegramId).in("result",["win","loss"]).order("created_at",{ascending:false}).limit(50)
       ]);
-      if(winsQuery.error)throw winsQuery.error;if(lossesQuery.error)throw lossesQuery.error;if(drawsQuery.error)throw drawsQuery.error;if(historyQuery.error)throw historyQuery.error;
-      const wins=Number(winsQuery.count||0),losses=Number(lossesQuery.count||0),draws=Number(drawsQuery.count||0);
-      const matches=wins+losses+draws;
-      return response({stats:{wins,losses,draws,matches,winRate:matches?Math.round(wins/matches*100):0},history:historyQuery.data||[]});
+      if(winsQuery.error)throw winsQuery.error;if(lossesQuery.error)throw lossesQuery.error;if(historyQuery.error)throw historyQuery.error;
+      const wins=Number(winsQuery.count||0),losses=Number(lossesQuery.count||0);
+      const matches=wins+losses;
+      return response({stats:{wins,losses,matches,winRate:matches?Math.round(wins/matches*100):0},history:historyQuery.data||[]});
     }
 
     if(action==="chat_history"||action==="chat_send") {
@@ -564,7 +570,7 @@ Deno.serve(async(req:Request)=>{
     return response({user:publicPlayer(data,unlimitedBalance),online});
   } catch(error) {
     const message=error instanceof Error?error.message:(typeof error==="object"&&error!==null&&"message" in error?String((error as {message:unknown}).message):"Внутренняя ошибка сервера.");
-    const authError=/Telegram|подпись|Данные|профиль|Ник/.test(message);
+    const authError=/Telegram|подпись|Данные/.test(message);
     console.error("telegram-api:",message);
     return response({error:message},authError?401:500);
   }
