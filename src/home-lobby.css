@@ -827,3 +827,26 @@ footer.bottom-nav button:active,
   box-shadow: 0 2px 14px rgba(37,99,235,.20) !important;
   transform: scale(.97) !important;
 }
+
+
+/* Shared lobby background: all app sections except the live game table */
+.app-shell:not(.playing-mode){
+  background-color:#050911!important;
+  background-image:
+    linear-gradient(180deg,rgba(5,9,17,.58),rgba(5,9,17,.72) 58%,rgba(4,7,13,.82)),
+    url("https://doop.design/a/VgC7DXAdQC.jpg")!important;
+  background-size:cover!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+  background-attachment:fixed!important;
+}
+.app-shell:not(.playing-mode) .app-content{
+  background:transparent!important;
+}
+.app-shell.playing-mode{
+  background:#0B0E14!important;
+  background-image:none!important;
+}
+.app-shell.playing-mode .app-content{
+  background:#0B0E14!important;
+}
