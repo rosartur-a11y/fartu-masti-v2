@@ -1,4 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { BalanceCorner } from './components/BalanceCorner.jsx';
+import { AppShell } from './components/AppShell.jsx';
+import { ShopPage } from './pages/ShopAndWalletPages.jsx';
+import { WalletPage } from './pages/ShopAndWalletPages.jsx';
+import { StatsPage, ProfilePage } from './pages/StatsAndProfilePages.jsx';
 import { Activity, ArrowDown, ArrowLeft, ArrowRight, BarChart3, ChevronRight, CircleHelp, Coins, Gift, Gamepad2, History, LockKeyhole, Plus, Settings, ShieldCheck, ShoppingBag, Spade, Trophy, Users, X, LogIn, LoaderCircle, Wallet, UserRound, Headphones, Mic, MicOff, MessageCircle, LogOut, Check } from 'lucide-react';
 
 const API_URL = 'https://irhaiqclqemogghhylrf.supabase.co/functions/v1/telegram-api';
@@ -63,16 +68,12 @@ function Brand() {
   return <div className="brand" aria-label="FARTU MASTI"><img src="/assets/fartu-masti-emblem-header-embedded.svg?v=20261129l" alt="FARTU MASTI"/></div>;
 }
 
-function Header({ user, balance, unlimitedBalance=false, online, section, onProfile, onTopUp, onNavigate, demo=false }) {
-  const [balanceOpen, setBalanceOpen] = useState(false);
-  useEffect(()=>setBalanceOpen(false),[section]);
+function Header({ user, balance, unlimitedBalance=false, online, section, onProfile, onTopUp, demo=false }) {
   return <header className="topbar">
     <div className="header-main-row">
       <div className="brand-area"><Brand/><span className="online-count"><i/> {online == null ? "— онлайн" : `${online} онлайн`}</span></div>
       <div className="top-actions">
-        <button className={`balance-pill ${balanceOpen ? 'is-open' : ''}`} onClick={()=>setBalanceOpen(v=>!v)} aria-expanded={balanceOpen}>
-          <span className="balance-value"><small>{demo?'DEMO · БАЛАНС':'Баланс'}</small><b>{unlimitedBalance ? '∞ ₽' : balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></span><ArrowDown size={14}/>
-        </button>
+        <BalanceCorner balanceRub={balance} unlimitedBalance={unlimitedBalance} demo={demo} onTopUp={onTopUp}/>
         <button className="avatar-button" onClick={onProfile} aria-label="Открыть профиль">
           {user?.photoUrl ? <img src={user.photoUrl} alt=""/> : <span>{(user?.nickname || user?.firstName || 'FM').slice(0,1).toUpperCase()}</span>}
         </button>
@@ -81,10 +82,6 @@ function Header({ user, balance, unlimitedBalance=false, online, section, onProf
     {demo&&<div className="header-auth-actions">
       <a className="header-login" href="https://t.me/Fartumastiibot"><LogIn size={15}/> Войти</a>
       <a className="header-register" href="https://t.me/Fartumastiibot"><UserRound size={15}/> Регистрация</a>
-    </div>}
-    {balanceOpen && <div className="balance-menu">
-      <div className="currency-line"><span>{demo?'Демо-рубли':'Рубли'}</span><b>{unlimitedBalance ? '∞ ₽' : balance == null ? '—' : `${Number(balance).toLocaleString('ru-RU')} ₽`}</b></div>
-      {demo ? <p className="demo-lock-note">Демо-баланс нельзя пополнить или вывести. Войди через Telegram, чтобы использовать свой аккаунт.</p> : <><div className="currency-line"><span>Доллары</span><b>— $</b></div><button className="menu-primary" onClick={()=>{setBalanceOpen(false);onTopUp();}}>Пополнить</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Wallet size={16}/> СБП</button><button className="payment-option" onClick={()=>{setBalanceOpen(false);onTopUp('deposit')}}><Coins size={16}/> USDT</button></>}
     </div>}
   </header>;
 }
@@ -440,64 +437,6 @@ function GamePage({table,game,user,onAction,onExit,notify,animateInitialDeal=fal
   </div>;
 }
 
-function StorePage() {
-  const items=[
-    {title:'Бесплатный кейс',price:'Бесплатно',desc:'Каждые 24 часа',kind:'gift'},
-    {title:'Банковские карты',price:'399 ₽',desc:'Коллекция оформления карт',kind:'cards',image:BANK_CASE_IMAGE},
-    {title:'Оформление стола',price:'270 ₽',desc:'Новые игровые поверхности',kind:'table',image:TABLE_CASE_IMAGE}
-  ];
-  return <div className="page"><PageHeading eyebrow="КОЛЛЕКЦИЯ FARTU MASTI" title="Магазин"/><div className="store-grid store-list">{items.map(item=><article className={`store-card store-list-card ${item.kind}-case-card`} key={item.kind}><div className={`store-art ${item.kind}`}>{item.image?<img src={item.image} alt={item.title}/>:<div className="free-case-art"><Gift size={34}/><span>FARTU MASTI</span></div>}</div><div className="store-copy"><h3>{item.title}</h3><p>{item.desc}</p><div className="store-foot"><b>{item.price}</b><span>СКОРО</span></div></div></article>)}</div><p className="muted-note">Открытие кейсов и покупка предметов скоро появятся.</p></div>;
-}
-
-function StatsPage({demo=false}) {
-  const [data,setData]=useState(null);const [loading,setLoading]=useState(true);const [error,setError]=useState('');
-  useEffect(()=>{if(demo){setLoading(false);return;}let active=true;(async()=>{try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'stats',initData:telegramInitData})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось загрузить статистику');if(active)setData(d);}catch(e){if(active)setError(e.message||'Ошибка загрузки статистики');}finally{if(active)setLoading(false);}})();return()=>{active=false;};},[]);
-  const stats=demo?{wins:12,losses:5,draws:1,matches:18,winRate:67}:(data?.stats||{wins:0,losses:0,draws:0,matches:0,winRate:0});const history=demo?[]:(data?.history||[]);
-  const resultLabel=result=>result==='win'?'Победа':result==='loss'?'Поражение':'Ничья';
-  return <div className="page"><PageHeading eyebrow="ТВОИ РЕЗУЛЬТАТЫ" title="Статистика"/>
-    <section className="stats-overview"><div className="win-ring" style={{'--win-percent':loading?'0%':`${stats.winRate}%`}}><span>{loading?'—':`${stats.winRate}%`}</span><small>Победы</small></div><div className="stats-numbers"><div><b>{loading?'—':stats.wins}</b><span>Побед</span></div><div><b>{loading?'—':stats.losses}</b><span>Поражений</span></div><div><b>{loading?'—':stats.matches}</b><span>Матчей</span></div>{stats.draws>0&&<div><b>{stats.draws}</b><span>Ничьих</span></div>}</div></section>
-    <section className="section-block"><div className="section-title"><div><span className="eyebrow">ПОСЛЕДНИЕ ПАРТИИ</span><h2>История матчей</h2></div><History size={18}/></div>
-      {loading?<div className="table-empty"><LoaderCircle className="spinner"/><b>Загружаем результаты</b></div>:error?<div className="table-empty"><b>Не удалось загрузить статистику</b><p>{error}</p></div>:history.length===0?<div className="table-empty"><div className="empty-mark"><Trophy size={21}/></div><b>Матчей пока нет</b><p>Здесь появятся результаты завершённых игр.</p></div>:<div className="stats-history">{history.map((item,i)=><article className="history-card" key={item.table_id||i}><div className={`history-result ${item.result}`}>{resultLabel(item.result)}</div><b>{Number(item.stake_rub).toLocaleString('ru-RU')} ₽</b><span>{item.game_mode} · {item.deck_size} карт</span><small>{new Date(item.created_at).toLocaleDateString('ru-RU')} · {item.players_count} игроков</small></article>)}</div>}
-    </section>
-  </div>;
-}
-
-function ProfilePage({user,balance,unlimitedBalance=false,onSaveNickname,saving,onTopUp,demo=false}) {
-  const [nickname,setNickname]=useState(user?.nickname||'');
-  const [editing,setEditing]=useState(!user?.nickname);
-  const [infoOpen,setInfoOpen]=useState(false);const sheetTouch=useRef(null);
-  useEffect(()=>setNickname(user?.nickname||''),[user?.nickname]);
-  return <div className="page"><PageHeading eyebrow="ТВОЙ АККАУНТ" title="Профиль"/>
-    <section className="profile-identity"><div className="profile-avatar">{user?.photoUrl?<img src={user.photoUrl} alt=""/>:(user?.firstName||'FM').slice(0,1).toUpperCase()}</div><div><span className="eyebrow">{demo?'ГОСТЕВОЙ РЕЖИМ':'TELEGRAM'}</span><h2>{user?.nickname||user?.firstName||'Игрок'}</h2><p>{demo?'Демо-профиль · прогресс не сохраняется':'Профиль привязан к Telegram'}</p></div></section>
-    <section className="profile-balance"><div><span className="eyebrow">{demo?'ДЕМО-БАЛАНС':'БАЛАНС'}</span><strong>{unlimitedBalance?'∞ ₽':balance==null?'—':`${Number(balance).toLocaleString('ru-RU')} ₽`}</strong></div><div><button className="primary-button" disabled={demo} onClick={()=>onTopUp()}>Пополнить</button><button className="secondary-button" disabled={demo} onClick={()=>onTopUp('withdraw')}>Вывести</button></div></section>{demo&&<div className="demo-banner">Ты смотришь демоверсию. Финансовые операции и игровые действия доступны после входа через Telegram.</div>}
-    <section className="profile-panel"><span className="eyebrow">ИГРОВОЕ ИМЯ</span>{demo?<div className="nickname-line"><b>Гость</b><span className="muted-note">Доступно после входа</span></div>:editing?<form onSubmit={async e=>{e.preventDefault();if(await onSaveNickname(nickname))setEditing(false);}}><input value={nickname} onChange={e=>setNickname(e.target.value.replace(/[^a-zA-Z0-9]/g,'').slice(0,8))} minLength={4} maxLength={8} placeholder="4–8 латинских символов" required/><button className="primary-button" disabled={saving}>{saving?'Сохраняю…':'Сохранить'}</button></form>:<div className="nickname-line"><b>{user?.nickname}</b><button className="text-button" onClick={()=>setEditing(true)}>Изменить</button></div>}</section>
-    <section className="profile-panel"><span className="eyebrow">ПРОМОКОД</span><form onSubmit={e=>{e.preventDefault();}}><input placeholder="Введи промокод" disabled={demo}/><button className="secondary-button" type="submit" disabled={demo}>Активировать</button></form></section>
-    <section className="profile-panel inventory-panel"><div className="section-title"><div><span className="eyebrow">ТВОИ ПРЕДМЕТЫ</span><h2>Инвентарь</h2></div><span className="inventory-count">0 предметов</span></div><div className="inventory-empty"><Gift size={20}/><b>Пока пусто</b><p>Предметы появятся здесь после включения кейсов.</p></div></section>
-    <div className="profile-links"><button onClick={()=>{}}><Users/> Приглашать друзей <ChevronRight/></button><button onClick={()=>setInfoOpen(true)}><CircleHelp/> Правила игры <ChevronRight/></button><button onClick={()=>setInfoOpen(true)}><Headphones/> Поддержка <ChevronRight/></button><button onClick={()=>setInfoOpen(true)}><Settings/> Документы и информация <ChevronRight/></button></div>
-    {infoOpen&&<div className="sheet-backdrop" onClick={()=>setInfoOpen(false)}><div className="info-sheet" onClick={e=>e.stopPropagation()} onTouchStart={e=>{sheetTouch.current=e.touches[0].clientY;}} onTouchEnd={e=>{if(sheetTouch.current!==null&&e.changedTouches[0].clientY-sheetTouch.current>60)setInfoOpen(false);sheetTouch.current=null;}}><div className="sheet-handle"/><button className="sheet-close" onClick={()=>setInfoOpen(false)}><X/></button><h2>Информация</h2><p>Пользовательское соглашение</p><p>Политика конфиденциальности</p><p>Контакты и поддержка</p></div></div>}
-  </div>;
-}
-
-
-function PaymentPage({type,balance,unlimitedBalance=false,onBack}) {
-  const isWithdraw=type==='withdraw';
-  return <div className="page payment-page">
-    <button className="text-button payment-back" onClick={onBack}><ArrowLeft size={17}/> Назад</button>
-    <div className="payment-hero">
-      <span className="eyebrow">FARTU MASTI · КОШЕЛЁК</span>
-      <h1>{isWithdraw?'Вывод средств':'Пополнение баланса'}</h1>
-      <p>{isWithdraw?'Здесь будет оформление заявки на вывод.':'Выбери удобный способ пополнения баланса.'}</p>
-      <div className="payment-balance"><span>ТЕКУЩИЙ БАЛАНС</span><strong>{unlimitedBalance?'∞ ₽':balance==null?'—':`${Number(balance).toLocaleString('ru-RU')} ₽`}</strong></div>
-    </div>
-    <section className="payment-methods">
-      <span className="eyebrow">{isWithdraw?'СПОСОБ ВЫВОДА':'СПОСОБ ПОПОЛНЕНИЯ'}</span>
-      <div className="payment-method-card"><span className="payment-method-icon"><Wallet size={21}/></span><div><b>СБП</b><small>{isWithdraw?'На банковскую карту':'Быстрый перевод'}</small></div><span className="payment-soon">СКОРО</span></div>
-      <div className="payment-method-card"><span className="payment-method-icon"><Coins size={21}/></span><div><b>USDT</b><small>Криптовалютный перевод</small></div><span className="payment-soon">СКОРО</span></div>
-    </section>
-    <div className="payment-notice"><b>Операции пока недоступны</b><p>{isWithdraw?'Вывод средств появится здесь после запуска платёжной системы.':'Пополнение появится здесь после запуска платёжной системы.'}</p></div>
-  </div>;
-}
-
 function PrivateJoinModal({onClose,onJoin}) {
   const [code,setCode]=useState('');
   const [busy,setBusy]=useState(false);
@@ -577,13 +516,13 @@ export default function App() {
   const isDemo=authStatus==='demo';
   const topUp=(type='deposit')=>{if(isDemo){notify('Пополнение и вывод доступны после входа через Telegram.');return;}setPaymentPanel(type==='withdraw'?'withdraw':'deposit');window.scrollTo({top:0,behavior:'smooth'});};
   if(authStatus==='loading'||authStatus==='guest')return <AuthGate status={authStatus==='guest'?'guest':authStatus} error={authError} onRetry={authenticate}/>;
-  return <div className={'app-shell '+(isDemo?'demo-mode ':'')+(gameState?'playing-mode ':'')+(active==='games'&&!currentRoom&&!gameState&&!paymentPanel?'home-screen':'')}><div className="app-content"><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp} onNavigate={changeTab} unlimitedBalance={Boolean(user?.unlimitedBalance)} demo={isDemo}/><main>
-     {paymentPanel?<PaymentPage type={paymentPanel} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)} onBack={()=>setPaymentPanel(null)}/>:<>
+  return <AppShell className={(isDemo?'demo-mode ':'')+(gameState?'playing-mode ':'')+(active==='games'&&!currentRoom&&!gameState&&!paymentPanel?'home-screen':'')} navItems={navItems} active={active} onNavigate={changeTab}><Header user={user} balance={balance} online={online} section={active} onProfile={()=>changeTab('profile')} onTopUp={topUp} onNavigate={changeTab} unlimitedBalance={Boolean(user?.unlimitedBalance)} demo={isDemo}/><main>
+     {paymentPanel?<WalletPage type={paymentPanel} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)} onBack={()=>setPaymentPanel(null)}/>:<>
        {active==='games'&&(currentRoom?(gameState?<GamePage table={currentRoom} game={gameState} user={user} onAction={gameAction} notify={notify} animateInitialDeal={shouldAnimateInitialDeal} onInitialDealConsumed={()=>setShouldAnimateInitialDeal(false)} onExit={()=>{setShouldAnimateInitialDeal(false);setCurrentRoom(null);setGameState(null);setGameVersion(0);loadLobby();}}/>:<RoomPage table={currentRoom} user={user} onStart={startGame} onLeave={leaveTable} onBack={()=>setCurrentRoom(null)}/>):<GamesPage onCreate={()=>setModal(true)} onFind={findOpponent} onJoin={joinTable} onJoinPrivate={()=>setPrivateJoinOpen(true)} onOpenCases={()=>setActive("cases")} tables={tables} loading={lobbyLoading} demo={isDemo}/>)}
-       {active==='cases'&&<StorePage/>}{active==='earnings'&&<StatsPage demo={isDemo}/>}{active==='profile'&&<ProfilePage user={user} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp} demo={isDemo}/>}
+       {active==='cases'&&<ShopPage bankCaseImage={BANK_CASE_IMAGE} tableCaseImage={TABLE_CASE_IMAGE}/ >}{active==='earnings'&&<StatsPage demo={isDemo} apiUrl={API_URL} initData={telegramInitData}/>}{active==='profile'&&<ProfilePage user={user} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)} onSaveNickname={saveNickname} saving={saving} onTopUp={topUp} demo={isDemo}/>}
      </>}
    
-  </main><footer className="bottom-nav">{navItems.map(({id,label})=><button type="button" key={id} onClick={()=>changeTab(id)} className={active===id?'active':''} aria-current={active===id?'page':undefined}><span>{label}</span></button>)}</footer></div>
+  </main></AppShell>
     {modal&&<CreateTableModal onClose={()=>setModal(false)} onCreate={createTable} balance={balance} unlimitedBalance={Boolean(user?.unlimitedBalance)}/>} 
     {privateJoinOpen&&<PrivateJoinModal onClose={()=>setPrivateJoinOpen(false)} onJoin={joinPrivate}/>}
     {toast&&<div className="toast"><ShieldCheck size={16}/>{toast}</div>}
