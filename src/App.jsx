@@ -105,7 +105,7 @@ function GamesPage({onCreate,onFind,onJoin,onJoinPrivate,onOpenCases,tables,load
         <p>Открывай кейс каждые<br/><b>24 часа</b> и получай крутые призы!</p>
       </div>
       <div className="doop-hero-bottom">
-        <span className="doop-slide-dots"><i/></span>
+        
         <button type="button" className="doop-go" onClick={onOpenCases}>Перейти</button>
       </div>
     </section>
