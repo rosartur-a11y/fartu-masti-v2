@@ -55,6 +55,18 @@ async function markOnline(db:any, telegramId: number) {
   return count??0;
 }
 
+
+function levelFromXp(xp:number) {
+  let level=1;
+  while(level<30 && xp >= (100*level+10*(level-1)*level)) level++;
+  return level;
+}
+async function awardCompletedGame(db:any, tableId:string, state:any) {
+  if(state?.status!=="completed") return;
+  const {error}=await db.rpc("fm_award_completed_game",{p_table:tableId,p_state:state});
+  if(error) throw error;
+}
+
 type DurakCard = {id:string; rank:number; label:string; suit:string; symbol:string};
 function createDurakDeck(size:number):DurakCard[] {
   const ranks = size===24 ? [9,10,11,12,13,14] : size===36 ? [6,7,8,9,10,11,12,13,14] : [2,3,4,5,6,7,8,9,10,11,12,13,14];
@@ -384,6 +396,7 @@ Deno.serve(async(req:Request)=>{
       const {data:session,error}=await db.from("game_sessions").select("version,state").eq("table_id",tableId).single();
       if(error) throw error;
       const current=await advanceExpiredDurakTurn(db,tableId,session);
+      if(current.state?.status==="completed") await awardCompletedGame(db,tableId,current.state);
       return response({game:publicDurakState(current.state,String(telegramId),Number(current.version)),version:Number(current.version)});
     }
 
@@ -403,6 +416,7 @@ Deno.serve(async(req:Request)=>{
         p_table:tableId,p_player:telegramId,p_expected_version:Number(current.version),p_state:nextState,p_action:gameAction,p_payload:{...payload,...(nextState.lastAction?.takeResolvedBy?{takeResolvedBy:nextState.lastAction.takeResolvedBy}:{})}
       });
       if(saveError){if(String(saveError.message||"").includes("STALE_GAME_STATE"))return response({error:"Партия обновилась. Синхронизируем карты — повтори ход.",stale:true},409);throw saveError;}
+      if(nextState.status==="completed") await awardCompletedGame(db,tableId,nextState);
       return response({game:publicDurakState(nextState,String(telegramId),Number(version??nextVersion)),version:Number(version??nextVersion)});
     }
 
@@ -457,6 +471,20 @@ Deno.serve(async(req:Request)=>{
         .gt("id",since).gt("created_at",cutoff).order("id",{ascending:true}).limit(100);
       if(error) throw error;
       return response({signals:(data||[]).map((signal:any)=>({...signal,id:String(signal.id),fromTelegramId:String(signal.from_telegram_id),type:signal.signal_type}))});
+    }
+
+
+    if(action==="level") {
+      const {data:player,error:playerError}=await db.from("players").select("experience_points,shards,free_name_changes,balance_rub").eq("telegram_id",telegramId).single();
+      if(playerError) throw playerError;
+      const {data:unlocks,error:unlockError}=await db.from("player_unlocks").select("unlock_key,unlocked_at").eq("telegram_id",telegramId);
+      if(unlockError) throw unlockError;
+      const xp=Number(player.experience_points||0), level=levelFromXp(xp);
+      const currentThreshold=level===30?11020:(100*(level-1)+10*(level-2)*(level-1));
+      const nextThreshold=level===30?11020:(100*level+10*(level-1)*level);
+      return response({level,xp,shards:Number(player.shards||0),freeNameChanges:Number(player.free_name_changes||0),balanceRub:Number(player.balance_rub||0),currentThreshold,nextThreshold,
+        progress:level===30?1:Math.max(0,Math.min(1,(xp-currentThreshold)/(nextThreshold-currentThreshold))),
+        unlocks:(unlocks||[]).map((item:any)=>item.unlock_key)});
     }
 
     if(action==="stats") {
