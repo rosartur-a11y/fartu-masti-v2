@@ -11,8 +11,9 @@
 .payment-hero,.payment-method-card,.payment-notice{border-color:rgba(89,201,238,.22)!important}
 .balance-corner{position:relative;z-index:60}
 .balance-corner-actions{display:flex;align-items:center;gap:7px}
-.balance-corner .balance-pill{border-color:rgba(89,201,238,.3);background:linear-gradient(145deg,#172b3b,#0d1825)}
-.balance-corner .balance-add{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(89,201,238,.45);border-radius:11px;background:rgba(39,155,201,.2);color:#9ce7ff}
+.balance-corner .balance-pill{display:flex;align-items:center;gap:8px;padding:0 6px 0 10px;border-color:rgba(89,201,238,.3);background:linear-gradient(145deg,#172b3b,#0d1825)}
+.balance-corner .balance-toggle{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.balance-corner .balance-add{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border:1px solid rgba(89,201,238,.45);border-radius:9px;background:rgba(39,155,201,.2);color:#9ce7ff}
 .balance-corner .balance-add:active{transform:scale(.96)}
 .balance-corner .balance-menu{z-index:100;min-width:220px;border:1px solid rgba(89,201,238,.25);background:linear-gradient(145deg,#172a3a,#0b1521);box-shadow:0 18px 42px #0009}
 .balance-corner .currency-line{border-bottom-color:rgba(255,255,255,.08)}
