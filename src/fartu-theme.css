@@ -22,3 +22,74 @@
 .profile-panel input,.fm-card input{border-color:rgba(89,201,238,.22)!important;background:#08121d!important}
 .bottom-nav{background:rgba(10,18,28,.82)!important;border-top-color:rgba(89,201,238,.12)!important}
 .bottom-nav button.active{color:#fff!important;background:rgba(45,157,211,.2)!important;box-shadow:inset 0 0 0 1px rgba(89,201,238,.22)}
+
+
+/* Shared home header: same FARTU / MASTI wordmark and spacing on every app page. */
+.app-shell:not(.playing-mode) .topbar{
+  position:relative!important;top:auto!important;
+  width:calc(100% + 24px)!important;height:auto!important;min-height:58px!important;
+  margin:0 -12px!important;padding:8px 12px!important;
+  display:flex!important;align-items:center!important;
+  border-bottom:1px solid rgba(255,255,255,.07)!important;
+  background:rgba(7,11,19,.72)!important;
+  box-shadow:none!important;backdrop-filter:blur(16px)!important;
+}
+.app-shell:not(.playing-mode) .header-main-row{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;width:100%!important;min-height:42px!important;min-width:0!important;
+}
+.app-shell:not(.playing-mode) .topbar .brand-area{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;flex:1 1 0!important;min-width:0!important;
+  gap:1px!important;
+}
+.app-shell:not(.playing-mode) .topbar .brand-area .brand{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:center!important;gap:0!important;
+  flex:0 0 78px!important;width:78px!important;min-width:78px!important;
+  height:42px!important;overflow:visible!important;
+  font-size:22px!important;line-height:.83!important;font-weight:900!important;
+  font-style:italic!important;letter-spacing:-1.6px!important;transform:none!important;
+}
+.app-shell:not(.playing-mode) .topbar .brand-area .brand img{display:none!important}
+.app-shell:not(.playing-mode) .topbar .brand-area .brand:before{
+  content:"FARTU"!important;display:block!important;color:#f8fafc!important;
+}
+.app-shell:not(.playing-mode) .topbar .brand-area .brand:after{
+  content:"MASTI"!important;display:block!important;color:#55b5ff!important;
+}
+.app-shell:not(.playing-mode) .topbar .brand-area .online-count{
+  display:flex!important;align-items:center!important;gap:5px!important;
+  margin:5px 0 0 -5px!important;flex:0 1 auto!important;min-width:0!important;
+  white-space:nowrap!important;font-size:9px!important;
+}
+.app-shell:not(.playing-mode) .topbar .top-actions{
+  display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;
+}
+.app-shell:not(.playing-mode) .topbar .balance-pill{
+  display:flex!important;align-items:center!important;gap:7px!important;
+  flex:0 0 128px!important;width:128px!important;min-width:128px!important;max-width:128px!important;
+  height:42px!important;min-height:42px!important;padding:0 8px 0 11px!important;
+  overflow:visible!important;border-radius:14px!important;
+}
+.app-shell:not(.playing-mode) .topbar .balance-toggle{
+  flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;
+}
+.app-shell:not(.playing-mode) .topbar .balance-value small{font-size:8px!important;white-space:nowrap!important}
+.app-shell:not(.playing-mode) .topbar .balance-value b{font-size:12px!important;white-space:nowrap!important}
+.app-shell:not(.playing-mode) .topbar .balance-add{
+  width:27px!important;height:27px!important;flex:0 0 27px!important;
+}
+.app-shell:not(.playing-mode) .topbar .avatar-button{
+  width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important;
+  flex:0 0 39px!important;border:2px solid #329cff!important;background:#101a29!important;
+}
+@media(max-width:390px){
+  .app-shell:not(.playing-mode) .topbar .brand-area .brand{
+    flex-basis:70px!important;width:70px!important;min-width:70px!important;font-size:20px!important;
+  }
+  .app-shell:not(.playing-mode) .topbar .brand-area .online-count{font-size:8px!important;gap:4px!important}
+  .app-shell:not(.playing-mode) .topbar .balance-pill{
+    flex-basis:120px!important;width:120px!important;min-width:120px!important;max-width:120px!important;
+  }
+}
