@@ -211,3 +211,28 @@
 .case-dialog-note{margin:14px 0 12px;color:#a5b6c8;font-size:11px;line-height:1.45}
 .case-open-action{min-width:170px;min-height:43px}
 @media(prefers-reduced-motion:reduce){.case-card-inner{transition-duration:.01ms;-webkit-transition-duration:.01ms}}
+
+/* Player level progression */
+.level-card{background:linear-gradient(145deg,#171e29,#10151d);border:1px solid rgba(112,151,202,.22);border-radius:20px;padding:17px;margin:0 0 16px;color:#f4f7fb;box-shadow:0 12px 30px rgba(0,0,0,.16)}
+.level-card-top{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+.level-emblem{width:58px;height:58px;border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:linear-gradient(145deg,#274e79,#182c46);border:1px solid rgba(116,177,255,.38);color:#c7e1ff;flex:none}
+.level-emblem b{font-size:17px;line-height:1}
+.level-heading h2{margin:3px 0 2px;font-size:19px;color:#fff}
+.level-heading p{margin:0;color:#9eafc5;font-size:12px}
+.level-progress-track{height:9px;border-radius:99px;background:#303b4b;overflow:hidden}
+.level-progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#397fcb,#72b7ff);transition:width .35s ease}
+.level-progress-meta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:#9eafc5;font-size:10px}
+.level-progress-meta b{color:#d8e8fa;font-weight:600;text-align:right}
+.level-wallet{display:flex;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:#9eafc5}
+.level-wallet b{color:#fff}
+.level-rewards{margin-top:13px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
+.level-rewards summary{font-size:12px;font-weight:700;color:#d9eaff;cursor:pointer;list-style:none}
+.level-rewards summary::-webkit-details-marker{display:none}
+.level-rewards summary:after{content:'＋';float:right;color:#7eb9ff}
+.level-rewards[open] summary:after{content:'−'}
+.level-reward-list{display:grid;gap:0;margin-top:9px;max-height:300px;overflow:auto}
+.level-reward-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.055);font-size:11px;color:#aab7c8}
+.level-reward-row>b{color:#8cbfff;font-variant-numeric:tabular-nums}
+.level-reward-row small{font-size:9px;color:#78879a}
+.level-reward-row.earned span{color:#e8f2ff}
+.level-reward-row.earned small{color:#7ec69a}
